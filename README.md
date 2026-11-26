@@ -1,0 +1,91 @@
+# SAO Minecraft 數值計算器
+
+以 SAO Minecraft **官方公開 API** 資料建立的純靜態雙語網站。呈現全部裝備、圖鑑物品與天賦樹的原始數值，**不含任何傷害公式或成長曲線**。
+
+## 開啟方式
+
+直接雙擊 `index.html` 即可離線使用（資料已打包成 `js/data-*.js`，不需伺服器、不需網路）。
+
+若想用本機伺服器：
+
+```powershell
+python -m http.server 8099
+```
+
+然後開啟 <http://127.0.0.1:8099/>。
+
+## 功能
+
+| 頁面 | 內容 |
+| --- | --- |
+| 裝備資料庫 | 14 個欄位共 2,181 筆裝備；搜尋、欄位／稀有度／階級／職業／等級篩選、排序（點擊「圖片」欄首可將無圖或有圖集中）；職業篩選會包含無職業限制的通用裝備；點列看完整解析屬性與原始 lore |
+| 物品圖鑑 | 1,382 筆物品；分類、稀有度、裝備限定篩選與 identification 一覽 |
+| 天賦樹／技能 | 同一分頁內用子分頁切換：天賦樹有 6 職業 12 棵樹、588 個數值／起點節點（SVG 平移縮放、點擊配點、前置檢查、取消時連鎖移除後代、右側即時數值總計）；技能子分頁列出 95 個技能，可獨立學習／取消。角色等級同時提供天賦點與技能點（各 1 級 1 點，兩組點數分開計算）；技能目前做 0／1 開關，每學一個用 1 技能點 |
+| 配裝試算 | 職業 + 等級（與天賦樹共用）+ 14 欄位選裝；下拉只列出該職業可穿戴或無職業限制的裝備；每格顯示該件裝備的加成與套裝件數；裝備、套裝、天賦分欄加總；套裝加成按件數自動生效；配置 JSON 複製／匯入 |
+| 屬性總覽 | 三種資料來源共 131 個屬性鍵，附出現次數與數值範圍 |
+
+右上角可切換繁中／英文與深淺色主題；語言與主題會存入 `localStorage`。
+
+## 資料來源
+
+- `https://api.saominecraft.com/api/builds/meta`
+- `https://api.saominecraft.com/api/builds/trees/{id}`
+- `https://api.saominecraft.com/api/items?page=N`
+- `https://api.saominecraft.com/api/builds/items?slot=S&limit=60&offset=O`
+- `https://saominecraft.com/us/wiki`（稀有度與分類定義）
+- [阿爾戈的攻略本](https://cheng-1001.github.io/ArgoStrategyGuide/)（官方繁中物品／技能／套裝名，由站長截圖辨識）
+
+更新資料：
+
+```powershell
+node fetch-data.js
+```
+
+腳本會同時產生 `data/*.json`（原始備份）與 `js/data-*.js`（給靜態頁面直接載入）。注意官方 API 的 `/api/items` 只接受 `page` 參數，`offset` 無效，每頁固定 6 筆。
+
+名稱對照表由攻略本 repo 產生（原始檔放在 `ref/`）：
+
+```powershell
+node build-names.mjs
+```
+
+會輸出 `js/data-names.js`。目前有 250 個攻略本官方裝備名、958 個推測裝備名、473 個圖鑑物品名、50 組套裝名、39 個天賦／技能名，以及攻略本整理的遊戲圖示對照。攻略本標為猜測（`guess` / `not attested`）的英文名會被略過。
+
+名稱優先順序：**攻略本官方對照 → 推測譯名 → 官方原名**。推測譯名由 `ref/auto-translate.mjs` 依法文命名規律（部位＋材質／套裝＋詞綴）產生，**非官方、不保證準確**；介面會在名稱後標示「（推測）」，下拉選單的 `title` 也可看到原名。攻略本沒有收錄且無法推測的名稱則顯示官方原名。頁尾亦有相同說明。
+
+lore 全文翻譯：3,386 行唔同嘅法文 lore 由 AI 在本地翻譯成繁體中文，合併成靜態對照檔 `js/data-lore-zh.js`（`build-lore-zh.mjs` 負責合併；翻譯時**沒有**使用 Google Translate 或任何外部翻譯服務）。裝備詳情除咗原有「解析出的屬性」之外，另有「lore 逐行對照」表：每行原文、中文譯文、以及點樣解析（數值／等級／職業／其他效果／套裝／背景文字）全部並列，原文有咩字都對得到資訊。中文譯文僅供參考，數值仍然以原始 lore 為準；英文模式只顯示原文同解析結果。
+
+圖片全部用遠端網址，不下載到本機：
+
+- **裝備**：優先用攻略本的 `equip.png`／`props.png` sprite sheet（16 欄，索引取自攻略本 `equip.js`／`props.js` 的 `ic`），其次官方 API 的 `icon`／`eqImages`；兩者都對唔到時，用 exiled-order 社群站嘅裝備貼圖（`https://exiled-order.pages.dev/objetos-wiki/items/{id}.png?v=2`），對照表由 `build-exiled-eq.mjs` 產生（`js/data-exiled-eq.js`），包含 90xxx 專用 64×64 圖同 1xxx variant override。部分 1xxx 頭盔係 64×64，胸甲／護腿只有 16×16 通用圖；其餘對唔上嘅 variant 維持材質文字 fallback。此來源屬第三方社群資料，可靠度不如官方。
+- **物品圖鑑**：優先官方 API 的 `image_url`（`https://api.saominecraft.com`），其次攻略本 `items.png` sprite 對照；兩者都冇時，用 exiled-order 社群站同 ID 的 16×16 貼圖（`https://exiled-order.pages.dev/objetos-wiki/items/{id}.png?v=2`）補圖。該站亦缺圖的 2223／2171 兩件維持文字 fallback；此來源屬第三方社群資料，可靠度不如官方。
+- **兩邊**：`gameicons.js` 的 103 個獨立 PNG（遊戲截圖／官方模型裁切，`icons/game/`）優先於以上所有來源。
+
+sprite 用 CSS `background-position` 切格、`image-rendering:pixelated` 保持像素銳利；沒有任何圖片時顯示材質名稱佔位。裝備資料庫、物品圖鑑、詳情視窗與配裝欄位都會顯示。瀏覽這些頁面時需要網路連線。
+
+## 檔案結構
+
+```
+index.html            頁面骨架與 script 載入順序
+css/style.css         樣式（深／淺色主題）
+js/i18n.js            UI 字串與法文／英文／天賦屬性詞典
+js/lib.js             數值解析、格式化、詞典查詢
+js/views-a.js         裝備資料庫、物品圖鑑
+js/views-b.js         天賦樹、配裝試算、屬性總覽
+js/core.js            路由、語言／主題、初始化
+js/data-*.js          由 fetch-data.js / build-names.mjs 產生的資料
+data/*.json           原始 JSON 備份
+ref/*.js              攻略本名稱／圖示對照的原始檔
+ref/auto-translate.mjs 法文裝備名的推測譯名規則（非官方）
+fetch-data.js         官方 API 資料下載腳本
+build-names.mjs       名稱對照表產生腳本
+```
+
+## 已知資料特性
+
+- 裝備 lore 為法文，數值分隔符號是 `.`（小數點），不是千分位。
+- 盔甲（頭盔／胸甲／褲甲／靴子）若官方 lore 沒有寫 `Classe`，會依 `type`（如 `ARMOR_ARCHER_P1`）與名稱（如 `PvP Assassin T1`）推斷職業限制；武器、飾品、聖物在遊戲內沒有職業限制，一律視為通用。裝備詳情會把推斷結果標示為「（推測）」。
+- 官方資料的 `SKILL_UNLOCK` 節點混有兩類座標：一部分在 `(x ≈ -2800~-4000, y ≈ -4000)` 的遠處，另一部分在原点附近與天賦樹重疊。遊戲中技能使用獨立點數與位置，因此本站已將全部 95 個技能節點移出天賦樹 SVG，改放同一分頁的「技能」子分頁；天賦樹只畫 588 個數值／起點節點。技能點與天賦點分開；因官方 API 沒有提供技能 `maxLevel`，目前先做 0／1 學習開關。
+- 官方 API 未提供天賦點數上限；本站以角色等級自訂可用點數（每級 1 點、跨樹共用）。降低等級時會依投入順序移除多出的節點並清理後代。
+- 套裝加成取自裝備 `tip.lore` 的 `[n]` 行；同一套裝的裝備件數達門檻才計入，未達門檻會在「套裝加成」區塊顯示尚差件數。三種來源分欄呈現，不會把不同屬性混成一個數字。
+- 少數原始物品名稱含雙引號（如 `d''Onyx`），為官方資料原貌，未擅自修改。

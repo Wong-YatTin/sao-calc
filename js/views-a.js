@@ -1,0 +1,518 @@
+/* ============================================================
+   views-a — 裝備資料庫 / 物品圖鑑
+   ============================================================ */
+(function () {
+  "use strict";
+  const L = window.Lib;
+  const V = (window.Views = window.Views || {});
+
+  const EQUIP_CATS = new Set([
+    "sword", "armor", "shield", "dagger", "gauntlet", "bow", "crossbow",
+    "staff_mage", "catalyst", "staff_shaman", "ring", "amulet", "bracelet",
+    "gloves", "artifact", "accessory",
+  ]);
+
+  const TIER_ORDER = ["D", "C", "B", "A", "S", "S+", "SS", "SS+", "S++", "SSS", "SSS+"];
+  const tierRank = (t) => {
+    const i = TIER_ORDER.indexOf(String(t || "").toUpperCase());
+    return i < 0 ? 999 : i;
+  };
+
+  /* ---------- 資料攤平（只做一次） ---------- */
+  let EQ_ALL = null;
+  function eqAll() {
+    if (EQ_ALL) return EQ_ALL;
+    EQ_ALL = [];
+    const slots = window.SAO_META.slots;
+    for (const s of slots) {
+      const arr = window.SAO_EQUIPMENT[s.id] || [];
+      arr.forEach((it, i) => {
+        EQ_ALL.push(Object.assign({ slot: s.id, group: s.group, _idx: i }, it, {
+          _p: L.parseLore(it.lore),
+        }));
+      });
+    }
+    return EQ_ALL;
+  }
+
+  const st = {
+    eq: { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", sort: { k: "name", d: 1 } },
+    wiki: { q: "", rarity: "", cat: "", equipOnly: false, sort: { k: "name", d: 1 } },
+  };
+  window.ViewState = window.ViewState || {};
+  window.ViewState.eq = st.eq;
+  window.ViewState.wiki = st.wiki;
+
+  /* ---------- 通用 ---------- */
+  function uniq(arr) { return [...new Set(arr)].filter((x) => x !== "" && x != null); }
+
+  function options(list, cur, allLabel) {
+    let h = `<option value="">${L.esc(allLabel)}</option>`;
+    for (const v of list) {
+      const val = typeof v === "string" ? v : v.v;
+      const lab = typeof v === "string" ? v : v.l;
+      h += `<option value="${L.esc(val)}"${String(val) === String(cur) ? " selected" : ""}>${L.esc(lab)}</option>`;
+    }
+    return h;
+  }
+
+  function sortRows(rows, s, getters) {
+    const g = getters[s.sort.k] || getters.name;
+    return rows.slice().sort((a, b) => {
+      const va = g(a), vb = g(b);
+      let r;
+      if (typeof va === "number" && typeof vb === "number") r = va - vb;
+      else r = String(va ?? "").localeCompare(String(vb ?? ""), "zh-Hant");
+      return r * s.sort.d;
+    });
+  }
+
+  function th(label, key, s, extraCls) {
+    const on = s.sort.k === key;
+    return `<th data-sort="${key}" class="${extraCls || ""}">${L.esc(label)}${
+      on ? `<span class="arrow">${s.sort.d > 0 ? "▲" : "▼"}</span>` : ""
+    }</th>`;
+  }
+
+  function statChips(stats, max) {
+    const nums = stats.filter((x) => x.value != null);
+    if (!nums.length) return `<span class="muted">—</span>`;
+    const shown = nums.slice(0, max || 5);
+    let h = `<span class="statline">`;
+    for (const s of shown) {
+      const cls = s.value > 0 ? "pos" : s.value < 0 ? "neg" : "";
+      h += `<span class="${cls}">${L.esc(L.statName(s.info || s))}${s.setAt ? `<sup>${s.setAt}</sup>` : ""} <b>${L.fmtSigned(s.value)}${s.unit || ""}</b></span>`;
+    }
+    const rest = nums.length - shown.length;
+    if (rest > 0) h += `<span class="muted">+${rest}</span>`;
+    h += `</span>`;
+    return h;
+  }
+
+  function rarityBadge(slug) {
+    const r = L.wikiRarity(slug);
+    return `<span class="badge" style="background:${r.color};color:#1a0b2e">${L.esc(L.rarityName(r))}</span>`;
+  }
+
+  function eqRarityBadge(r) {
+    if (!r) return `<span class="muted">—</span>`;
+    const d = L.eqRarity(r);
+    return `<span class="badge" style="background:${d.color};color:#1a0b2e">${L.esc(L.isZh() ? d.zh : d.en)}</span>`;
+  }
+
+  function tierBadge(t) {
+    if (!t) return `<span class="muted">—</span>`;
+    return `<span class="badge tier">${L.esc(t)}</span>`;
+  }
+
+  function itemIcon(item, kind, label, small) {
+    const info = L.itemIconInfo(kind || "eq", item);
+    const alt = L.esc(label || (item && item.name) || "");
+    const cls = `item-icon${small ? " small" : ""}`;
+    if (info.type === "image") {
+      return `<span class="${cls}"><img src="${L.esc(info.url)}" alt="${alt}" loading="lazy"></span>`;
+    }
+    if (info.type === "sprite") {
+      const size = small ? 32 : 64;
+      return `<span class="${cls} sprite" style="${L.spriteStyle(info, size)}" title="${alt}" role="img" aria-label="${alt}"></span>`;
+    }
+    const mat = kind === "wiki" ? (item && item.mmo_material) : (item && item.material);
+    const txt = L.esc((mat || "").replace(/_/g, " ").slice(0, 14) || "?");
+    return `<span class="item-icon fallback${small ? " small" : ""}" title="${alt}">${txt}</span>`;
+  }
+
+  /* ============================================================
+     裝備資料庫
+     ============================================================ */
+  V.equipment = function () {
+    const all = eqAll();
+    const s = st.eq;
+
+    const slots = window.SAO_META.slots.map((x) => ({ v: x.id, l: `${L.slotName(x.id)} · ${L.slotGroupName(x.group)}` }));
+    const rarities = uniq(all.map((x) => x.rarity)).sort((a, b) => rarityRank(a) - rarityRank(b));
+    const tiers = uniq(all.map((x) => x.tier)).sort((a, b) => tierRank(a) - tierRank(b));
+    const classes = Object.keys(window.I18N.CLASS);
+
+    let rows = all;
+    if (s.q) {
+      const q = L.norm(s.q);
+      rows = rows.filter((x) => {
+        const n = L.itemNameInfo("eq", x);
+        return L.norm(n.zh).includes(q) || L.norm(n.en).includes(q) || L.norm(n.orig).includes(q)
+          || L.norm(x.type).includes(q) || L.norm(x.mmo_key).includes(q);
+      });
+    }
+    if (s.slot) rows = rows.filter((x) => x.slot === s.slot);
+    if (s.rarity) rows = rows.filter((x) => x.rarity === s.rarity);
+    if (s.tier) rows = rows.filter((x) => String(x.tier) === s.tier);
+    if (s.cls) rows = rows.filter((x) => L.itemClassMatches(x, s.cls));
+    if (s.lvMin) rows = rows.filter((x) => (x._p.level ?? 0) >= Number(s.lvMin));
+
+    const getters = {
+      img: (x) => (L.itemIconInfo("eq", x).type === "none" ? 0 : 1),
+      name: (x) => L.itemName("eq", x),
+      slot: (x) => window.SAO_META.slots.findIndex((z) => z.id === x.slot),
+      tier: (x) => tierRank(x.tier),
+      rarity: (x) => (L.wikiRarityByEq ? 0 : rarityRank(x.rarity)),
+      level: (x) => x._p.level ?? -1,
+      damage: (x) => firstStat(x, "Attack Damage"),
+    };
+    rows = sortRows(rows, s, getters);
+
+    const body = rows.map((x) => {
+      const lvl = x._p.level;
+      const sub = [L.itemSubName("eq", x), x.type, x.mmo_key].filter(Boolean).join(" · ");
+      return `<tr data-eq="${x.slot}#${x._idx}">
+        <td class="icon-cell">${itemIcon(x, "eq", x.name, true)}</td>
+        <td class="name">${L.esc(L.itemName("eq", x))}<span class="sub">${L.esc(sub)}</span></td>
+        <td>${L.esc(L.slotName(x.slot))}</td>
+        <td>${tierBadge(x.tier)}</td>
+        <td>${eqRarityBadge(x.rarity)}</td>
+        <td class="num">${lvl == null ? "—" : lvl}</td>
+        <td>${statChips(x._p.stats, 5)}</td>
+      </tr>`;
+    }).join("");
+
+    return `
+      <div class="view-head">
+        <h1>${L.t("eq.title")}</h1>
+        <p>${L.t("eq.desc")}</p>
+      </div>
+
+      <div class="panel toolbar">
+        <div class="field grow"><label>${L.t("search")}</label>
+          <input type="search" id="eq-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
+        <div class="field"><label>${L.t("slot")}</label><select id="eq-slot">${options(slots, s.slot, L.t("all"))}</select></div>
+        <div class="field"><label>${L.t("rarity")}</label><select id="eq-rarity">${options(rarities.map(r => ({ v: r, l: L.isZh() ? L.eqRarity(r).zh : L.eqRarity(r).en })), s.rarity, L.t("all"))}</select></div>
+        <div class="field"><label>${L.t("tier")}</label><select id="eq-tier">${options(tiers, s.tier, L.t("all"))}</select></div>
+        <div class="field"><label>${L.t("class")}</label><select id="eq-cls">${options(classes.map(c => ({ v: c, l: L.className(c) })), s.cls, L.t("all"))}</select></div>
+        <div class="field"><label>${L.t("levelMin")}</label><input type="number" id="eq-lv" min="0" max="200" value="${L.esc(s.lvMin)}" style="width:110px"></div>
+        <div class="field"><label>&nbsp;</label><button class="btn sub" id="eq-reset" type="button">${L.t("reset")}</button></div>
+      </div>
+
+      <p class="count-line">${L.t("showing")} <b>${rows.length}</b> ${L.t("of")} <b>${all.length}</b> ${L.t("entries")} · ${L.t("sortHint")} · ${L.t("clickRow")}</p>
+
+      <div class="panel table-wrap">
+        <table class="grid">
+          <thead><tr>
+            ${th(L.t("image"), "img", s, "icon-cell")}
+            ${th(L.t("name"), "name", s)}
+            ${th(L.t("slot"), "slot", s)}
+            ${th(L.t("tier"), "tier", s)}
+            ${th(L.t("rarity"), "rarity", s)}
+            ${th(L.t("level"), "level", s)}
+            <th class="no-sort">${L.t("eq.mainStats")}</th>
+          </tr></thead>
+          <tbody>${body || `<tr><td colspan="7" class="empty">${L.t("noResult")}</td></tr>`}</tbody>
+        </table>
+      </div>`;
+  };
+
+  const EQ_RARITY_RANK = { common: 0, rare: 1, epic: 2, legendary: 3, mythic: 4 };
+  function rarityRank(r) { return EQ_RARITY_RANK[r] ?? 9; }
+
+  function firstStat(x, key) {
+    const hit = x._p.stats.find((z) => z.key === key && z.value != null);
+    return hit ? hit.value : -1;
+  }
+
+  V.bindEquipment = function (root, rerender) {
+    const s = st.eq;
+    const q = root.querySelector("#eq-q");
+    if (q) {
+      let timer;
+      q.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { s.q = q.value; rerender(); refocus("#eq-q"); }, 260);
+      });
+    }
+    bindSel(root, "#eq-slot", (v) => (s.slot = v));
+    bindSel(root, "#eq-rarity", (v) => (s.rarity = v));
+    bindSel(root, "#eq-tier", (v) => (s.tier = v));
+    bindSel(root, "#eq-cls", (v) => (s.cls = v));
+    const lv = root.querySelector("#eq-lv");
+    if (lv) lv.addEventListener("change", () => { s.lvMin = lv.value; rerender(); });
+    const rs = root.querySelector("#eq-reset");
+    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "" }); rerender(); });
+
+    bindSort(root, s, rerender);
+
+    root.querySelectorAll("tr[data-eq]").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        const [slot, idx] = tr.dataset.eq.split("#");
+        const item = (window.SAO_EQUIPMENT[slot] || [])[Number(idx)];
+        if (item) showEquipmentDetail(item, slot);
+      });
+    });
+  };
+
+  function bindSel(root, sel, set) {
+    const el = root.querySelector(sel);
+    if (el) el.addEventListener("change", () => { set(el.value); rerenderEq(); });
+  }
+  function rerenderEq() { window.__rerender && window.__rerender(); }
+  function refocus(sel) {
+    const el = document.querySelector(sel);
+    if (el) { el.focus(); const v = el.value; el.value = ""; el.value = v; }
+  }
+
+  function bindSort(root, s, rerender) {
+    root.querySelectorAll("th[data-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (s.sort.k === k) s.sort.d *= -1;
+        else s.sort = { k, d: 1 };
+        rerender();
+      });
+    });
+  }
+
+  /* ---------- 裝備詳細 ---------- */
+  function showEquipmentDetail(item, slot) {
+    const p = L.parseLore(item.lore);
+    const stats = p.stats.filter((x) => x.value != null);
+    const flat = p.stats.filter((x) => x.value == null);
+    const inferredClass = p.reqClass ? "" : L.itemClassLabel(item, slot);
+
+    let h = `
+      <div class="detail-head">
+        ${itemIcon(item, "eq", item.name)}
+        <div>
+          <h2>${L.esc(L.itemName("eq", item))}${L.itemSubName("eq", item) ? `<small>${L.esc(L.itemSubName("eq", item))}</small>` : ""}</h2>
+          <div class="detail-meta">
+            ${tierBadge(item.tier)} ${eqRarityBadge(item.rarity)}
+            <span>${L.esc(L.slotName(slot))}</span>
+            <span>·</span>
+            <span>${L.esc(L.t("levelMin"))}: ${p.level == null ? "—" : p.level}</span>
+            ${p.reqClass ? `<span>·</span><span>${L.esc(L.t("eq.reqClass"))}: ${L.esc(p.reqClass)}</span>` : ""}
+            ${inferredClass ? `<span>·</span><span>${L.esc(L.t("eq.reqClass"))}${L.esc(L.t("name.inferred"))}: ${L.esc(inferredClass)}</span>` : ""}
+          </div>
+        </div>
+      </div>`;
+
+    if (stats.length) {
+      h += `<h3 class="sec">${L.t("eq.parsed")}</h3><table class="kv">`;
+      for (const s of stats) {
+        const cls = s.value > 0 ? "pos" : s.value < 0 ? "neg" : "";
+        h += `<tr><td>${L.esc(L.statName(s))}${s.setAt ? ` <span class="badge tier">[${s.setAt}]</span>` : ""}<span class="muted"> · ${L.esc(s.fr)}</span></td>
+              <td class="${cls}">${L.fmtSigned(s.value)}${L.esc(s.unit || "")}</td></tr>`;
+      }
+      h += `</table>`;
+    }
+    if (flat.length) {
+      h += `<h3 class="sec">${L.esc(L.t("eq.flags"))}</h3><div class="statline">` +
+        flat.map((s) => `<span>${L.esc(L.statName(s))}${s.raw ? ": " + L.esc(s.raw) : ""}</span>`).join("") + `</div>`;
+    }
+    if (p.flags.length) {
+      h += `<h3 class="sec">${L.esc(L.t("eq.flags"))}</h3><div class="statline">` +
+        [...new Set(p.flags)].map((f) => `<span>${L.esc(f === "Two-Handed" ? L.t("eq.twoHand") : f === "Rune Slot" ? L.t("eq.runeSlot") : f)}</span>`).join("") + `</div>`;
+    }
+    if (p.sets.length) {
+      h += `<h3 class="sec">${L.esc(L.t("eq.set"))}</h3><div class="statline">` +
+        p.sets.map((x) => `<span>${L.esc(L.setName(x, item))}</span>`).join("") + `</div>`;
+    }
+    if (p.flavor.length) {
+      h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.esc(p.flavor.join("\n"))}</div>`;
+    }
+    /* lore 逐行對照：每行原文 + 中文翻譯 + 解析結果，确保「下面有咩字，上面就有咩資訊」 */
+    const lines = (item.lore || []).map((x) => L.loreLineInfo(x)).filter((x) => x.raw);
+    if (lines.length) {
+      const zhMode = L.isZh();
+      h += `<h3 class="sec">${L.esc(L.t("eq.loreLines"))}</h3><table class="kv lore-lines${zhMode ? "" : " en"}"><thead><tr>
+        <th>${L.esc(L.t("eq.loreRaw"))}</th>${zhMode ? `<th>${L.esc(L.t("eq.loreZh"))}</th>` : ""}<th>${L.esc(L.t("eq.loreParsed"))}</th>
+      </tr></thead><tbody>`;
+      for (const ln of lines) {
+        let parsed = "";
+        if (ln.kind === "stat") {
+          const s = ln.stat;
+          const cls = s.value == null ? "" : s.value > 0 ? "pos" : s.value < 0 ? "neg" : "";
+          parsed = `<span class="${cls}">${L.esc(L.statName(s))}${s.value != null ? " " + L.fmtSigned(s.value) + L.esc(s.unit || "") : (s.raw ? ": " + L.esc(s.raw) : "")}</span>${s.setAt ? ` <span class="badge tier">[${s.setAt}]</span>` : ""}`;
+        } else if (ln.kind === "level") parsed = `${L.esc(L.t("levelMin"))} ${ln.value}`;
+        else if (ln.kind === "class") parsed = `${L.esc(L.t("eq.reqClass"))}: ${L.esc(ln.value)}`;
+        else if (ln.kind === "flag") parsed = L.esc(ln.value === "Two-Handed" ? L.t("eq.twoHand") : ln.value === "Rune Slot" ? L.t("eq.runeSlot") : ln.value);
+        else if (ln.kind === "set") parsed = `<span class="badge tier">${L.esc(L.t("eq.set"))}</span> ${L.esc(String(ln.value).replace(/^Set\s+/i, ""))}`;
+        else parsed = `<span class="muted">${L.esc(L.t("eq.flavor"))}</span>`;
+        h += `<tr><td class="raw">${L.esc(ln.raw)}</td>${zhMode ? `<td class="zh">${ln.zh ? L.esc(ln.zh) : `<span class="muted">—</span>`}</td>` : ""}<td>${parsed}</td></tr>`;
+      }
+      h += `</tbody></table>`;
+    }
+    if (item.mmo_key || item.key) {
+      h += `<h3 class="sec">ID</h3><div class="raw-list">${L.esc(item.key || item.mmo_key)}${item.mmo_cmd ? " · cmd " + item.mmo_cmd : ""}${item.material ? " · " + L.esc(item.material) : ""}</div>`;
+    }
+
+    L.openModal(h);
+  }
+
+  /* ============================================================
+     物品圖鑑
+     ============================================================ */
+  V.wiki = function () {
+    const all = window.SAO_ITEMS;
+    const s = st.wiki;
+    const rarities = window.SAO_META.rarities;
+    const cats = window.SAO_META.categories.filter((c) => c.visible !== false);
+
+    let rows = all;
+    if (s.q) {
+      const q = L.norm(s.q);
+      rows = rows.filter((x) => {
+        const n = L.itemNameInfo("wiki", x);
+        return L.norm(n.zh).includes(q) || L.norm(n.en).includes(q) || L.norm(n.orig).includes(q)
+          || L.norm(x.mmo_key).includes(q);
+      });
+    }
+    if (s.rarity) rows = rows.filter((x) => x.rarity === s.rarity);
+    if (s.cat) rows = rows.filter((x) => x.category === s.cat);
+    if (s.equipOnly) rows = rows.filter((x) => EQUIP_CATS.has(x.category));
+
+    const getters = {
+      name: (x) => L.itemName("wiki", x),
+      category: (x) => x.category,
+      rarity: (x) => L.wikiRarity(x.rarity).sort_order,
+      level: (x) => x.level ?? -1,
+      damage: (x) => numOr(x.damage, -1),
+    };
+    rows = sortRows(rows, s, getters);
+
+    const chips = [
+      `<button class="chip${s.rarity === "" ? " on" : ""}" data-rar="">${L.esc(L.t("all"))}</button>`,
+      ...rarities.map((r) => {
+        const primary = r.slug.split(",")[0];
+        return `<button class="chip${s.rarity === primary ? " on" : ""}" data-rar="${L.esc(primary)}"><i style="background:${r.color}"></i>${L.esc(L.rarityName(r))}</button>`;
+      }),
+    ].join("");
+
+    const body = rows.map((x) => {
+      const sub = [L.itemSubName("wiki", x), x.mmo_key].filter(Boolean).join(" · ");
+      const main = [];
+      if (x.damage != null && x.damage !== "") main.push(`${L.t("damage")} <b>${L.esc(x.damage)}</b>`);
+      if (x.health != null && x.health !== "") main.push(`${L.t("health")} <b>${L.esc(x.health)}</b>`);
+      if (x.defense != null && x.defense !== "") main.push(`${L.t("defense")} <b>${L.esc(x.defense)}</b>`);
+      const idEntries = Object.entries(x.identifications || {});
+      const idh = idEntries.length
+        ? idEntries.slice(0, 3).map(([k, v]) => {
+            const info = L.identInfo(k);
+            const val = typeof v === "number" ? L.fmtSigned(v) : L.esc(String(v));
+            return `<span>${L.esc(L.statName(info))} <b>${val}</b></span>`;
+          }).join("") + (idEntries.length > 3 ? `<span class="muted">+${idEntries.length - 3}</span>` : "")
+        : `<span class="muted">${L.t("wiki.noIdent")}</span>`;
+
+      return `<tr data-wiki="${x.id}">
+        <td class="icon-cell">${itemIcon(x, "wiki", x.name, true)}</td>
+        <td class="name">${L.esc(L.itemName("wiki", x))}<span class="sub">${L.esc(sub)}</span></td>
+        <td>${L.esc(L.categoryName(x.category))}</td>
+        <td>${rarityBadge(x.rarity)}</td>
+        <td class="num">${x.level ?? "—"}</td>
+        <td>${main.length ? `<span class="statline">${main.map((m) => `<span>${m}</span>`).join("")}</span>` : `<span class="muted">—</span>`}</td>
+        <td><span class="statline">${idh}</span></td>
+      </tr>`;
+    }).join("");
+
+    return `
+      <div class="view-head">
+        <h1>${L.t("wiki.title")}</h1>
+        <p>${L.t("wiki.desc")}</p>
+      </div>
+
+      <div class="panel toolbar">
+        <div class="field grow"><label>${L.t("search")}</label>
+          <input type="search" id="wk-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
+        <div class="field"><label>${L.t("category")}</label>
+          <select id="wk-cat">${options(cats.map((c) => ({ v: c.slug, l: L.categoryName(c.slug) })), s.cat, L.t("all"))}</select></div>
+        <div class="field"><label>&nbsp;</label>
+          <label class="chip${s.equipOnly ? " on" : ""}" style="height:36px" id="wk-equip">
+            <input type="checkbox" ${s.equipOnly ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.t("wiki.equipOnly")}
+          </label></div>
+        <div class="field"><label>&nbsp;</label><button class="btn sub" id="wk-reset" type="button">${L.t("reset")}</button></div>
+      </div>
+
+      <div class="chips" style="margin-bottom:12px">${chips}</div>
+
+      <p class="count-line">${L.t("showing")} <b>${rows.length}</b> ${L.t("of")} <b>${all.length}</b> ${L.t("entries")} · ${L.t("sortHint")} · ${L.t("clickRow")}</p>
+
+      <div class="panel table-wrap">
+        <table class="grid">
+          <thead><tr>
+            <th class="no-sort icon-cell"></th>
+            ${th(L.t("name"), "name", s)}
+            ${th(L.t("category"), "category", s)}
+            ${th(L.t("rarity"), "rarity", s)}
+            ${th(L.t("level"), "level", s)}
+            <th class="no-sort">${L.t("wiki.mainStat")}</th>
+            <th class="no-sort">${L.t("ident")}</th>
+          </tr></thead>
+          <tbody>${body || `<tr><td colspan="7" class="empty">${L.t("noResult")}</td></tr>`}</tbody>
+        </table>
+      </div>`;
+  };
+
+  function numOr(v, d) {
+    if (v == null || v === "") return d;
+    const n = Number(v);
+    return Number.isNaN(n) ? d : n;
+  }
+
+  V.bindWiki = function (root, rerender) {
+    const s = st.wiki;
+    const q = root.querySelector("#wk-q");
+    if (q) {
+      let timer;
+      q.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { s.q = q.value; rerender(); refocus("#wk-q"); }, 260);
+      });
+    }
+    const cat = root.querySelector("#wk-cat");
+    if (cat) cat.addEventListener("change", () => { s.cat = cat.value; rerender(); });
+    const eq = root.querySelector("#wk-equip");
+    if (eq) eq.addEventListener("click", (e) => { e.preventDefault(); s.equipOnly = !s.equipOnly; rerender(); });
+    const rs = root.querySelector("#wk-reset");
+    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", rarity: "", cat: "", equipOnly: false }); rerender(); });
+
+    root.querySelectorAll("[data-rar]").forEach((b) => {
+      b.addEventListener("click", () => { s.rarity = b.dataset.rar; rerender(); });
+    });
+
+    bindSort(root, s, rerender);
+
+    root.querySelectorAll("tr[data-wiki]").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        const item = window.SAO_ITEMS.find((x) => x.id === Number(tr.dataset.wiki));
+        if (item) showWikiDetail(item);
+      });
+    });
+  };
+
+  function showWikiDetail(item) {
+    const r = L.wikiRarity(item.rarity);
+    const stats = L.wikiStats(item);
+    let h = `
+      <div class="detail-head">
+        ${itemIcon(item, "wiki", item.name)}
+        <div>
+          <h2>${L.esc(L.itemName("wiki", item))}${L.itemSubName("wiki", item) ? `<small>${L.esc(L.itemSubName("wiki", item))}</small>` : ""}</h2>
+          <div class="detail-meta">
+            ${rarityBadge(item.rarity)}
+            <span>${L.esc(L.categoryName(item.category))}</span>
+            <span>·</span><span>${L.esc(L.t("level"))} ${item.level ?? "—"}</span>
+          </div>
+        </div>
+      </div>`;
+
+    if (stats.length) {
+      h += `<h3 class="sec">${L.t("eq.parsed")}</h3><table class="kv">`;
+      for (const s of stats) {
+        const cls = s.value != null && s.value > 0 ? "pos" : s.value != null && s.value < 0 ? "neg" : "";
+        const v = s.value != null ? L.fmtSigned(s.value) : L.esc(String(s.raw));
+        h += `<tr><td>${L.esc(L.statName(s.info))}</td><td class="${cls}">${v}</td></tr>`;
+      }
+      h += `</table>`;
+    }
+    if (item.lore) h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.esc(item.lore)}</div>`;
+    h += `<h3 class="sec">ID</h3><div class="raw-list">${L.esc(item.mmo_key || "")} · ${L.esc(item.mmo_material || "")} · cmd ${item.mmo_cmd ?? "—"}${item.image_url ? "\n" + L.esc(item.image_url) : ""}</div>`;
+
+    L.openModal(h);
+  }
+
+  V._helpers = { options, sortRows, th, statChips, rarityBadge, eqRarityBadge, tierBadge, itemIcon, uniq, bindSort, refocus };
+})();

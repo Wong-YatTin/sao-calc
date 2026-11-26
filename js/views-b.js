@@ -1,0 +1,974 @@
+/* ============================================================
+   views-b — 天賦樹 / 配裝試算 / 屬性總覽
+   ============================================================ */
+(function () {
+  "use strict";
+  const L = window.Lib;
+  const V = (window.Views = window.Views || {});
+  const H = V._helpers;
+
+  /* ---------------- 索引 ---------------- */
+  const TREE_BY_ID = Object.fromEntries(window.SAO_TREES.map((t) => [t.id, t]));
+  const CLASS_TREES = {};
+  for (const c of Object.keys(window.I18N.CLASS)) CLASS_TREES[c] = { main: null, evo: null };
+  for (const t of window.SAO_TREES) {
+    const c = t.mmocoreClass;
+    if (!CLASS_TREES[c]) CLASS_TREES[c] = { main: null, evo: null };
+    if (t.type === "classe") CLASS_TREES[c].main = t.id;
+    else CLASS_TREES[c].evo = t.id;
+  }
+
+  /* ---------------- 點數投入狀態（天賦樹與配裝共用） ---------------- */
+  const alloc = Object.create(null);
+  window.Allocation = alloc;
+  function getSet(id) {
+    const set = alloc[id] || (alloc[id] = new Set());
+    const tree = TREE_BY_ID[id];
+    if (tree) {
+      /* 技能使用獨立點數，不再出現喺天賦樹投入狀態 */
+      for (const n of tree.nodes) if (n.type === "SKILL_UNLOCK") set.delete(n.id);
+    }
+    return set;
+  }
+
+  /* 等級與點數：每 1 級 1 點，天賦樹與配裝共用 */
+  const pst = { cls: "archer", level: 1, slots: {}, q: "" };
+
+  /* 技能點另計：先做 0/1 開關，每學一個技能用 1 點 */
+  const skillAlloc = new Set();
+  window.SkillAllocation = skillAlloc;
+  const ALL_SKILL_IDS = new Set();
+  for (const t of window.SAO_TREES) {
+    for (const n of t.nodes) if (n.type === "SKILL_UNLOCK") ALL_SKILL_IDS.add(n.id);
+  }
+  function skillPointsLeft() { return Math.max(0, pst.level - skillAlloc.size); }
+  function toggleSkill(id) {
+    if (!ALL_SKILL_IDS.has(id)) return false;
+    if (skillAlloc.has(id)) { skillAlloc.delete(id); return true; }
+    if (skillAlloc.size >= pst.level) { L.toast(L.t("skills.noSkillPoints")); return false; }
+    skillAlloc.add(id);
+    return true;
+  }
+
+  const geomCache = Object.create(null);
+  function geom(tree) {
+    if (geomCache[tree.id]) return geomCache[tree.id];
+    const byId = new Map(tree.nodes.map((n) => [n.id, n]));
+    const parents = new Map();
+    for (const l of tree.links) {
+      if (!parents.has(l.child)) parents.set(l.child, []);
+      const arr = parents.get(l.child);
+      if (!arr.includes(l.parent)) arr.push(l.parent);
+    }
+    const stat = tree.nodes.filter((n) => n.type !== "SKILL_UNLOCK");
+    const bounds = (list) => {
+      if (!list.length) return { minx: -100, miny: -100, maxx: 100, maxy: 100 };
+      let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+      for (const n of list) {
+        a = Math.min(a, n.x); c = Math.max(c, n.x);
+        b = Math.min(b, -n.y); d = Math.max(d, -n.y);
+      }
+      return { minx: a, miny: b, maxx: c, maxy: d };
+    };
+    const g = { byId, parents, boundsAll: bounds(tree.nodes), boundsStat: bounds(stat), statIds: new Set(stat.map((n) => n.id)) };
+    geomCache[tree.id] = g;
+    return g;
+  }
+
+  function isAvailable(tree, node, set) {
+    if (node.type === "UNLOCK") return true;
+    const ps = geom(tree).parents.get(node.id) || [];
+    if (!ps.length) return true;
+    const mode = node.parentMode || "any";
+    const got = ps.filter((p) => set.has(p)).length;
+    return mode === "all" ? got === ps.length : got > 0;
+  }
+
+  function cascadePrune(tree, set) {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const id of [...set]) {
+        const n = geom(tree).byId.get(id);
+        if (!n || n.type === "UNLOCK") continue;
+        if (!isAvailable(tree, n, set)) { set.delete(id); changed = true; }
+      }
+    }
+  }
+
+  function pointsOf(tree, set) {
+    let p = 0;
+    for (const id of set) {
+      const n = geom(tree).byId.get(id);
+      if (n) p += n.requiredSkillPoints || 0;
+    }
+    return p;
+  }
+
+  /* 全部天賦樹已投入的點數（點數由等級提供、跨樹共用） */
+  function totalSpent() {
+    let p = 0;
+    for (const [id, set] of Object.entries(alloc)) {
+      const tree = TREE_BY_ID[id];
+      if (tree && set.size) p += pointsOf(tree, set);
+    }
+    return p;
+  }
+
+  function pointsLeft() { return Math.max(0, pst.level - totalSpent()); }
+
+  function setLevel(v) {
+    pst.level = Math.max(1, Math.min(200, Math.floor(Number(v) || 1)));
+    /* 降低等級時，依投入順序移除多出的節點並連帶清理前置 */
+    let guard = 0;
+    while (totalSpent() > pst.level && guard++ < 5000) {
+      for (const [id, set] of Object.entries(alloc)) {
+        const tree = TREE_BY_ID[id];
+        if (!tree || !set.size) continue;
+        const ids = [...set];
+        set.delete(ids[ids.length - 1]);
+        cascadePrune(tree, set);
+        break;
+      }
+    }
+    /* 技能點同天賦點分開，但共用角色等級作上限 */
+    while (skillAlloc.size > pst.level) {
+      const ids = [...skillAlloc];
+      skillAlloc.delete(ids[ids.length - 1]);
+    }
+  }
+
+  /* ============================================================
+     天賦樹
+     ============================================================ */
+  const VB_W = 1000, VB_H = 700;
+  const tst = { cls: "archer", tab: "main", mode: "tree", q: "", treeId: null };
+  const view = { k: 0.45, tx: 500, ty: 350 };
+
+  function currentTreeId() {
+    const pair = CLASS_TREES[tst.cls] || {};
+    return tst.tab === "evo" ? pair.evo || pair.main : pair.main || pair.evo;
+  }
+
+  function centerOn(wx, wy, k) {
+    view.k = k || view.k;
+    view.tx = VB_W / 2 - wx * view.k;
+    view.ty = VB_H / 2 - wy * view.k;
+  }
+
+  function fitTo(bounds) {
+    const pad = 56;
+    const w = Math.max(1, bounds.maxx - bounds.minx);
+    const h = Math.max(1, bounds.maxy - bounds.miny);
+    const k = Math.min((VB_W - pad * 2) / w, (VB_H - pad * 2) / h);
+    view.k = Math.max(0.06, Math.min(k, 4));
+    view.tx = (VB_W - w * view.k) / 2 - bounds.minx * view.k;
+    view.ty = (VB_H - h * view.k) / 2 - bounds.miny * view.k;
+  }
+
+  V.trees = function () {
+    if (tst.mode === "skills") return renderSkillsTab();
+    const treeId = currentTreeId();
+    tst.treeId = treeId;
+    const tree = TREE_BY_ID[treeId];
+    if (!tree) return `<div class="empty">${L.t("noResult")}</div>`;
+    const g = geom(tree);
+    const set = getSet(treeId);
+
+    const classes = Object.keys(window.I18N.CLASS).map((c) =>
+      `<button class="chip${tst.cls === c ? " on" : ""}" data-cls="${c}">${L.esc(L.className(c))}</button>`).join("");
+
+    const pair = CLASS_TREES[tst.cls] || {};
+    const tabs = [];
+    if (pair.main) tabs.push(`<button class="chip${tst.tab !== "evo" ? " on" : ""}" data-tab="main">${L.esc(L.t("tree.main"))}</button>`);
+    if (pair.evo) tabs.push(`<button class="chip${tst.tab === "evo" ? " on" : ""}" data-tab="evo">${L.esc(L.t("tree.evo"))}</button>`);
+
+    const modeTabs = `
+      <button class="chip${tst.mode === "tree" ? " on" : ""}" data-mode="tree" type="button">${L.esc(L.t("tree.subTree"))}</button>
+      <button class="chip${tst.mode === "skills" ? " on" : ""}" data-mode="skills" type="button">${L.esc(L.t("tree.subSkills"))}</button>`;
+
+    const skillCount = Object.values(pair).filter(Boolean).reduce((n, id) => {
+      const t = TREE_BY_ID[id];
+      return n + (t ? t.nodes.filter((x) => x.type === "SKILL_UNLOCK").length : 0);
+    }, 0);
+
+    /* --- SVG --- */
+    const links = tree.links.map((l) => {
+      if (!g.statIds.has(l.parent) || !g.statIds.has(l.child)) return "";
+      const a = g.byId.get(l.parent), b = g.byId.get(l.child);
+      if (!a || !b) return "";
+      const on = set.has(l.parent) && set.has(l.child);
+      return `<path class="tlink${on ? " on" : ""}" d="M${a.x} ${-a.y}L${b.x} ${-b.y}"/>`;
+    }).join("");
+
+    const nodes = tree.nodes.filter((n) => g.statIds.has(n.id)).map((n) => {
+      const on = set.has(n.id);
+      const avail = on || isAvailable(tree, n, set);
+      const cls = ["tnode", on ? "on" : "", n.type === "UNLOCK" ? "root" : "", n.type === "SKILL_UNLOCK" ? "skill" : "", avail ? "" : "dim"].join(" ");
+      const R = n.type === "UNLOCK" ? 24 : n.type === "SKILL_UNLOCK" ? 18 : 13;
+      const showLabel = n.type === "SKILL_UNLOCK" || n.type === "UNLOCK" || on;
+      const pts = (n.requiredSkillPoints || 0) > 0 ? `<text class="pts" y="4" text-anchor="middle">${n.requiredSkillPoints}</text>` : "";
+      const label = showLabel
+        ? `<text y="${R + 15}" text-anchor="middle" font-size="13">${L.esc(L.nodeName(n))}</text>` : "";
+      return `<g class="${cls}" data-node="${L.esc(n.id)}" data-x="${n.x}" data-y="${-n.y}" data-r="${R}">
+        <circle class="ring" r="${R}"></circle>${pts}${label}</g>`;
+    }).join("");
+
+    const spent = pointsOf(tree, set);
+    const spentAll = totalSpent();
+    const left = pointsLeft();
+    const pct = pst.level ? Math.min(100, (spentAll / pst.level) * 100) : 0;
+    const totals = L.treeStatMap(tree, set);
+
+    let totalRows = "";
+    if (totals.size) {
+      totalRows = [...totals.values()].sort((a, b) => b.value - a.value).map((e) => {
+        const cls = e.value > 0 ? "pos" : e.value < 0 ? "neg" : "";
+        return `<tr><td>${L.esc(L.statName(e.info))}${e.count > 1 ? ` <span class="muted">×${e.count}</span>` : ""}</td>
+          <td class="v ${cls}">${L.fmtSigned(e.value)}</td></tr>`;
+      }).join("");
+    }
+
+    /* --- 節點清單 --- */
+    const q = L.norm(tst.q);
+    const listNodes = tree.nodes.filter((n) => {
+      if (!g.statIds.has(n.id)) return false;
+      if (n.type === "UNLOCK") return true;
+      if ((n.stats || []).length) {
+        if (!q) return true;
+        return L.norm(L.nodeName(n)).includes(q) || L.norm(n.name && n.name.en).includes(q) || L.norm(n.id).includes(q);
+      }
+      return false;
+    });
+    const listHtml = listNodes.map((n) => {
+      const on = set.has(n.id);
+      const cost = n.requiredSkillPoints || 0;
+      const stat = (n.stats || []).map((s) => `${L.statName(L.treeStatInfo(s.stat))} ${L.fmtSigned(s.value)}`).join(", ");
+      return `<button class="node-item${on ? " on" : ""}" data-jump="${L.esc(n.id)}" type="button">
+        <span class="dot"></span>
+        <span class="nm">${L.esc(L.nodeName(n))}</span>
+        <span class="ct">${stat ? L.esc(stat) : cost ? cost + "p" : ""}</span></button>`;
+    }).join("");
+
+    return `
+      <div class="view-head">
+        <h1>${L.t("tree.title")}</h1>
+        <p>${L.t("tree.desc")}</p>
+      </div>
+
+      <div class="panel toolbar">
+        <div class="field"><label>&nbsp;</label><div class="chips">${modeTabs}</div></div>
+        <div class="field"><label>${L.t("tree.class")}</label><div class="chips">${classes}</div></div>
+        <div class="field"><label>&nbsp;</label><div class="chips">${tabs.join("")}</div></div>
+        <div class="field"><label>${L.t("tree.level")}</label>
+          <input type="number" id="tree-level" min="1" max="200" value="${pst.level}" style="width:110px"></div>
+        <div class="spacer"></div>
+        <div class="field"><label>&nbsp;</label>
+          <div class="row">
+            <button class="btn sub" data-zoom="out" type="button">−</button>
+            <button class="btn sub" data-zoom="in" type="button">+</button>
+            <button class="btn sub" data-zoom="fit" type="button">${L.esc(L.t("tree.fit"))}</button>
+            <button class="btn danger" id="tree-reset" type="button">${L.esc(L.t("tree.reset"))}</button>
+          </div></div>
+      </div>
+
+      <div class="tree-layout">
+        <div class="tree-canvas" id="tree-canvas">
+          <svg id="tsvg" viewBox="0 0 ${VB_W} ${VB_H}" preserveAspectRatio="xMidYMid meet">
+            <g id="tworld" transform="translate(${view.tx} ${view.ty}) scale(${view.k})">
+              <g id="tlinks">${links}</g>
+              <g id="tnodes">${nodes}</g>
+            </g>
+          </svg>
+          <div class="pill-legend" style="position:absolute;left:12px;bottom:10px;pointer-events:none">
+            <span><i class="r"></i>${L.esc(L.t("tree.root"))}</span>
+            <span><i class="a"></i>${L.esc(L.t("tree.statNode"))}</span>
+          </div>
+          <div class="hint" style="position:absolute;right:12px;bottom:10px;pointer-events:none">${L.esc(L.t("tree.zoomHint"))}</div>
+          <div id="ttip" hidden style="position:absolute;z-index:5;pointer-events:none;max-width:320px;background:var(--panel-2);border:1px solid var(--line-str);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow);font-size:13px"></div>
+        </div>
+
+        <div class="tree-side">
+          <div class="panel stat-summary">
+            <h4>${L.esc(L.t("tree.points"))}</h4>
+            <div class="pts-line"><span>${L.esc(L.t("tree.level"))}</span><b>${pst.level}</b></div>
+            <div class="pts-line"><span>${L.esc(L.t("tree.pointBudget"))}</span><b>${pst.level}</b></div>
+            <div class="pts-line"><span>${L.esc(L.t("tree.spent"))}</span><b>${spentAll}</b></div>
+            <div class="pts-line"><span>${L.esc(L.t("tree.available"))}</span><b class="${left ? "pos" : ""}">${left}</b></div>
+            <div class="bar"><i style="width:${pct}%"></i></div>
+            <div class="pts-line" style="margin:8px 0 4px"><span>${L.esc(L.t("tree.treeSpent"))}</span><b>${spent}</b></div>
+            <p class="hint" style="margin:4px 0 0">${L.esc(L.t("tree.levelHint"))}</p>
+            <h4 style="margin-top:14px">${L.esc(L.t("tree.talentTotals"))}</h4>
+            ${totalRows
+              ? `<table class="tot">${totalRows}</table>`
+              : `<p class="hint" style="margin:6px 0 0">${L.esc(L.t("tree.noPoints"))}</p>`}
+          </div>
+
+          <div class="panel">
+            <h4>${L.esc(L.t("tree.skillPanel"))}</h4>
+            <div class="pts-line"><span>${L.esc(L.t("tree.skillsCount"))}</span><b>${skillCount}</b></div>
+            <div class="pts-line"><span>${L.esc(L.t("skills.spent"))}</span><b>${skillAlloc.size}/${pst.level}</b></div>
+            <p class="hint" style="margin:4px 0 10px">${L.esc(L.t("tree.skillPanelHint"))}</p>
+            <button class="btn sub" data-mode="skills" type="button">${L.esc(L.t("tree.openSkills"))}</button>
+          </div>
+
+          <div class="panel">
+            <div class="toolbar-inline" style="border-bottom:1px solid var(--line)">
+              <input type="search" id="tree-q" value="${L.esc(tst.q)}" placeholder="${L.esc(L.t("tree.searchNode"))}">
+            </div>
+            <div class="node-list" id="node-list">${listHtml || `<p class="hint" style="padding:10px">${L.t("noResult")}</p>`}</div>
+          </div>
+        </div>
+      </div>`;
+  };
+
+  /* ---------------- 天賦樹互動 ---------------- */
+  V.bindTrees = function (root, rerender) {
+    root.querySelectorAll("[data-mode]").forEach((b) =>
+      b.addEventListener("click", () => { tst.mode = b.dataset.mode; rerender(); }));
+    if (tst.mode === "skills") { V.bindSkills(root, rerender); return; }
+
+    const treeId = tst.treeId;
+    const tree = TREE_BY_ID[treeId];
+    if (!tree) return;
+    const set = getSet(treeId);
+    const g = geom(tree);
+
+    root.querySelectorAll("[data-cls]").forEach((b) =>
+      b.addEventListener("click", () => { tst.cls = b.dataset.cls; tst.tab = "main"; resetView(); rerender(); }));
+    root.querySelectorAll("[data-tab]").forEach((b) =>
+      b.addEventListener("click", () => { tst.tab = b.dataset.tab; resetView(); rerender(); }));
+
+    const rs = root.querySelector("#tree-reset");
+    if (rs) rs.addEventListener("click", () => { set.clear(); rerender(); });
+
+    const lv = root.querySelector("#tree-level");
+    if (lv) lv.addEventListener("change", () => { setLevel(lv.value); rerender(); });
+
+    root.querySelectorAll("[data-zoom]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const m = b.dataset.zoom;
+        if (m === "in") zoomBy(1.35);
+        else if (m === "out") zoomBy(1 / 1.35);
+        else fitTo(g.boundsStat);
+        applyTransform();
+      }));
+
+    const q = root.querySelector("#tree-q");
+    if (q) {
+      let timer;
+      q.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          tst.q = q.value; rerender();
+          const el = document.querySelector("#tree-q");
+          if (el) { el.focus(); const v = el.value; el.value = ""; el.value = v; }
+        }, 260);
+      });
+    }
+
+    root.querySelectorAll("[data-jump]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const n = g.byId.get(b.dataset.jump);
+        if (n) { centerOn(n.x, -n.y, Math.max(view.k, 0.8)); applyTransform(); flash(n.id); }
+      }));
+
+    /* --- 節點點擊 --- */
+    root.querySelectorAll(".tnode").forEach((el) => {
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const id = el.dataset.node;
+        const n = g.byId.get(id);
+        if (!n) return;
+        if (set.has(id)) { set.delete(id); cascadePrune(tree, set); }
+        else {
+          if (!isAvailable(tree, n, set)) { L.toast(L.t("tree.needParent")); return; }
+          const cost = n.requiredSkillPoints || 0;
+          if (cost > pointsLeft()) { L.toast(L.t("tree.noPointsLeft")); return; }
+          set.add(id);
+        }
+        rerender();
+      });
+      el.addEventListener("mouseenter", () => showTip(el, g.byId.get(el.dataset.node)));
+      el.addEventListener("mouseleave", hideTip);
+    });
+
+    /* --- 平移縮放 --- */
+    const canvas = root.querySelector("#tree-canvas");
+    const svg = root.querySelector("#tsvg");
+    if (canvas && svg) {
+      let dragging = false, sx = 0, sy = 0;
+      const toVB = (ev) => {
+        const r = svg.getBoundingClientRect();
+        const s = Math.min(r.width / VB_W, r.height / VB_H);
+        return { dx: ev.clientX - sx, dy: ev.clientY - sy, s };
+      };
+      canvas.addEventListener("pointerdown", (ev) => {
+        if (ev.target.closest(".tnode")) return;
+        dragging = true; sx = ev.clientX; sy = ev.clientY;
+        canvas.classList.add("grabbing"); canvas.setPointerCapture(ev.pointerId);
+      });
+      canvas.addEventListener("pointermove", (ev) => {
+        if (!dragging) return;
+        const { dx, dy, s } = toVB(ev);
+        sx = ev.clientX; sy = ev.clientY;
+        view.tx += dx / s; view.ty += dy / s;
+        applyTransform();
+      });
+      const stop = () => { dragging = false; canvas.classList.remove("grabbing"); };
+      canvas.addEventListener("pointerup", stop);
+      canvas.addEventListener("pointercancel", stop);
+      canvas.addEventListener("wheel", (ev) => {
+        ev.preventDefault();
+        zoomBy(ev.deltaY < 0 ? 1.14 : 1 / 1.14);
+        applyTransform();
+      }, { passive: false });
+    }
+
+    applyTransform();
+
+    function resetView() { centerOn(0, 0, 0.45); }
+  };
+
+  function zoomBy(f) {
+    const cx = VB_W / 2, cy = VB_H / 2;
+    const wx = (cx - view.tx) / view.k, wy = (cy - view.ty) / view.k;
+    view.k = Math.max(0.06, Math.min(view.k * f, 4));
+    view.tx = cx - wx * view.k;
+    view.ty = cy - wy * view.k;
+  }
+
+  function applyTransform() {
+    const world = document.getElementById("tworld");
+    if (!world) return;
+    world.setAttribute("transform", `translate(${view.tx} ${view.ty}) scale(${view.k})`);
+    const links = document.getElementById("tlinks");
+    if (links) links.setAttribute("stroke-width", String(3 / view.k));
+    const inv = 1 / view.k;
+    document.querySelectorAll("#tnodes .tnode").forEach((el) => {
+      el.setAttribute("transform", `translate(${el.dataset.x} ${el.dataset.y}) scale(${inv})`);
+    });
+  }
+
+  function flash(id) {
+    const el = document.querySelector(`.tnode[data-node="${CSS.escape(id)}"]`);
+    if (!el) return;
+    el.classList.add("on");
+    setTimeout(() => { if (!getSet(tst.treeId).has(id)) el.classList.remove("on"); }, 900);
+  }
+
+  function showTip(el, node) {
+    const tip = document.getElementById("ttip");
+    if (!tip || !node) return;
+    const canvas = document.getElementById("tree-canvas");
+    const stats = (node.stats || []).map((s) => {
+      const info = L.treeStatInfo(s.stat);
+      return `<div style="display:flex;justify-content:space-between;gap:14px"><span>${L.esc(L.statName(info))}</span><b>${L.fmtSigned(s.value)}</b></div>`;
+    }).join("");
+    const desc = L.nodeDesc(node);
+    tip.innerHTML =
+      `<div style="font-weight:700;margin-bottom:2px">${L.esc(L.nodeName(node))}</div>` +
+      `<div class="hint" style="margin-bottom:6px">${L.esc(L.nodeCat(node))}${node.requiredSkillPoints ? " · " + node.requiredSkillPoints + "p" : ""}</div>` +
+      (stats ? `<div style="color:var(--good);margin-bottom:6px">${stats}</div>` : "") +
+      (desc ? `<div class="hint" style="white-space:pre-line">${L.esc(desc)}</div>` : "");
+    tip.hidden = false;
+    const cr = canvas.getBoundingClientRect(), er = el.getBoundingClientRect();
+    let left = er.left - cr.left + er.width + 10;
+    let top = er.top - cr.top - 10;
+    if (left + 330 > cr.width) left = er.left - cr.left - 330;
+    if (top + 160 > cr.height) top = Math.max(6, cr.height - 170);
+    tip.style.left = Math.max(6, left) + "px";
+    tip.style.top = Math.max(6, top) + "px";
+  }
+  function hideTip() { const tip = document.getElementById("ttip"); if (tip) tip.hidden = true; }
+
+  /* ============================================================
+     技能（天賦頁子分頁；獨立技能點，先做 0/1 開關）
+     ============================================================ */
+  const skst = { q: "" };
+
+  function skillGroups() {
+    const pair = CLASS_TREES[tst.cls] || {};
+    return [["main", pair.main], ["evo", pair.evo]]
+      .filter(([, id]) => id && TREE_BY_ID[id])
+      .map(([kind, id]) => {
+        const tree = TREE_BY_ID[id];
+        return { kind, tree, nodes: tree.nodes.filter((n) => n.type === "SKILL_UNLOCK") };
+      });
+  }
+
+  function renderSkillsTab() {
+    const groups = skillGroups();
+    const q = L.norm(skst.q);
+    const match = (n) => !q
+      || L.norm(L.nodeName(n)).includes(q)
+      || L.norm(n.name && n.name.en).includes(q)
+      || L.norm(n.id).includes(q);
+    const classes = Object.keys(window.I18N.CLASS).map((c) =>
+      `<button class="chip${tst.cls === c ? " on" : ""}" data-skcls="${c}" type="button">${L.esc(L.className(c))}</button>`).join("");
+
+    const modeTabs = `
+      <button class="chip${tst.mode === "tree" ? " on" : ""}" data-mode="tree" type="button">${L.esc(L.t("tree.subTree"))}</button>
+      <button class="chip${tst.mode === "skills" ? " on" : ""}" data-mode="skills" type="button">${L.esc(L.t("tree.subSkills"))}</button>`;
+
+    const left = skillPointsLeft();
+    const pct = pst.level ? Math.min(100, (skillAlloc.size / pst.level) * 100) : 0;
+
+    const sections = groups.map((g) => {
+      const list = g.nodes.filter(match);
+      if (!list.length) return "";
+      const rows = list.map((n) => {
+        const nm = n.name || {};
+        const name = L.nodeName(n);
+        const sub = L.isZh() && nm.en && L.norm(nm.en) !== L.norm(name)
+          ? `<div class="muted">${L.esc(nm.en)}</div>` : "";
+        const learned = skillAlloc.has(n.id);
+        const btn = `<button class="btn ${learned ? "danger" : "sub"}" data-skill="${L.esc(n.id)}" type="button">${L.esc(L.t(learned ? "skills.unlearn" : "skills.learn"))}</button>`;
+        return `<tr>
+          <td><b>${L.esc(name)}</b>${sub}</td>
+          <td>${L.esc(L.treeName(g.tree))}</td>
+          <td class="muted" style="font-family:var(--mono)">${L.esc(n.id)}</td>
+          <td>${btn}</td>
+        </tr>`;
+      }).join("");
+      return `<div class="panel" style="margin-bottom:12px">
+        <h3 class="sec" style="margin-top:0">${L.esc(L.t("skills." + g.kind))} <span class="muted">· ${list.length}</span></h3>
+        <div class="table-wrap"><table class="grid">
+          <thead><tr><th>${L.esc(L.t("name"))}</th><th>${L.esc(L.t("skills.source"))}</th><th>${L.esc(L.t("skills.id"))}</th><th>${L.esc(L.t("skills.state"))}</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+      </div>`;
+    }).join("");
+
+    const total = groups.reduce((n, g) => n + g.nodes.filter(match).length, 0);
+
+    return `
+      <div class="view-head">
+        <h1>${L.t("tree.title")}</h1>
+        <p>${L.t("skills.desc")}</p>
+      </div>
+
+      <div class="panel toolbar">
+        <div class="field"><label>&nbsp;</label><div class="chips">${modeTabs}</div></div>
+        <div class="field"><label>${L.esc(L.t("skills.class"))}</label><div class="chips">${classes}</div></div>
+        <div class="field grow"><label>${L.esc(L.t("skills.search"))}</label>
+          <input type="search" id="skills-q" value="${L.esc(skst.q)}" placeholder="${L.esc(L.t("skills.search"))}"></div>
+        <div class="field"><label>${L.esc(L.t("tree.level"))}</label>
+          <input type="number" id="tree-level" min="1" max="200" value="${pst.level}" style="width:110px"></div>
+      </div>
+
+      <div class="panel stat-summary" style="margin-bottom:12px">
+        <h4>${L.esc(L.t("skills.points"))}</h4>
+        <div class="pts-line"><span>${L.esc(L.t("tree.level"))}</span><b>${pst.level}</b></div>
+        <div class="pts-line"><span>${L.esc(L.t("skills.budget"))}</span><b>${pst.level}</b></div>
+        <div class="pts-line"><span>${L.esc(L.t("skills.spent"))}</span><b>${skillAlloc.size}</b></div>
+        <div class="pts-line"><span>${L.esc(L.t("skills.available"))}</span><b class="${left ? "pos" : ""}">${left}</b></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <p class="hint" style="margin:8px 0 0">${L.esc(L.t("skills.onePointNote"))}</p>
+      </div>
+
+      <p class="count-line">${L.esc(L.t("showing"))} <b>${total}</b> ${L.esc(L.t("entries"))}</p>
+
+      ${sections || `<div class="panel empty">${L.esc(L.t("skills.noSkill"))}</div>`}`;
+  }
+
+  /* 保留別名，但路由已移除；技能而家係天賦頁嘅一個子分頁 */
+  V.skills = renderSkillsTab;
+
+  V.bindSkills = function (root, rerender) {
+    root.querySelectorAll("[data-skcls]").forEach((b) =>
+      b.addEventListener("click", () => { tst.cls = b.dataset.skcls; rerender(); }));
+
+    root.querySelectorAll("[data-skill]").forEach((b) =>
+      b.addEventListener("click", () => { if (toggleSkill(b.dataset.skill)) rerender(); }));
+
+    const lv = root.querySelector("#tree-level");
+    if (lv) lv.addEventListener("change", () => { setLevel(lv.value); rerender(); });
+
+    const q = root.querySelector("#skills-q");
+    if (q) {
+      let timer;
+      q.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          skst.q = q.value; rerender();
+          const el = document.getElementById("skills-q");
+          if (el) { el.focus(); const v = el.value; el.value = ""; el.value = v; }
+        }, 260);
+      });
+    }
+  };
+
+  /* ============================================================
+     配裝試算
+     ============================================================ */
+  window.ViewState = window.ViewState || {};
+  window.ViewState.plan = pst;
+
+  const SLOT_ORDER = window.SAO_META.slots;
+  let EQ_INDEX = null;
+  function eqIndex() {
+    if (EQ_INDEX) return EQ_INDEX;
+    EQ_INDEX = {};
+    for (const s of SLOT_ORDER) EQ_INDEX[s.id] = window.SAO_EQUIPMENT[s.id] || [];
+    return EQ_INDEX;
+  }
+
+  function pruneInvalidSlots() {
+    const idx = eqIndex();
+    for (const s of SLOT_ORDER) {
+      const i = pst.slots[s.id];
+      if (i == null) continue;
+      if (!idx[s.id][i] || !L.itemClassMatches(idx[s.id][i], pst.cls, s.id)) delete pst.slots[s.id];
+    }
+  }
+
+  function equippedItems() {
+    const idx = eqIndex();
+    const out = [];
+    for (const s of SLOT_ORDER) {
+      const i = pst.slots[s.id];
+      if (i == null) continue;
+      const it = idx[s.id][i];
+      if (it) out.push({ slot: s.id, item: it, p: L.parseLore(it.lore) });
+    }
+    return out;
+  }
+
+  /* 同一套裝嘅装备数量 → 决定 [n] 加成有冇生效 */
+  function setGroups() {
+    const map = new Map();
+    for (const e of equippedItems()) {
+      const si = L.itemSetInfo(e.item);
+      if (!si.name) continue;
+      const k = L.norm(si.name);
+      let g = map.get(k);
+      if (!g) { g = { name: si.name, count: 0, bonuses: new Map() }; map.set(k, g); }
+      g.count++;
+      for (const b of si.bonuses) {
+        const sig = `${b.setAt}|${b.key}|${b.raw}`;
+        if (!g.bonuses.has(sig)) g.bonuses.set(sig, b);
+      }
+    }
+    return map;
+  }
+
+  function setAggregate(groups) {
+    const map = new Map();
+    for (const g of groups.values()) {
+      for (const b of g.bonuses.values()) {
+        if (b.value == null || g.count < b.setAt) continue;
+        const cur = map.get(b.key) || { info: { en: b.en, zh: b.zh }, value: 0, units: new Set(), count: 0 };
+        cur.value += b.value;
+        if (b.unit) cur.units.add(b.unit);
+        cur.count++;
+        map.set(b.key, cur);
+      }
+    }
+    return map;
+  }
+
+  function aggregate() {
+    const map = new Map();
+    for (const e of equippedItems()) {
+      for (const s of e.p.stats) {
+        if (s.value == null || s.setAt) continue;
+        const cur = map.get(s.key) || { info: { en: s.en, zh: s.zh }, value: 0, units: new Set(), count: 0 };
+        cur.value += s.value;
+        if (s.unit) cur.units.add(s.unit);
+        cur.count++;
+        map.set(s.key, cur);
+      }
+    }
+    return map;
+  }
+
+  function talentAggregate() {
+    const map = new Map();
+    for (const [id, set] of Object.entries(alloc)) {
+      const tree = TREE_BY_ID[id];
+      if (!tree || !set.size) continue;
+      for (const e of L.treeStatMap(tree, set).values()) {
+        const cur = map.get(e.info.en) || { info: e.info, value: 0, count: 0 };
+        cur.value += e.value; cur.count += e.count;
+        map.set(e.info.en, cur);
+      }
+    }
+    return map;
+  }
+
+  V.planner = function () {
+    const idx = eqIndex();
+    const q = L.norm(pst.q);
+    const sets = setGroups();
+    const setAgg = setAggregate(sets);
+
+    const slotRows = SLOT_ORDER.map((s) => {
+      const list = idx[s.id] || [];
+      const cur = pst.slots[s.id];
+      const opts = [`<option value="">${L.esc(L.t("plan.empty"))}</option>`];
+      list.forEach((it, i) => {
+        const nm = L.itemNameInfo("eq", it);
+        if (q && !L.norm(nm.zh).includes(q) && !L.norm(nm.en).includes(q) && !L.norm(nm.orig).includes(q) && !L.norm(it.type || "").includes(q)) return;
+        if (!L.itemClassMatches(it, pst.cls, s.id)) return;
+        const sel = cur === i ? " selected" : "";
+        const rr = it.rarity ? (L.isZh() ? L.eqRarity(it.rarity).zh : L.eqRarity(it.rarity).en) : "-";
+        const hint = nm.auto ? ` title="${L.esc(L.t("plan.autoName") + "：" + nm.orig)}"` : "";
+        opts.push(`<option value="${i}"${sel}${hint}>${L.esc(L.itemName("eq", it))} · ${L.esc(it.tier || "-")}/${L.esc(rr)}</option>`);
+      });
+      const chosen = cur != null ? list[cur] : null;
+      const filled = !!chosen;
+      const info = chosen ? L.itemIconInfo("eq", chosen) : { type: "none" };
+      let inner = "";
+      if (info.type === "image") inner = `<img src="${L.esc(info.url)}" alt="${L.esc(chosen.name)}" loading="lazy">`;
+      else if (info.type === "sprite") inner = `<span class="thumb-sprite" style="${L.spriteStyle(info, 28)}"></span>`;
+      else if (chosen) inner = "?";
+      const thumb = `<span class="slot-thumb">${inner}</span>`;
+
+      const statChips = chosen
+        ? L.parseLore(chosen.lore).stats.filter((x) => x.value != null && !x.setAt).map((x) =>
+          `<span class="gstat">${L.esc(L.statName(x))} ${L.esc(L.fmtSigned(x.value))}${L.esc(x.unit)}</span>`).join("")
+        : "";
+      const si = chosen ? L.itemSetInfo(chosen) : null;
+      const grp = si && si.name ? sets.get(L.norm(si.name)) : null;
+      const activeCount = grp ? [...grp.bonuses.values()].filter((b) => b.setAt <= grp.count && b.value != null).length : 0;
+      const setLine = grp
+        ? `<span class="gstat set">${L.esc(L.setName(si.name, chosen))} ${grp.count} ${L.esc(L.t("plan.setPieces"))}${activeCount ? " ✓" : ""}</span>`
+        : "";
+      const gearStats = (statChips || setLine) ? `<div class="gear-stats">${statChips}${setLine}</div>` : "";
+
+      return `<div class="slot-row${filled ? " filled" : ""}">
+        <span>${L.esc(L.slotName(s.id))}</span>
+        ${thumb}
+        <select data-slot="${s.id}">${opts.join("")}</select>
+        ${gearStats}
+      </div>`;
+    }).join("");
+
+    const eq = aggregate();
+    const tal = talentAggregate();
+    const keys = [...new Set([...eq.keys(), ...setAgg.keys(), ...tal.keys()])];
+    keys.sort((a, b) => (tal.has(b) ? 1 : 0) - (tal.has(a) ? 1 : 0) || a.localeCompare(b));
+
+    let rows = "";
+    for (const k of keys) {
+      const a = eq.get(k), c = setAgg.get(k), b = tal.get(k);
+      const info = (a || c || b).info;
+      const v = (a ? a.value : 0) + (c ? c.value : 0) + (b ? b.value : 0);
+      const unit = (a && a.units.size ? [...a.units][0] : "")
+        || (c && c.units.size ? [...c.units][0] : "");
+      const cls = v > 0 ? "pos" : v < 0 ? "neg" : "";
+      rows += `<tr>
+        <td>${L.esc(L.statName(info))}</td>
+        <td class="v">${a ? L.fmtSigned(a.value) : "—"}</td>
+        <td class="v">${c ? L.fmtSigned(c.value) : "—"}</td>
+        <td class="v">${b ? L.fmtSigned(b.value) : "—"}</td>
+        <td class="v ${cls}">${L.fmtSigned(v)}${L.esc(unit)}</td>
+      </tr>`;
+    }
+
+    const setRows = [...sets.values()].map((g) => {
+      const title = `<div class="set-title"><b>${L.esc(L.setName(g.name, null))}</b> <span class="muted">${g.count} ${L.esc(L.t("plan.setPieces"))}</span></div>`;
+      const lines = [...g.bonuses.values()].sort((x, y) => x.setAt - y.setAt).map((b) => {
+        const on = g.count >= b.setAt && b.value != null;
+        const need = on ? "" : ` <span class="muted">${L.esc(L.t("plan.more"))} ${b.setAt - g.count} ${L.esc(L.t("plan.setPieces"))}</span>`;
+        return `<div class="set-bonus${on ? " on" : ""}">[${b.setAt}] ${L.esc(L.statName(b))} ${L.esc(L.fmtSigned(b.value))}${L.esc(b.unit)}${need}</div>`;
+      }).join("");
+      return title + lines;
+    }).join("");
+
+    const nEq = equippedItems().length;
+    const classes = Object.keys(window.I18N.CLASS).map((c) =>
+      `<button class="chip${pst.cls === c ? " on" : ""}" data-pcls="${c}">${L.esc(L.className(c))}</button>`).join("");
+
+    return `
+      <div class="view-head">
+        <h1>${L.t("plan.title")}</h1>
+        <p>${L.t("plan.desc")}</p>
+      </div>
+
+      <div class="panel toolbar">
+        <div class="field"><label>${L.t("plan.class")}</label><div class="chips">${classes}</div></div>
+        <div class="field"><label>${L.t("plan.level")}</label>
+          <input type="number" id="plan-level" min="1" max="200" value="${pst.level}" style="width:110px"></div>
+        <div class="field grow"><label>${L.t("plan.filterSlot")}</label>
+          <input type="search" id="plan-q" value="${L.esc(pst.q)}" placeholder="${L.esc(L.t("search"))}"></div>
+        <div class="field"><label>&nbsp;</label><div class="row">
+          <button class="btn sub" id="plan-clear" type="button">${L.esc(L.t("plan.clear"))}</button>
+          <button class="btn sub" id="plan-copy" type="button">${L.esc(L.t("plan.copy"))}</button>
+          <button class="btn sub" id="plan-paste" type="button">${L.esc(L.t("plan.paste"))}</button>
+          <a class="btn" href="#/trees">${L.esc(L.t("plan.goTrees"))}</a>
+        </div></div>
+      </div>
+
+      <div class="planner-grid">
+        <div class="panel">
+          <div class="toolbar-inline" style="border-bottom:1px solid var(--line)">
+            <b style="font-size:13px">${L.esc(L.t("plan.slots"))}</b>
+            <span class="hint">${nEq} / ${SLOT_ORDER.length} ${L.esc(L.t("plan.equipped"))}</span>
+          </div>
+          <div class="slots">${slotRows}</div>
+        </div>
+
+        <div class="panel totals">
+          <h4>${L.esc(L.t("plan.totals"))}</h4>
+          ${rows
+            ? `<table class="tot">
+                <thead><tr><th>${L.esc(L.t("name"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.eq"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.set"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.tree"))}</th><th style="text-align:right">${L.esc(L.t("plan.grand"))}</th></tr></thead>
+                <tbody>${rows}</tbody></table>`
+            : `<p class="hint">${L.esc(L.t("plan.noTotals"))}</p>`}
+          ${setRows ? `<h4 style="margin-top:14px">${L.esc(L.t("plan.setBonuses"))}</h4><div class="set-panel">${setRows}</div>` : ""}
+        </div>
+      </div>`;
+  };
+
+  V.bindPlanner = function (root, rerender) {
+    root.querySelectorAll("[data-pcls]").forEach((b) =>
+      b.addEventListener("click", () => { pst.cls = b.dataset.pcls; pruneInvalidSlots(); rerender(); }));
+
+    const lv = root.querySelector("#plan-level");
+    if (lv) lv.addEventListener("change", () => { setLevel(lv.value); rerender(); });
+
+    const q = root.querySelector("#plan-q");
+    if (q) {
+      let timer;
+      q.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          pst.q = q.value; rerender();
+          const el = document.querySelector("#plan-q");
+          if (el) { el.focus(); const v = el.value; el.value = ""; el.value = v; }
+        }, 260);
+      });
+    }
+
+    root.querySelectorAll("select[data-slot]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const v = sel.value;
+        if (v === "") delete pst.slots[sel.dataset.slot];
+        else pst.slots[sel.dataset.slot] = Number(v);
+        rerender();
+      });
+    });
+
+    const clear = root.querySelector("#plan-clear");
+    if (clear) clear.addEventListener("click", () => { pst.slots = {}; rerender(); });
+
+    const copy = root.querySelector("#plan-copy");
+    if (copy) copy.addEventListener("click", async () => {
+      const json = JSON.stringify({ class: pst.cls, level: pst.level, slots: pst.slots }, null, 2);
+      try { await navigator.clipboard.writeText(json); L.toast(L.t("plan.exported")); }
+      catch { L.openModal(`<h3 class="sec">JSON</h3><div class="raw-list">${L.esc(json)}</div>`); }
+    });
+
+    const paste = root.querySelector("#plan-paste");
+    if (paste) paste.addEventListener("click", () => {
+      L.openModal(`
+        <h3 class="sec" style="margin-top:0">${L.esc(L.t("plan.paste"))}</h3>
+        <textarea id="plan-in" rows="10" style="width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:12.5px;color:var(--fg)"></textarea>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="plan-do" type="button">OK</button>
+          <button class="btn sub" id="plan-cancel" type="button">${L.esc(L.t("modal.close"))}</button>
+        </div>`);
+      document.getElementById("plan-cancel").onclick = L.closeModal;
+      document.getElementById("plan-do").onclick = () => {
+        try {
+          const o = JSON.parse(document.getElementById("plan-in").value);
+          if (o.class && window.I18N.CLASS[o.class]) pst.cls = o.class;
+          if (o.level) setLevel(o.level);
+          pst.slots = o.slots || {};
+          pruneInvalidSlots();
+          L.closeModal(); L.toast(L.t("plan.imported")); rerender();
+        } catch { L.toast(L.t("plan.importFail")); }
+      };
+    });
+  };
+
+  /* ============================================================
+     屬性總覽
+     ============================================================ */
+  const gst = { q: "" };
+  let STAT_INDEX = null;
+
+  function statIndex() {
+    if (STAT_INDEX) return STAT_INDEX;
+    const map = new Map();
+    const add = (key, info, value, src) => {
+      let e = map.get(key);
+      if (!e) { e = { info, srcs: new Set(), count: 0, min: Infinity, max: -Infinity }; map.set(key, e); }
+      e.srcs.add(src); e.count++;
+      if (typeof value === "number" && !Number.isNaN(value)) {
+        e.min = Math.min(e.min, value); e.max = Math.max(e.max, value);
+      }
+    };
+
+    for (const arr of Object.values(window.SAO_EQUIPMENT)) {
+      for (const it of arr) {
+        const p = L.parseLore(it.lore);
+        for (const s of p.stats) if (s.value != null) add(s.key, { en: s.en, zh: s.zh }, s.value, "eq");
+      }
+    }
+    for (const it of window.SAO_ITEMS) {
+      const d = (v) => (v == null || v === "" ? null : Number(v));
+      for (const [k, v] of [["Damage", d(it.damage)], ["Health", d(it.health)], ["Defense", d(it.defense)]]) {
+        if (v != null && !Number.isNaN(v)) add(k, { en: k, zh: k === "Damage" ? "攻擊" : k === "Health" ? "生命" : "防禦" }, v, "wiki");
+      }
+      for (const [k, v] of Object.entries(it.identifications || {})) {
+        if (typeof v === "number") add(k, L.identInfo(k), v, "wiki");
+      }
+    }
+    for (const tr of window.SAO_TREES) {
+      for (const n of tr.nodes) for (const s of n.stats || []) add(s.stat, L.treeStatInfo(s.stat), s.value, "tree");
+    }
+    STAT_INDEX = map;
+    return map;
+  }
+
+  V.stats = function () {
+    const map = statIndex();
+    const q = L.norm(gst.q);
+    const entries = [...map.entries()].filter(([k, e]) =>
+      !q || L.norm(k).includes(q) || L.norm(e.info.en).includes(q) || L.norm(e.info.zh).includes(q)
+    ).sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]));
+
+    const SRC = { eq: L.t("stats.src.eq"), wiki: L.t("stats.src.wiki"), tree: L.t("stats.src.tree") };
+    const cards = entries.map(([k, e]) => {
+      const range = e.min === Infinity ? "—" : `${L.fmt(e.min)} ~ ${L.fmt(e.max)}`;
+      return `<div class="panel stat-card">
+        <h4>${L.esc(L.statName(e.info))}</h4>
+        <div class="zh">${L.esc(L.isZh() ? e.info.en : e.info.zh)}</div>
+        <div class="srcs">${[...e.srcs].map((s) => SRC[s] || s).join(" · ")} · ${L.esc(L.t("stats.count"))} ${e.count}</div>
+        <div class="range">${L.esc(L.t("stats.range"))}: ${range}</div>
+      </div>`;
+    }).join("");
+
+    return `
+      <div class="view-head">
+        <h1>${L.t("stats.title")}</h1>
+        <p>${L.t("stats.desc")}</p>
+      </div>
+      <div class="panel toolbar">
+        <div class="field grow"><label>${L.t("search")}</label>
+          <input type="search" id="st-q" value="${L.esc(gst.q)}" placeholder="${L.esc(L.t("stats.search"))}"></div>
+        <div class="field"><label>&nbsp;</label><span class="hint">${entries.length} / ${map.size}</span></div>
+      </div>
+      <div class="stat-cards">${cards || `<div class="empty">${L.t("noResult")}</div>`}</div>`;
+  };
+
+  V.bindStats = function (root, rerender) {
+    const q = root.querySelector("#st-q");
+    if (q) {
+      let timer;
+      q.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          gst.q = q.value; rerender();
+          const el = document.querySelector("#st-q");
+          if (el) { el.focus(); const v = el.value; el.value = ""; el.value = v; }
+        }, 260);
+      });
+    }
+  };
+
+  V._treeState = { alloc, getSet, TREE_BY_ID, CLASS_TREES };
+})();

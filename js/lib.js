@@ -1,0 +1,534 @@
+/* ============================================================
+   lib — 語言、格式化、lore 解析、屬性彙整
+   ============================================================ */
+(function () {
+  "use strict";
+
+  const D = window.I18N;
+  let lang = localStorage.getItem("sao-lang") || "zh-Hant";
+
+  const isZh = () => lang === "zh-Hant";
+
+  /* ---------------- 語言 ---------------- */
+  function t(key) {
+    const table = D.UI[lang] || D.UI.en;
+    return table[key] != null ? table[key] : (D.UI.en[key] != null ? D.UI.en[key] : key);
+  }
+
+  function setLang(next) {
+    lang = next;
+    localStorage.setItem("sao-lang", lang);
+    document.documentElement.lang = isZh() ? "zh-Hant" : "en";
+  }
+
+  /* ---------------- 基本工具 ---------------- */
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  /** 數字格式化：整數不加小數，小數最多 3 位 */
+  function fmt(n) {
+    if (n == null || Number.isNaN(n)) return "—";
+    if (Number.isInteger(n)) return String(n);
+    return String(Math.round(n * 1000) / 1000);
+  }
+
+  function fmtSigned(n) {
+    if (n == null || Number.isNaN(n)) return "—";
+    return (n > 0 ? "+" : "") + fmt(n);
+  }
+
+  function norm(s) {
+    const d = String(s || "").replace(/[’']+/g, "'").toLowerCase().normalize("NFD");
+    let out = "";
+    for (let i = 0; i < d.length; i++) {
+      const c = d.charCodeAt(i);
+      if (c < 0x300 || c > 0x36f) out += d.charAt(i);
+    }
+    return out;
+  }
+
+  /**
+   * 職業限制比對：無限制／空值 = 所有職業可用。
+   * reqClass 可能係 "Archer" 或 "Archer, Assassin" 咁嘅逗號列表。
+   */
+  function classMatches(reqClass, cls) {
+    if (!cls) return true;
+    const parts = String(reqClass || "").split(",").map(norm).filter(Boolean);
+    if (!parts.length) return true;
+    const keys = {
+      archer: ["archer"],
+      assassin: ["assassin"],
+      guerrier: ["guerrier", "warrior"],
+      mage: ["mage"],
+      martial_artist: ["artiste martial", "martial"],
+      shaman: ["chaman", "shaman"],
+    }[cls] || [norm(cls)];
+    return parts.some((p) => keys.some((k) => p.includes(k)));
+  }
+
+  /* ---------------- 盔甲職業推斷 ---------------- */
+  const ARMOR_SLOTS = new Set(["helmet", "chestplate", "leggings", "boots"]);
+  const CLASS_HINTS = [
+    ["archer", /archer/i],
+    ["assassin", /assassin/i],
+    ["guerrier", /(guerrier|warrior)/i],
+    ["mage", /mage/i],
+    ["martial_artist", /(artiste martial|martial artist|martialartiste|\bmartial\b)/i],
+    ["shaman", /(chaman|shaman)/i],
+  ];
+  const CLASS_NAMES = {
+    archer: "Archer", assassin: "Assassin", guerrier: "Guerrier",
+    mage: "Mage", martial_artist: "Artiste martial", shaman: "Chaman",
+  };
+
+  function itemClassMatches(item, cls, slot) {
+    if (!cls) return true;
+    const rc = (item && (item.reqClass || (item._p && item._p.reqClass)))
+      || (item && item.lore ? parseLore(item.lore).reqClass : "");
+    if (rc) return classMatches(rc, cls);
+
+    const sl = slot || (item && item.slot) || "";
+    if (!ARMOR_SLOTS.has(sl)) return true;
+    const type = String((item && item.type) || "");
+    const name = String((item && item.name) || "");
+    const cands = new Set();
+    for (const [id, re] of CLASS_HINTS) if (re.test(type) || re.test(name)) cands.add(id);
+    return !cands.size || cands.has(cls);
+  }
+
+  function itemClassLabel(item, slot) {
+    if (!item) return "";
+    const rc = item.reqClass || (item._p && item._p.reqClass)
+      || (item.lore ? parseLore(item.lore).reqClass : "");
+    if (rc) return rc;
+    const sl = slot || item.slot || "";
+    if (!ARMOR_SLOTS.has(sl)) return "";
+    const type = String(item.type || "");
+    const name = String(item.name || "");
+    const hits = CLASS_HINTS.filter(([, re]) => re.test(type) || re.test(name)).map(([id]) => CLASS_NAMES[id]);
+    return hits.join(", ");
+  }
+
+  /* ---------------- 屬性詞典查詢 ---------------- */
+  /** 把 lore 行首的圖示符號去掉（只保留拉丁字母 / 數字 / [ 開頭） */
+  function stripIcon(labelRaw) {
+    return labelRaw.replace(/^[^A-Za-z0-9\[]+/, "").trim();
+  }
+
+  /** 法文標籤 → { en, zh, kind } */
+  let _frLookup = null;
+  function statInfo(frLabel) {
+    const key = stripIcon(frLabel);
+    let hit = D.STAT_FR[key];
+    if (!hit) {
+      if (!_frLookup) {
+        _frLookup = Object.create(null);
+        for (const [k, v] of Object.entries(D.STAT_FR)) _frLookup[norm(k)] = v;
+      }
+      hit = _frLookup[norm(key)];
+    }
+    if (hit) return Object.assign({ fr: key, en: hit.en, zh: hit.zh, kind: hit.kind || "number" }, hit);
+    return { fr: key, en: key, zh: key, kind: "number" };
+  }
+
+  /** 圖鑑 identification 英文鍵 → { en, zh } */
+  function identInfo(enKey) {
+    const zh = D.STAT_EN[enKey] || D.STAT_FR[enKey]?.zh || enKey;
+    return { en: enKey, zh };
+  }
+
+  /** 天賦樹 SCREAMING_SNAKE → { en, zh } */
+  function snakeToTitle(s) {
+    return String(s).toLowerCase().split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  }
+  function treeStatInfo(key) {
+    return { en: snakeToTitle(key), zh: D.STAT_TREE[key] || snakeToTitle(key) };
+  }
+
+  function statName(info) { return isZh() ? info.zh : info.en; }
+
+  /* ---------------- 數值解析 ---------------- */
+  const NUM_RE = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:%)?(?:\/s)?$/;
+
+  /** 解析 "+50.375%" / "0.1/s" / "10" → { value, unit }；失敗回傳 null */
+  function parseValue(raw) {
+    const v = String(raw || "").trim();
+    if (!NUM_RE.test(v)) return null;
+    let unit = "";
+    if (v.endsWith("%")) unit = "%";
+    else if (v.endsWith("/s")) unit = "/s";
+    const num = parseFloat(v.replace(/%$/, "").replace(/\/s$/, "").replace(",", "."));
+    if (Number.isNaN(num)) return null;
+    return { value: num, unit };
+  }
+
+  /**
+   * 解析裝備 lore 陣列
+   * 回傳 { stats:[{key,fr,en,zh,raw,value,unit}], level, reqClass,
+   *        flags:[], sets:[], flavor:[] }
+   */
+  function parseLore(lore) {
+    const out = { stats: [], level: null, reqClass: null, flags: [], sets: [], flavor: [] };
+    if (!Array.isArray(lore)) return out;
+
+    for (const rawLine of lore) {
+      const s = String(rawLine || "").trim();
+      if (!s) continue;
+
+      const colon = s.indexOf(":");
+      if (colon > -1) {
+        const labelRaw = s.slice(0, colon);
+        const valueRaw = s.slice(colon + 1).trim();
+        const label = stripIcon(labelRaw);
+        const info = statInfo(label);
+
+        if (info.kind === "level") {
+          const n = parseInt(valueRaw, 10);
+          out.level = Number.isNaN(n) ? valueRaw : n;
+          continue;
+        }
+        if (info.kind === "text") {
+          if (label === "Classe") out.reqClass = valueRaw;
+          else out.stats.push({ key: info.en, fr: label, en: info.en, zh: info.zh, raw: valueRaw, value: null, unit: "" });
+          continue;
+        }
+        if (info.kind === "flag") { out.flags.push(info.en); continue; }
+
+        const p = parseValue(valueRaw);
+        out.stats.push({
+          key: info.en, fr: label, en: info.en, zh: info.zh,
+          raw: valueRaw, value: p ? p.value : null,
+          unit: (p && p.unit) || info.unit || "",
+        });
+        continue;
+      }
+
+      // 無冒號
+      const bare = stripIcon(s);
+      if (/^Set\s/i.test(bare)) { out.sets.push(bare); continue; }
+      if (/^Emplacement de Rune/i.test(bare)) { out.flags.push("Rune Slot"); continue; }
+      if (/^Arme à deux mains$/i.test(bare)) { out.flags.push("Two-Handed"); continue; }
+      if (/^\[\d+\]/.test(s)) {
+        // 套裝加成："[2] +20 Santé" / "[2] 5% Esquive" / "[2] 1/s Régén. Mana"
+        const m = s.match(/^\[(\d+)\]\s*(.+)$/);
+        if (m) {
+          const inner = m[2];
+          let label, rawVal;
+          const c = inner.indexOf(":");
+          if (c > -1) {
+            label = stripIcon(inner.slice(0, c));
+            rawVal = inner.slice(c + 1).trim();
+          } else {
+            const nm = inner.match(/^([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:%)?(?:\/s)?)\s*(.*)$/);
+            label = stripIcon(nm ? nm[2] : inner);
+            rawVal = nm ? nm[1] : "";
+          }
+          const info = statInfo(label);
+          const p = parseValue(rawVal);
+          out.stats.push({
+            key: info.en + " (set)", fr: label, en: info.en, zh: info.zh,
+            raw: `[${m[1]}] ${inner}`, value: p ? p.value : null,
+            unit: (p && p.unit) || info.unit || "",
+            setAt: parseInt(m[1], 10),
+          });
+        }
+        continue;
+      }
+      out.flavor.push(s);
+    }
+    return out;
+  }
+
+  /** 逐行 lore 對照：回傳 { raw, zh, kind, stat, value }
+   *  kind = "stat" | "level" | "class" | "flag" | "set" | "flavor" */
+  function loreLineInfo(raw) {
+    const s = String(raw || "").trim();
+    const out = { raw: s, zh: LORE_ZH[s] || "", kind: "flavor", stat: null, value: null };
+    if (!s) return out;
+    const p = parseLore([s]);
+    if (p.stats.length) { out.kind = "stat"; out.stat = p.stats[0]; return out; }
+    if (p.level != null) { out.kind = "level"; out.value = p.level; return out; }
+    if (p.reqClass) { out.kind = "class"; out.value = p.reqClass; return out; }
+    if (p.flags.length) { out.kind = "flag"; out.value = p.flags[0]; return out; }
+    if (p.sets.length) { out.kind = "set"; out.value = p.sets[0]; return out; }
+    return out;
+  }
+
+  /**
+   * 由 tip.lore 取出套裝名同 [n] 套裝加成。
+   * 只回傳套裝加成，不重複計算 tip.lore 入面已喺 lore 出現過嘅本體數值。
+   */
+  function itemSetInfo(item) {
+    const out = { name: "", bonuses: [] };
+    const lore = item && item.tip && item.tip.lore;
+    if (!Array.isArray(lore)) return out;
+    const clean = lore.map((x) => String(x || "").replace(/§./g, "").trim());
+    const parsed = parseLore(clean);
+    out.name = parsed.sets[0] || "";
+    out.bonuses = parsed.stats.filter((s) => s.setAt).map((s) => {
+      const meta = (window.I18N.STAT_FR || {})[s.fr] || (window.I18N.STAT_EN || {})[s.en] || {};
+      return {
+        setAt: s.setAt,
+        key: s.key.replace(/ \(set\)$/, ""),
+        en: s.en, zh: s.zh, fr: s.fr,
+        raw: s.raw, value: s.value, unit: s.unit || meta.unit || "",
+      };
+    });
+    return out;
+  }
+
+  /* ---------------- 稀有度 ---------------- */
+  /** 圖鑑稀有度 slug → 對應的 5 級稀有度定義 */
+  function wikiRarity(slug) {
+    const table = window.SAO_META.rarities;
+    for (const r of table) {
+      if (r.slug.split(",").includes(slug)) return r;
+    }
+    return { slug, label: slug, color: "#a0a0a0", border_color: "#a0a0a0", sort_order: 99 };
+  }
+
+  function rarityName(r) {
+    const zh = D.RARITY_ZH[r.label] || r.label;
+    return isZh() ? zh : r.label;
+  }
+
+  function eqRarity(r) {
+    return D.EQ_RARITY[r] || { en: r, zh: r, color: "#a0a0a0" };
+  }
+
+  /* ---------------- 名稱翻譯 ---------------- */
+  function slotName(id) {
+    const s = D.SLOT[id];
+    if (!s) return id;
+    return isZh() ? s.zh : s.en;
+  }
+  function slotGroupName(g) {
+    const s = D.SLOT_GROUP[g];
+    return s ? (isZh() ? s.zh : s.en) : g;
+  }
+  function className(id) {
+    const c = D.CLASS[id];
+    if (!c) return id;
+    return isZh() ? c.zh : c.en;
+  }
+  function categoryName(slug) {
+    if (isZh()) return D.CATEGORY[slug] || (D.CATEGORY_EN[slug] || slug);
+    return D.CATEGORY_EN[slug] || slug;
+  }
+  /* ---------------- 名稱翻譯（ArgoStrategyGuide 對照表） ---------------- */
+  const NAMES = window.SAO_NAMES || { eq: {}, eqAuto: {}, wiki: {}, sets: {}, skills: {}, icons: {} };
+  const LORE_ZH = window.SAO_LORE_ZH || {};
+  const GUIDE_BASE = "https://cheng-1001.github.io/ArgoStrategyGuide/";
+  const API_BASE = "https://api.saominecraft.com";
+  const SET_BY_MEMBER = (NAMES.sets && NAMES.sets.byMember) || {};
+  const SET_BY_NAME = (NAMES.sets && NAMES.sets.byName) || {};
+
+  function itemNameInfo(kind, item) {
+    const orig = String((item && item.name) || "");
+    const key = norm(orig).replace(/'+/g, "'");
+    const hit = kind === "wiki" ? NAMES.wiki[String(item && item.id)]
+      : (NAMES.eq[key] || NAMES.eqAuto[key]);
+    return {
+      zh: (hit && hit.zh) || orig,
+      en: (hit && hit.en) || orig,
+      orig,
+      translated: !!hit,
+      auto: !!(hit && hit.auto),
+    };
+  }
+
+  /** 依目前語言回傳物品名稱（有官方譯名則優先） */
+  function itemName(kind, item) {
+    const v = itemNameInfo(kind, item);
+    const name = isZh() ? v.zh : v.en;
+    return v.auto && isZh() ? name + t("name.inferred") : name;
+  }
+
+  /* 官方 API 缺 image_url 的圖鑑物品：用 exiled-order 社群站的同 ID 16×16 貼圖補圖
+     只有官方／攻略本都冇圖時先Fall back；兩件該站都冇圖，明確排除避免 dead link */
+  const EXILED_ITEM_BASE = "https://exiled-order.pages.dev/objetos-wiki/items/";
+  const EXILED_ITEM_DEAD = new Set([2223, 2171]);
+
+  /* 官方 builds API 大部分裝備冇圖；exiled-order 社群站有 64×64 裝備貼圖
+     js/data-exiled-eq.js 提供法文名 → 90xxx ID 對照，只作最後 fallback */
+  const EXILED_EQ = window.SAO_EXILED_EQ || {};
+
+  /* 攻略本 sprite sheet：equip/props 是 16 欄（每格 48px），items 是 8 欄（每格 64px） */
+  const SHEETS = {
+    equip: { url: GUIDE_BASE + "equip.png", cols: 16 },
+    props: { url: GUIDE_BASE + "props.png", cols: 16 },
+    items: { url: GUIDE_BASE + "items.png", cols: 8 },
+  };
+  const iconKey = (s) => norm(s).replace(/'+/g, "'");
+
+  /** 攻略本的獨立 PNG（由遊戲截圖／官方模型裁切），優先於 sprite sheet */
+  function guideIconUrl(kind, item) {
+    const names = [item.name];
+    const hit = itemNameInfo(kind, item);
+    if (hit.en && hit.en !== item.name) names.push(hit.en);
+    for (const nm of names) {
+      const path = (NAMES.icons || {})[iconKey(nm)];
+      if (path) return GUIDE_BASE + path.replace(/^\/+/, "");
+    }
+    return "";
+  }
+
+  /** 回傳 { type: "image" | "sprite" | "none" }，sprite 用 spriteStyle() 轉成 CSS */
+  function itemIconInfo(kind, item) {
+    if (!item) return { type: "none" };
+    const guide = guideIconUrl(kind, item);
+    if (guide) return { type: "image", url: guide };
+
+    const key = iconKey(item.name);
+    if (kind === "eq") {
+      const sp = (NAMES.eqSprites || {})[key];
+      const sheet = sp && SHEETS[sp.sheet];
+      if (sheet) return { type: "sprite", url: sheet.url, cols: sheet.cols, ic: sp.ic };
+    }
+
+    const own = kind === "wiki" ? item.image_url : item.icon;
+    if (own) return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
+    if (kind === "eq") {
+      const mapped = (NAMES.eqImages || {})[key];
+      if (mapped) return { type: "image", url: /^https?:/i.test(mapped) ? mapped : API_BASE + mapped };
+      const exiledId = EXILED_EQ[key];
+      if (exiledId) return { type: "image", url: EXILED_ITEM_BASE + exiledId + ".png?v=2" };
+    }
+    if (kind === "wiki") {
+      const ic = (NAMES.wikiSprites || {})[iconKey(itemNameInfo("wiki", item).en)];
+      if (ic != null) return { type: "sprite", url: SHEETS.items.url, cols: SHEETS.items.cols, ic };
+      if (item && item.id && !EXILED_ITEM_DEAD.has(item.id)) {
+        return { type: "image", url: EXILED_ITEM_BASE + item.id + ".png?v=2" };
+      }
+    }
+    return { type: "none" };
+  }
+
+  /** 把 sprite 資料轉成 CSS，size 應為 16 的倍數以保持像素銳利 */
+  function spriteStyle(info, size) {
+    const cols = info.cols || 16;
+    const x = (info.ic % cols) * size;
+    const y = Math.floor(info.ic / cols) * size;
+    return `background-image:url('${info.url}');background-size:${cols * size}px auto;background-position:-${x}px -${y}px`;
+  }
+
+  /** 相容舊呼叫：只回傳可直接放進 <img src> 的網址 */
+  function itemImage(kind, item) {
+    const v = itemIconInfo(kind, item);
+    return v.type === "image" ? v.url : "";
+  }
+
+  /** 表格副標：原名 + 另一語言（去掉已顯示的那個） */
+  function itemSubName(kind, item) {
+    const v = itemNameInfo(kind, item);
+    const primary = isZh() ? v.zh : v.en;
+    const alt = isZh() ? v.en : v.zh;
+    const out = [];
+    if (v.orig && v.orig !== primary) out.push(v.orig);
+    if (alt && alt !== primary && alt !== v.orig) out.push(alt);
+    return out.join(" · ");
+  }
+
+  /** lore 中的 "Set XXX" → 中文／英文套裝名 */
+  function setName(fr, item) {
+    const label = String(fr || "");
+    let hit = item && item.name ? SET_BY_MEMBER[norm(item.name)] : null;
+    if (!hit) hit = SET_BY_NAME[norm(label.replace(/^Set\s+/i, ""))] || SET_BY_NAME[norm(label)];
+    if (!hit) return label;
+    return isZh() ? (hit.zh || label) : (hit.en || label);
+  }
+
+  function nodeName(n) {
+    const nm = n.name || {};
+    const raw = nm[isZh() ? "zh" : "en"] || nm.en || n.id;
+    const hit = NAMES.skills[norm(raw)] || NAMES.skills[norm(nm.en)]
+      || NAMES.skills[norm(n.id).replace(/_/g, " ")];
+    if (hit) return isZh() ? (hit.zh || raw) : (hit.en || raw);
+    return raw;
+  }
+  function nodeDesc(n) {
+    const d = n.description || {};
+    const arr = d[isZh() ? "zh" : "en"] || d.en || [];
+    return Array.isArray(arr) ? arr.join("\n") : String(arr);
+  }
+  function nodeCat(n) {
+    const c = n.category || {};
+    const raw = c.en || "";
+    const zh = D.NODE_CAT[raw];
+    if (zh) return isZh() ? zh.zh : zh.en;
+    // 技能分支名稱（例如 "Evasive Shot"）直接用原文
+    return raw;
+  }
+  function treeName(tree) {
+    const dn = tree.displayName || {};
+    return dn[isZh() ? "zh" : "en"] || dn.en || tree.id;
+  }
+
+  /* ---------------- 圖鑑物品的屬性 ---------------- */
+  function wikiStats(item) {
+    const out = [];
+    const num = (v) => (v == null || v === "" || v === "-" ? null : Number(v));
+    const d = num(item.damage), h = num(item.health), f = num(item.defense);
+    if (d != null && !Number.isNaN(d)) out.push({ info: { en: "Damage", zh: "攻擊" }, value: d, unit: "" });
+    if (h != null && !Number.isNaN(h)) out.push({ info: { en: "Health", zh: "生命" }, value: h, unit: "" });
+    if (f != null && !Number.isNaN(f)) out.push({ info: { en: "Defense", zh: "防禦" }, value: f, unit: "" });
+    for (const [k, v] of Object.entries(item.identifications || {})) {
+      out.push({ info: identInfo(k), value: typeof v === "number" ? v : null, raw: v, unit: "" });
+    }
+    return out;
+  }
+
+  /* ---------------- 天賦樹彙整 ---------------- */
+  function treeStatMap(tree, allocated) {
+    const map = new Map();
+    for (const n of tree.nodes) {
+      if (!allocated.has(n.id)) continue;
+      for (const s of n.stats || []) {
+        const info = treeStatInfo(s.stat);
+        const cur = map.get(info.en) || { info, value: 0, count: 0 };
+        cur.value += s.value;
+        cur.count++;
+        map.set(info.en, cur);
+      }
+    }
+    return map;
+  }
+
+  /* ---------------- DOM 小工具 ---------------- */
+  function html(strings, ...vals) {
+    return strings.reduce((acc, s, i) => acc + s + (i < vals.length ? vals[i] : ""), "");
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => { el.hidden = true; }, 1900);
+  }
+
+  function openModal(innerHtml) {
+    document.getElementById("modal-body").innerHTML = innerHtml;
+    document.getElementById("modal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeModal() {
+    document.getElementById("modal").hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  window.Lib = {
+    get lang() { return lang; },
+    isZh, t, setLang, esc, fmt, fmtSigned, norm, classMatches,
+    stripIcon, statInfo, identInfo, treeStatInfo, statName, snakeToTitle,
+    parseValue, parseLore, loreLineInfo, itemSetInfo, wikiRarity, rarityName, eqRarity,
+    slotName, slotGroupName, className, categoryName, itemNameInfo, itemName, itemSubName,
+    itemClassMatches, itemClassLabel,
+    itemImage, itemIconInfo, spriteStyle, setName,
+    nodeName, nodeDesc, nodeCat, treeName,
+    wikiStats, treeStatMap, html, toast, openModal, closeModal,
+  };
+})();

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAO Minecraft 數值計算器</title>
+<meta name="description" content="Sword Art Online Minecraft 裝備、屬性與全職業天賦樹資料庫與數值試算">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/equipment">
+      <span class="brand-mark">⚔</span>
+      <span class="brand-text">
+        <strong data-i18n="brand">SAO 數值計算器</strong>
+        <small>Sword Art Online Minecraft</small>
+      </span>
+    </a>
+
+    <nav class="tabs" id="tabs" aria-label="Main">
+      <a href="#/equipment" data-route="equipment"><span data-i18n="nav.equipment">裝備資料庫</span></a>
+      <a href="#/wiki"     data-route="wiki"><span data-i18n="nav.wiki">物品圖鑑</span></a>
+      <a href="#/trees"    data-route="trees"><span data-i18n="nav.trees">天賦樹</span></a>
+      <a href="#/planner"  data-route="planner"><span data-i18n="nav.planner">配裝試算</span></a>
+      <a href="#/stats"    data-route="stats"><span data-i18n="nav.stats">屬性總覽</span></a>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="ghost-btn" id="lang-toggle" type="button" title="Language">
+        <span id="lang-label">EN</span>
+      </button>
+      <button class="ghost-btn" id="theme-toggle" type="button" title="Theme">◐</button>
+    </div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <p data-i18n="foot.source">資料來源：SAO Minecraft 官方公開 API（api.saominecraft.com），非官方抓取、無需登入。</p>
+    <p data-i18n="foot.nofactor">本站目前<b>只呈現原始數值、不做公式換算</b>；傷害公式、成長曲線尚未實作。</p>
+    <p data-i18n="foot.nameNote">中文名稱優先採用攻略本的官方對照；標示「推測」的名稱是由法文命名規律推斷，非官方譯名，僅供參考。</p>
+    <p class="muted" id="data-stamp"></p>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modal-close" type="button" aria-label="Close">✕</button>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/data-meta.js?v=22"></script>
+<script src="js/data-trees.js?v=22"></script>
+<script src="js/data-equipment.js?v=22"></script>
+<script src="js/data-items.js?v=22"></script>
+<script src="js/data-names.js?v=22"></script>
+<script src="js/data-exiled-eq.js?v=22"></script>
+<script src="js/data-lore-zh.js?v=22"></script>
+<script src="js/i18n.js?v=22"></script>
+<script src="js/lib.js?v=22"></script>
+<script src="js/views-a.js?v=22"></script>
+<script src="js/views-b.js?v=22"></script>
+<script src="js/core.js?v=22"></script>
+</body>
+</html>
