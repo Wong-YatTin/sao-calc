@@ -1,12 +1,12 @@
 /* 技能圖示：由本機 resourcepack 的 PNG 複製而成，純離線使用。
-   由 make-skill-icons.mjs 產生；key / node id / 英文名都對照到同一張圖。 */
+   由 make-skill-icons.mjs 產生；key / node id / 英文名都對照到同一張圖。
+   resourcepack 冇對應 icon 的技能（Hellblaze／女巫的坩堝／Gate of Babylon／
+   Porte des Âmes 兩隻／Parchment Spark）刻意唔列，讓技能頁顯示 —，
+   唔好再用尺寸同內容都唔夾嘅 VFX／方塊貼圖頂替。 */
 window.SAO_SKILL_ICONS = {
   "CRUEL_SUN": "img/skills/CRUEL_SUN.png",
   "archer_cruel_sun": "img/skills/CRUEL_SUN.png",
   "Cruel Sun": "img/skills/CRUEL_SUN.png",
-  "MELIODAS_SPIN": "img/skills/MELIODAS_SPIN.png",
-  "archer_meliodas_spin": "img/skills/MELIODAS_SPIN.png",
-  "Hellblaze": "img/skills/MELIODAS_SPIN.png",
   "ARCHER_QUICKSHOT": "img/skills/ARCHER_QUICKSHOT.png",
   "archer_khan_archer_quickshot": "img/skills/ARCHER_QUICKSHOT.png",
   "Quickshot": "img/skills/ARCHER_QUICKSHOT.png",
@@ -148,12 +148,6 @@ window.SAO_SKILL_ICONS = {
   "MAGE_COMET_OF_ARCANE_R": "img/skills/MAGE_COMET_OF_ARCANE_R.png",
   "mage_khan_mage_comet_of_arcane_r": "img/skills/MAGE_COMET_OF_ARCANE_R.png",
   "Comet of Arcane": "img/skills/MAGE_COMET_OF_ARCANE_R.png",
-  "BABYLON_GATE": "img/skills/BABYLON_GATE.png",
-  "mage_babylon_gate": "img/skills/BABYLON_GATE.png",
-  "Gate of Babylon": "img/skills/BABYLON_GATE.png",
-  "CHAUDRON_SORCIERE": "img/skills/CHAUDRON_SORCIERE.png",
-  "mage_chaudron": "img/skills/CHAUDRON_SORCIERE.png",
-  "Chaudron de la Sorcière": "img/skills/CHAUDRON_SORCIERE.png",
   "MANA_BARRIER": "img/skills/MANA_BARRIER.png",
   "mage_mana_barrier": "img/skills/MANA_BARRIER.png",
   "Mana Barrier": "img/skills/MANA_BARRIER.png",
@@ -229,15 +223,6 @@ window.SAO_SKILL_ICONS = {
   "TENBATSU": "img/skills/TENBATSU.png",
   "shaman_tenbatsu": "img/skills/TENBATSU.png",
   "Tenbatsu": "img/skills/TENBATSU.png",
-  "PORTE_DES_AMES": "img/skills/PORTE_DES_AMES.png",
-  "shaman_porte": "img/skills/PORTE_DES_AMES.png",
-  "Porte des Âmes (Foudre)": "img/skills/PORTE_DES_AMES.png",
-  "PORTE_DES_AMES_TERRE": "img/skills/PORTE_DES_AMES_TERRE.png",
-  "shaman_porte_terre": "img/skills/PORTE_DES_AMES_TERRE.png",
-  "Porte des Âmes (Terre)": "img/skills/PORTE_DES_AMES_TERRE.png",
-  "PARCHMENT_SPARK": "img/skills/PARCHMENT_SPARK.png",
-  "shaman_parchment_spark": "img/skills/PARCHMENT_SPARK.png",
-  "Parchment Spark": "img/skills/PARCHMENT_SPARK.png",
   "STANCE_SWITCH": "img/skills/STANCE_SWITCH.png",
   "shaman_stance_switch": "img/skills/STANCE_SWITCH.png",
   "Stance Switch": "img/skills/STANCE_SWITCH.png",

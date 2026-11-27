@@ -19,6 +19,10 @@
   --bad:       #ff8b9b;
   --warn:      #ffd166;
   --shadow:    0 18px 44px rgba(0,0,0,.45);
+  --tree-glow: rgba(157,123,255,.13);
+  --tree-link: rgba(249,227,208,.2);
+  --tree-text-stroke: rgba(0,0,0,.65);
+  --tree-root-stroke: #fff;
   --r:         10px;
   --mono:      ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -37,6 +41,10 @@
   --accent-ink:#ffffff;
   --violet:    #6b3fe0;
   --shadow:    0 14px 34px rgba(37,1,75,.14);
+  --tree-glow: rgba(107,63,224,.10);
+  --tree-link: rgba(37,1,75,.22);
+  --tree-text-stroke: rgba(255,255,255,.9);
+  --tree-root-stroke: var(--fg-dim);
 }
 
 * { box-sizing: border-box; }
@@ -314,7 +322,7 @@ table.lore-lines.en th:last-child { width: 50%; }
 .tree-canvas {
   position: relative; overflow: hidden;
   background:
-    radial-gradient(1000px 500px at 50% 0%, rgba(157,123,255,.13), transparent 70%),
+    radial-gradient(1000px 500px at 50% 0%, var(--tree-glow), transparent 70%),
     var(--panel);
   border: 1px solid var(--line); border-radius: var(--r);
   height: calc(100vh - 300px); min-height: 520px;
@@ -323,18 +331,19 @@ table.lore-lines.en th:last-child { width: 50%; }
 .tree-canvas.grabbing { cursor: grabbing; }
 .tree-canvas svg { width: 100%; height: 100%; display: block; }
 
-.tlink { stroke: rgba(249,227,208,.2); stroke-width: 3; fill: none; }
+.tlink { stroke: var(--tree-link); stroke-width: 3; fill: none; }
 .tlink.on { stroke: var(--accent); stroke-width: 4; }
 
 .tnode { cursor: pointer; }
 .tnode circle.ring { fill: var(--bg-soft); stroke: var(--line-str); stroke-width: 2.5; }
 .tnode:hover circle.ring { stroke: var(--fg); }
 .tnode.on circle.ring { fill: var(--accent); stroke: var(--accent); }
-.tnode.root circle.ring { fill: var(--violet); stroke: #fff; }
+.tnode.on text.pts { fill: var(--accent-ink); }
+.tnode.root circle.ring { fill: var(--violet); stroke: var(--tree-root-stroke); }
 .tnode.skill circle.ring { stroke-dasharray: 5 3; }
 .tnode.dim { opacity: .32; }
 .tnode text { font-size: 13px; fill: var(--fg); pointer-events: none; font-weight: 600;
-  paint-order: stroke; stroke: rgba(0,0,0,.65); stroke-width: 3px; stroke-linejoin: round; }
+  paint-order: stroke; stroke: var(--tree-text-stroke); stroke-width: 3px; stroke-linejoin: round; }
 .tnode .pts { font-size: 10px; fill: var(--accent); font-weight: 700; }
 
 .tree-side { display: flex; flex-direction: column; gap: 12px; }
@@ -441,7 +450,7 @@ table.tot td.v.neg { color: var(--bad); }
 .pill-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .pill-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 2px solid var(--line-str); }
 .pill-legend i.a { background: var(--accent); border-color: var(--accent); }
-.pill-legend i.r { background: var(--violet); border-color: #fff; }
+.pill-legend i.r { background: var(--violet); border-color: var(--tree-root-stroke); }
 .pill-legend i.d { border-style: dashed; }
 
 ::-webkit-scrollbar { width: 11px; height: 11px; }
