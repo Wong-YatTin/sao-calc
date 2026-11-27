@@ -258,9 +258,10 @@
   const dataUrlCache = new Map();
   const preparedCache = new Map();
 
-  async function render(stem, size) {
+  async function render(stem, size, opts) {
     size = size || 52;
-    const key = stem + "|" + size;
+    const exact = !!(opts && opts.exact);
+    const key = stem + "|" + size + "|" + (exact ? "e" : "d");
     if (dataUrlCache.has(key)) return dataUrlCache.get(key);
     const model = assets().models[stem];
     if (!model) return null;
@@ -277,7 +278,7 @@
         preparedCache.delete(k);
       }
     }
-    const px = Math.round(size * Math.min(2, window.devicePixelRatio || 1) * 2);
+    const px = exact ? Math.round(size) : Math.round(size * Math.min(2, window.devicePixelRatio || 1) * 2);
     const out = document.createElement("canvas");
     out.width = out.height = px;
     if (!r.draw(prepared, out, defaultView(model))) return null;

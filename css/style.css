@@ -245,7 +245,9 @@ td.icon-cell { width: 42px; padding-right: 2px !important; }
   /* max-width 只會縮細，唔會放大；要明確畀 width 先會由 52/64px 放大到 520px */
   width: min(90vw, 520px);
   height: auto;
-  /* WebGL render／官方 pre-render 本身已經平滑；nearest-neighbour 會令佢 Contrast 太硬，唔似 Minecraft */
+}
+.zoom-render {
+  /* WebGL render 用實際顯示像素輸出，唔需要 nearest-neighbour */
   image-rendering: auto;
 }
 .zoom-sprite {

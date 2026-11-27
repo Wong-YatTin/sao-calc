@@ -49,9 +49,12 @@
 
     const stem = el.getAttribute("data-render-stem");
     if (stem && window.SAO_RENDERER) {
-      const url = await window.SAO_RENDERER.render(stem, ZOOM_RENDER);
+      // 用實際顯示像素 render，避免 1024px 縮去 520px 時模糊
+      const cssPx = Math.min(window.innerWidth * 0.9, 520);
+      const px = Math.round(cssPx * (window.devicePixelRatio || 1));
+      const url = await window.SAO_RENDERER.render(stem, px, { exact: true });
       if (url) {
-        show('<img class="zoom-img" src="' + url + '" alt="' + L.esc(caption) + '">', caption);
+        show('<img class="zoom-img zoom-render" src="' + url + '" alt="' + L.esc(caption) + '">', caption);
         return;
       }
     }
