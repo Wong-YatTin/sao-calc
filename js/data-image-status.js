@@ -1,5 +1,5 @@
-/* 官方 API 回傳 404 的圖片路徑（HEAD 檢查產生，沒有下載圖片內容）。
-   lib.js 遇到這些路徑會略過官方圖，改走 exiled-order／攻略本／本地 render 備份。
+/* 官方 API 不可用／非單一物品圖示的路徑（HEAD + PNG header 檢查產生，沒有下載圖片內容）。
+   lib.js 遇到這些路徑會略過官方圖，改走本地 render／exiled-order／攻略本備份。
    重新產生：node build-image-status.mjs */
 window.SAO_IMAGE_DEAD = new Set([
   "/uploads/items/animated_fantasy_items/absorption_water.png",
@@ -366,4 +366,39 @@ window.SAO_IMAGE_DEAD = new Set([
   "/uploads/items/tools_armor/wizard_chestplate.png",
   "/uploads/items/tools_armor/wizard_leggings.png",
   "/uploads/items/trinketsvol3/trinket_1.png",
+]);
+window.SAO_IMAGE_TEXTURE = new Set([
+  "/uploads/items/animated_fantasy_items/dragon_heart.png",
+  "/uploads/items/animated_fantasy_items/eternal_shadow.png",
+  "/uploads/items/animated_fantasy_items/thousand_year_root.png",
+  "/uploads/items/animated_fantasy_items/vampire_fang.png",
+  "/uploads/items/assassin/assassin_blade.png",
+  "/uploads/items/element_items_animation/ore_life.png",
+  "/uploads/items/element_items_animation/ore_water.png",
+  "/uploads/items/elitecreatures/runic_texture.png",
+  "/uploads/items/elitefantasy/blue_crystal.png",
+  "/uploads/items/elitefantasy/green_crystal.png",
+  "/uploads/items/elitefantasy/red_crystal.png",
+  "/uploads/items/elitefantasy/violet_crystal.png",
+  "/uploads/items/elitefantasy/yellow_crystal.png",
+  "/uploads/items/fherov1items/fhero_bow.png",
+  "/uploads/items/fherov1items/fhero_crossbow.png",
+  "/uploads/items/illfang_items/illfang_shield.png",
+  "/uploads/items/killburn_set/animation_4.png",
+  "/uploads/items/lanshan_cos_valentine_1/angel_wings_heart_2.png",
+  "/uploads/items/lovestruck_em/hearts_lovestruck.png",
+  "/uploads/items/mae/bassceau.png",
+  "/uploads/items/mae/cristalcorrompu.png",
+  "/uploads/items/nanopon/christmas_book.png",
+  "/uploads/items/necros_set/animated_1.png",
+  "/uploads/items/necros_set/animated_2.png",
+  "/uploads/items/necros_set/animated_9.png",
+  "/uploads/items/necros_set/helmet.png",
+  "/uploads/items/plny_beeset/helmet.png",
+  "/uploads/items/plny_beeset/honey_1.png",
+  "/uploads/items/plny_halloween_set/animation_1.png",
+  "/uploads/items/plny_halloween_set/shield.png",
+  "/uploads/items/plny_halloween_set/wings.png",
+  "/uploads/items/rce1/avatar_assassin_dec.png",
+  "/uploads/items/rpg_mobs_ents/mob_ent_archer.png",
 ]);

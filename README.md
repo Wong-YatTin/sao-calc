@@ -55,13 +55,13 @@ node build-names.mjs
 
 lore 全文翻譯：6,514 行唔同嘅法文／英文 lore（原有 lore 加上完整 `tip.lore` 同圖鑑 lore 逐行）由 AI 在本地翻譯成繁體中文，合併成靜態對照檔 `js/data-lore-zh.js`（`build-lore-zh.mjs` 負責合併，`check-lore-zh.mjs` 核對兩份資料集去色碼後每行都有譯文；翻譯時**沒有**使用 Google Translate 或任何外部翻譯服務）。裝備同圖鑑詳情除咗原有「解析出的屬性」之外，另有「lore 逐行對照」表，直接讀完整 `tip.lore`（圖鑑則讀完整 lore 逐行）：套裝名、`[2]`／`[3]`／`[4]` 加成同完整 flavor 全部並列；每行原文、中文譯文、以及點樣解析（數值／等級／職業／其他效果／套裝／背景文字）都對得到資訊。中文譯文僅供參考，數值仍然以原始 lore 為準；英文模式只顯示原文同解析結果。
 
-圖片全部用遠端網址，不下載到本機：
+圖片優先在本機渲染，沒有模型先fallback到遠端圖示；執行期不下載模型貼圖：
 
-- **裝備**：優先用攻略本的 `equip.png`／`props.png` sprite sheet（16 欄，索引取自攻略本 `equip.js`／`props.js` 的 `ic`），其次官方 API 的 `icon`／`eqImages`；兩者都對唔到時，用 exiled-order 社群站嘅裝備貼圖（`https://exiled-order.pages.dev/objetos-wiki/items/{id}.png?v=2`），對照表由 `build-exiled-eq.mjs` 產生（`js/data-exiled-eq.js`），包含 90xxx 專用 64×64 圖同 1xxx variant override。部分 1xxx 頭盔係 64×64，胸甲／護腿只有 16×16 通用圖；其餘對唔上嘅 variant 維持材質文字 fallback。此來源屬第三方社群資料，可靠度不如官方。
-- **物品圖鑑**：優先官方 API 的 `image_url`（`https://api.saominecraft.com`）；官方 API 已回傳 404 的 364 條路徑記喺 `js/data-image-status.js`（`build-image-status.mjs` 只做 HEAD 檢查、不下載圖片），遇到這些路徑會直接略過，改走 exiled-order 社群站同 ID 的 16×16 貼圖（`https://exiled-order.pages.dev/objetos-wiki/items/{id}.png?v=2`），其次攻略本 `items.png` sprite 對照。該站亦缺圖的 2223／2171 兩件維持文字 fallback；此來源屬第三方社群資料，可靠度不如官方。
-- **兩邊**：`gameicons.js` 的 103 個獨立 PNG（遊戲截圖／官方模型裁切，`icons/game/`）優先於以上所有來源。
+- **兩邊**：`js/data-model-map.js` ＋ `js/data-render-assets.js` 提供離線 WebGL item model，由 `js/renderer.js` 即時畫成 PNG data URL；所需貼圖已打包喺 `js/data-render-assets.js`，唔需要遠端請求。使用者手動加入嘅少數本地 PNG 仍然最優先。
+- **官方 static 圖**：只有正常 16×16／32×32／64×64 圖示先用；404 嘅 364 條路徑同材質貼圖／動畫幀表嘅 33 條路徑記喺 `js/data-image-status.js`（`build-image-status.mjs` 只做 HEAD ＋ PNG header 前 24 bytes 檢查、唔下載圖片內容），遇到就略過官方圖。
+- **備份**：冇 model 或 model 失敗時先試 exiled-order 社群站（`https://exiled-order.pages.dev/objetos-wiki/items/{id}.png?v=2`，對照表 `js/data-exiled-eq.js`），其次攻略本 sprite／PNG；都冇就顯示材質名稱佔位。社群資料可靠度不如官方。
 
-sprite 用 CSS `background-position` 切格、`image-rendering:pixelated` 保持像素銳利；沒有任何圖片時顯示材質名稱佔位。裝備資料庫、物品圖鑑、詳情視窗與配裝欄位都會顯示。瀏覽這些頁面時需要網路連線。
+sprite 用 CSS `background-position` 切格、`image-rendering:pixelated` 保持像素銳利；沒有任何圖片時顯示材質名稱佔位。裝備資料庫、物品圖鑑、詳情視窗與配裝欄位都會顯示。
 
 ## 檔案結構
 
@@ -81,8 +81,8 @@ fetch-data.js         官方 API 資料下載腳本
 build-names.mjs       名稱對照表產生腳本
 build-lore-zh.mjs     lore 翻譯對照合併腳本
 check-lore-zh.mjs     lore 譯文完整性核對腳本
-build-image-status.mjs 官方圖片 404 路徑 HEAD 檢查／產生腳本
-js/data-image-status.js 官方 API 404 圖片路徑清單（執行期只讀，不發 network request）
+build-image-status.mjs 官方圖片 404／材質貼圖路徑檢查與產生腳本（HEAD ＋ PNG header）
+js/data-image-status.js 官方 API 失效與非單一圖示路徑清單（執行期只讀，不發 network request）
 ```
 
 ## 已知資料特性
