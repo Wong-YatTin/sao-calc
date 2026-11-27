@@ -72,7 +72,7 @@
   function attrLabel(s) {
     const base = L.statName(s);
     return / \(set\)$/.test(s.key)
-      ? `${base}${L.isZh() ? "（套裝）" : " (set)"}`
+      ? `${base}${L.isZh() ? "（套裝屬性）" : " (set)"}`
       : base;
   }
 

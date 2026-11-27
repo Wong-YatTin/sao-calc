@@ -3,7 +3,7 @@
   "use strict";
 
   const ZOOM_SPRITE = 256; // sprite 放大邊長（像素，保持像素風）
-  const ZOOM_RENDER = 160; // render 請求邊長；renderer 會再按 DPR 提升至 640px
+  const ZOOM_RENDER = 256; // render 請求邊長；renderer 會再按 DPR 提升至 1024px，避免放大後模糊
 
   function spriteInfo(el) {
     const st = el.style;
