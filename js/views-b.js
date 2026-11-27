@@ -487,6 +487,11 @@
      ============================================================ */
   const skst = { q: "" };
 
+  function skillIcon(n) {
+    const M = window.SAO_SKILL_ICONS || {};
+    return M[n.competence && n.competence.skill] || M[n.id] || M[n.name && n.name.en] || "";
+  }
+
   function skillGroups() {
     const pair = CLASS_TREES[tst.cls] || {};
     return [["main", pair.main], ["evo", pair.evo]]
@@ -524,17 +529,24 @@
           ? `<div class="muted">${L.esc(nm.en)}</div>` : "";
         const learned = skillAlloc.has(n.id);
         const btn = `<button class="btn ${learned ? "danger" : "sub"}" data-skill="${L.esc(n.id)}" type="button">${L.esc(L.t(learned ? "skills.unlearn" : "skills.learn"))}</button>`;
+        const icon = skillIcon(n);
+        const iconCell = icon
+          ? `<img class="skill-icon" src="${L.esc(icon)}" alt="${L.esc(name)}" loading="lazy">`
+          : `<span class="muted">—</span>`;
+        const desc = L.nodeDesc(n);
         return `<tr>
+          <td>${iconCell}</td>
           <td><b>${L.esc(name)}</b>${sub}</td>
           <td>${L.esc(L.treeName(g.tree))}</td>
           <td class="muted" style="font-family:var(--mono)">${L.esc(n.id)}</td>
+          <td class="skill-desc">${desc ? L.esc(desc) : "—"}</td>
           <td>${btn}</td>
         </tr>`;
       }).join("");
       return `<div class="panel" style="margin-bottom:12px">
         <h3 class="sec" style="margin-top:0">${L.esc(L.t("skills." + g.kind))} <span class="muted">· ${list.length}</span></h3>
         <div class="table-wrap"><table class="grid">
-          <thead><tr><th>${L.esc(L.t("name"))}</th><th>${L.esc(L.t("skills.source"))}</th><th>${L.esc(L.t("skills.id"))}</th><th>${L.esc(L.t("skills.state"))}</th></tr></thead>
+          <thead><tr><th>${L.esc(L.t("skills.icon"))}</th><th>${L.esc(L.t("name"))}</th><th>${L.esc(L.t("skills.source"))}</th><th>${L.esc(L.t("skills.id"))}</th><th>${L.esc(L.t("skills.description"))}</th><th>${L.esc(L.t("skills.state"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
       </div>`;

@@ -171,6 +171,8 @@ table.grid td { padding: 8px 12px; vertical-align: top; }
 table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12.5px; }
 table.grid td.name { font-weight: 600; min-width: 190px; }
 table.grid td .sub { display: block; font-size: 11.5px; color: var(--fg-faint); font-weight: 400; }
+.skill-icon { display: block; width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.skill-desc { white-space: pre-line; max-width: 420px; line-height: 1.5; color: var(--fg-faint); }
 
 .badge {
   display: inline-block; padding: 2px 8px; border-radius: 5px;
