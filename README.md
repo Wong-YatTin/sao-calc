@@ -58,7 +58,7 @@ lore 全文翻譯：6,514 行唔同嘅法文／英文 lore（原有 lore 加上�
 圖片優先在本機渲染，沒有模型先fallback到遠端圖示；執行期不下載模型貼圖：
 
 - **兩邊**：`js/data-model-map.js` ＋ `js/data-render-assets.js` 提供離線 WebGL item model，由 `js/renderer.js` 即時畫成 PNG data URL；所需貼圖已打包喺 `js/data-render-assets.js`，唔需要遠端請求。使用者手動加入嘅少數本地 PNG 仍然最優先。
-- **官方 static 圖**：只有正常 16×16／32×32／64×64 圖示先用；404 嘅 364 條路徑同材質貼圖／動畫幀表嘅 33 條路徑記喺 `js/data-image-status.js`（`build-image-status.mjs` 只做 HEAD ＋ PNG header 前 24 bytes 檢查、唔下載圖片內容），遇到就略過官方圖。
+- **官方 static 圖**：只有正常 16×16／32×32／64×64 圖示先用；404 嘅 364 條路徑同材質貼圖／動畫幀表嘅 33 條路徑記喺 `js/data-image-status.js`（`build-image-status.mjs` 只做 HEAD ＋ PNG header 前 24 bytes 檢查、唔下載圖片內容），遇到就略過官方圖。另外少數官方路徑有效但映射到錯誤物品（例如木製釣竿被指到 rogue fishing rod）會在 `js/lib.js` 明確排除，改用 exiled-order 嘅對應 ID 圖。
 - **備份**：冇 model 或 model 失敗時先試 exiled-order 社群站（`https://exiled-order.pages.dev/objetos-wiki/items/{id}.png?v=2`，對照表 `js/data-exiled-eq.js`），其次攻略本 sprite／PNG；都冇就顯示材質名稱佔位。社群資料可靠度不如官方。
 
 sprite 用 CSS `background-position` 切格、`image-rendering:pixelated` 保持像素銳利；沒有任何圖片時顯示材質名稱佔位。裝備資料庫、物品圖鑑、詳情視窗與配裝欄位都會顯示。

@@ -355,6 +355,8 @@
   /* 官方 API 上已 404 的路徑；略過後交給下面的 render／社群／攻略本備份 */
   const IMAGE_DEAD = window.SAO_IMAGE_DEAD || new Set();
   const IMAGE_TEXTURE = window.SAO_IMAGE_TEXTURE || new Set();
+  /* 官方 static 圖同模型都映射到錯誤物品：木製釣竿（2709）改用 exiled-order 2709.png */
+  const WRONG_WIKI_IMAGE_IDS = new Set([2709]);
 
   /* 官方 builds API 大部分裝備冇圖；exiled-order 社群站有 64×64 裝備貼圖
      js/data-exiled-eq.js 提供法文名 → 90xxx ID 對照，只作最後 fallback */
@@ -395,16 +397,21 @@
       if (local) return { type: "image", url: local };
     }
 
-    /* 2. 官方 static 圖優先，但 404 或材質貼圖／動畫幀表要跳過 */
-    const own = kind === "wiki" ? item.image_url : item.icon;
-    if (own && !IMAGE_DEAD.has(own) && !IMAGE_TEXTURE.has(own)) return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
+    /* 2. 已知官方／模型錯圖的物品直接用 exiled-order 對應 ID 圖 */
+    if (kind === "wiki" && item.id && WRONG_WIKI_IMAGE_IDS.has(item.id))
+      return { type: "image", url: EXILED_ITEM_BASE + item.id + ".png?v=2" };
 
-    /* 3. 官方有 item model：交畀本地 WebGL renderer 即時畫大圖 */
+    /* 3. 官方 static 圖優先，但 404 或材質貼圖／動畫幀表要跳過 */
+    const own = kind === "wiki" ? item.image_url : item.icon;
+    if (own && !IMAGE_DEAD.has(own) && !IMAGE_TEXTURE.has(own))
+      return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
+
+    /* 4. 官方有 item model：交畀本地 WebGL renderer 即時畫大圖 */
     const MM = window.SAO_MODEL_MAP || {};
     const stem = kind === "eq" ? MM.eq[item.key] : MM.wiki[String(item.id)];
     if (stem) return { type: "render", stem };
 
-    /* 4. exiled-order 社群圖（只有官方同 model 都冇先用） */
+    /* 5. exiled-order 社群圖（只有官方同 model 都冇先用） */
     if (kind === "eq") {
       const exiledId = EXILED_EQ[key];
       if (exiledId) return { type: "image", url: EXILED_ITEM_BASE + exiledId + ".png?v=2" };
@@ -413,7 +420,7 @@
       return { type: "image", url: EXILED_ITEM_BASE + item.id + ".png?v=2" };
     }
 
-    /* 5. 攻略本只作最後備份，唔好再覆蓋官方／render 圖 */
+    /* 6. 攻略本只作最後備份，唔好再覆蓋官方／render 圖 */
     const guide = guideIconUrl(kind, item);
     if (guide) return { type: "image", url: guide };
     if (kind === "eq") {
