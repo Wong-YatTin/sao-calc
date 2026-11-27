@@ -355,8 +355,26 @@
   /* 官方 API 上已 404 的路徑；略過後交給下面的 render／社群／攻略本備份 */
   const IMAGE_DEAD = window.SAO_IMAGE_DEAD || new Set();
   const IMAGE_TEXTURE = window.SAO_IMAGE_TEXTURE || new Set();
+  /* 官方 static 圖其實係貼圖／動畫排圖，唔係單件物品外觀：要跳過改走 render */
+  const EXTRA_TEXTURE_IMAGES = new Set([
+    "/uploads/items/fherov1items/fwarden_helmetb.png",
+    "/uploads/items/fherov1items/em_fherald.png",
+    "/uploads/items/plny_christmas_2025_set/assets_1.png",
+  ]);
   /* 官方 static 圖同模型都映射到錯誤物品：木製釣竿（2709）改用 exiled-order 2709.png */
   const WRONG_WIKI_IMAGE_IDS = new Set([2709]);
+
+  /* 同一件物品喺 builds（裝備）同 items（圖鑑）要出同一張圖。
+     js/data-eq-wiki.js 提供 equip.key → wiki.id；eq 無 icon 時改行 wiki 嘅圖片邏輯。 */
+  const EQ_WIKI = window.SAO_EQ_WIKI || {};
+  let _wikiById = null;
+  function wikiById(id) {
+    if (!_wikiById) {
+      _wikiById = new Map();
+      for (const w of (window.SAO_ITEMS || [])) _wikiById.set(String(w.id), w);
+    }
+    return _wikiById.get(String(id)) || null;
+  }
 
   /* 官方 builds API 大部分裝備冇圖；exiled-order 社群站有 64×64 裝備貼圖
      js/data-exiled-eq.js 提供法文名 → 90xxx ID 對照，只作最後 fallback */
@@ -395,6 +413,13 @@
     if (kind === "eq") {
       const local = LOCAL_EQ_IMAGES[key];
       if (local) return { type: "image", url: local };
+
+      /* 同一件物品：直接 reuse 圖鑑嘅圖片邏輯，兩個 view 保證一致 */
+      const wid = EQ_WIKI[item.key];
+      if (wid != null) {
+        const w = wikiById(wid);
+        if (w) return itemIconInfo("wiki", w);
+      }
     }
 
     /* 2. 已知官方／模型錯圖的物品直接用 exiled-order 對應 ID 圖 */
@@ -403,7 +428,7 @@
 
     /* 3. 官方 static 圖優先，但 404 或材質貼圖／動畫幀表要跳過 */
     const own = kind === "wiki" ? item.image_url : item.icon;
-    if (own && !IMAGE_DEAD.has(own) && !IMAGE_TEXTURE.has(own))
+    if (own && !IMAGE_DEAD.has(own) && !IMAGE_TEXTURE.has(own) && !EXTRA_TEXTURE_IMAGES.has(own))
       return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
 
     /* 4. 官方有 item model：交畀本地 WebGL renderer 即時畫大圖 */
