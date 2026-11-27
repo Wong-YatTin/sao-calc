@@ -180,7 +180,7 @@ table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; font-
 table.grid td.name { font-weight: 600; min-width: 190px; }
 table.grid td .sub { display: block; font-size: 11.5px; color: var(--fg-faint); font-weight: 400; }
 .skill-icon { display: block; width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
-.skill-icon-blank { box-sizing: border-box; border: 1px solid var(--line-str); border-radius: 4px; background: var(--bg-soft); }
+.skill-icon-blank { box-sizing: border-box; background: var(--panel-2); }
 .skill-desc { white-space: pre-line; max-width: 420px; line-height: 1.5; color: var(--fg-faint); }
 
 .badge {
