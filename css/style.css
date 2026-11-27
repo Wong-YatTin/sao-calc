@@ -464,30 +464,53 @@ table.tot td.v.neg { color: var(--bad); }
    桌面版維持不變；呢段只覆蓋窄螢幕需要嘅尺寸同排位。
    ============================================================ */
 @media (max-width: 700px) {
+  /* 頂欄：只留品牌同按鈕，單行完成；tabs 搬到畫面底部 */
+  .topbar {
+    backdrop-filter: none;
+    background: var(--bg);
+  }
   .topbar-inner {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 8px;
+    min-height: 54px;
     padding: 8px 12px;
     padding-top: calc(8px + env(safe-area-inset-top, 0px));
   }
-  .brand { gap: 8px; }
+  .brand { gap: 8px; min-width: 0; }
   .brand-mark { width: 34px; height: 34px; font-size: 18px; }
-  .brand-text strong { font-size: 14px; }
-  .brand-text small { font-size: 10px; }
+  .brand-text { min-width: 0; }
+  .brand-text strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-text small { display: none; }
   .topbar-actions { margin-left: auto; gap: 6px; }
-  .ghost-btn { min-width: 40px; height: 36px; padding: 0 10px; }
+  .ghost-btn { min-width: 40px; height: 38px; padding: 0 10px; }
 
-  /* tabs 自己一行，可以左右滑 */
+  /* 底部固定導覽列：5 個分頁平均分配，touch target 最少 48px */
   .tabs {
-    order: 3;
-    flex: 1 0 100%;
-    margin: 0 -12px;
-    padding: 0 12px 2px;
-    gap: 2px;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 90;
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-soft);
+    border-top: 1px solid var(--line-str);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, .35);
+    overflow: visible;
   }
-  .tabs a { padding: 8px 11px; font-size: 13px; }
+  .tabs a {
+    min-height: 48px;
+    padding: 6px 2px;
+    font-size: 11px;
+    line-height: 1.2;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+  }
 
-  main { padding: 16px 12px calc(48px + env(safe-area-inset-bottom, 0px)); }
+  main { padding: 16px 12px calc(88px + env(safe-area-inset-bottom, 0px)); }
   .view-head { margin-bottom: 14px; }
   .view-head h1 { font-size: 21px; }
   .view-head p { font-size: 13px; }
@@ -552,14 +575,13 @@ table.tot td.v.neg { color: var(--bad); }
   .slot-row select { font-size: 16px; min-height: 38px; }
   .stat-cards { grid-template-columns: 1fr; }
 
-  .foot-inner { padding: 16px 12px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .foot-inner { padding: 16px 12px calc(88px + env(safe-area-inset-bottom, 0px)); }
   .toast { left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); text-align: center; }
 }
 
 @media (max-width: 420px) {
-  .brand-text small { display: none; }
   .brand-text strong { font-size: 13px; }
-  .tabs a { padding: 7px 9px; font-size: 12.5px; }
+  .tabs a { font-size: 10px; padding: 4px 1px; }
   .view-head h1 { font-size: 19px; }
   .slot-row { grid-template-columns: 64px 24px minmax(0, 1fr); }
   .zoom-sprite { width: 160px; height: 160px; }
