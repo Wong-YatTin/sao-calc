@@ -362,6 +362,10 @@
     props: { url: GUIDE_BASE + "props.png", cols: 16 },
     items: { url: GUIDE_BASE + "items.png", cols: 8 },
   };
+  /** 使用者提供的官方 3D 模型渲染，存成本地 asset，離線也可用（不下載遠端圖） */
+  const LOCAL_EQ_IMAGES = {
+    "casque des bois ancien et martiaux": "img/eq/casque-bois-martiaux.png",
+  };
   const iconKey = (s) => norm(s).replace(/'+/g, "'");
 
   /** 攻略本的獨立 PNG（由遊戲截圖／官方模型裁切），優先於 sprite sheet */
@@ -384,6 +388,8 @@
 
     const key = iconKey(item.name);
     if (kind === "eq") {
+      const local = LOCAL_EQ_IMAGES[key];
+      if (local) return { type: "image", url: local };
       const sp = (NAMES.eqSprites || {})[key];
       const sheet = sp && SHEETS[sp.sheet];
       if (sheet) return { type: "sprite", url: sheet.url, cols: sheet.cols, ic: sp.ic };
