@@ -92,7 +92,7 @@ js/data-image-status.js 官方 API 失效與非單一圖示路徑清單（執行
 - 裝備 lore 為法文，數值分隔符號是 `.`（小數點），不是千分位。
 - 盔甲（頭盔／胸甲／褲甲／靴子）若官方 lore 沒有寫 `Classe`，會依 `type`（如 `ARMOR_ARCHER_P1`）與名稱（如 `PvP Assassin T1`）推斷職業限制；武器、飾品、聖物在遊戲內沒有職業限制，一律視為通用。裝備詳情會把推斷結果標示為「（推測）」。
 - 官方資料的 `SKILL_UNLOCK` 節點混有兩類座標：一部分在 `(x ≈ -2800~-4000, y ≈ -4000)` 的遠處，另一部分在原点附近與天賦樹重疊。遊戲中技能使用獨立點數與位置，因此本站已將全部 95 個技能節點移出天賦樹 SVG，改放同一分頁的「技能」子分頁；天賦樹只畫 588 個數值／起點節點。技能點與天賦點分開；因官方 API 沒有提供技能 `maxLevel`，目前先做 0／1 學習開關。
-- 技能圖示從本機 resource pack 複製到 `img/skills/`，對照表在 `js/data-skill-icons.js`（key／node id／英文名），全部離線。79 個技能有對應的 `icon_*.png`；其餘 6 個（Hellblaze、女巫的坩堝、Gate of Babylon、Porte des Âmes 兩隻、Parchment Spark）resource pack 沒有合適圖示，技能頁顯示 `—`，不再用尺寸與內容都不吻合的特效／方塊貼圖頂替。
+- 技能圖示從本機 resource pack 複製到 `img/skills/`，對照表在 `js/data-skill-icons.js`（key／node id／英文名），全部離線。79 個技能有對應的 `icon_*.png`；其餘 6 個（Hellblaze、女巫的坩堝、Gate of Babylon、Porte des Âmes 兩隻、Parchment Spark）resource pack 沒有合適圖示，技能頁顯示與主題一致的空白正方形（`.skill-icon-blank`，用主題色線框同底色），不再用尺寸與內容都不吻合的特效／方塊貼圖頂替。
 - `data/trees.json` 的 `description.zh` 其實仍是英文原文；506 行不同描述已在本地翻譯成繁體中文，放在 `js/data-tree-desc-zh.js`，中文介面的技能頁與天賦 tooltip 都會逐行套用（`check-tree-desc-zh.mjs` 核對 0 漏譯）。沒有使用外部翻譯服務。
 - 官方 API 未提供天賦點數上限；本站以角色等級自訂可用點數（每級 1 點、跨樹共用）。降低等級時會依投入順序移除多出的節點並清理後代。
 - 套裝加成取自裝備 `tip.lore` 的 `[n]` 行；同一套裝的裝備件數達門檻才計入，未達門檻會在「套裝加成」區塊顯示尚差件數。三種來源分欄呈現，不會把不同屬性混成一個數字。

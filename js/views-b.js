@@ -532,7 +532,7 @@
         const icon = skillIcon(n);
         const iconCell = icon
           ? `<img class="skill-icon" src="${L.esc(icon)}" alt="${L.esc(name)}" loading="lazy">`
-          : `<span class="muted">—</span>`;
+          : `<span class="skill-icon skill-icon-blank" aria-hidden="true"></span>`;
         const desc = L.nodeDesc(n);
         return `<tr>
           <td>${iconCell}</td>
