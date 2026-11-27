@@ -722,6 +722,7 @@
       let inner = "";
       if (info.type === "image") inner = `<img src="${L.esc(info.url)}" alt="${L.esc(chosen.name)}" loading="lazy">`;
       else if (info.type === "sprite") inner = `<span class="thumb-sprite" style="${L.spriteStyle(info, 28)}"></span>`;
+      else if (info.type === "render") inner = `<span data-render-stem="${L.esc(info.stem)}" data-render-size="28"></span>`;
       else if (chosen) inner = "?";
       const thumb = `<span class="slot-thumb">${inner}</span>`;
 

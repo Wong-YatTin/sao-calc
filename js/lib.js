@@ -268,6 +268,7 @@
     const clean = lore.map((x) => String(x || "").replace(/§./g, "").trim());
     const parsed = parseLore(clean);
     out.name = parsed.sets[0] || "";
+    if (isZh() && out.name) out.name = setNameFromLore(item, out.name) || out.name;
     out.bonuses = parsed.stats.filter((s) => s.setAt).map((s) => {
       const meta = (window.I18N.STAT_FR || {})[s.fr] || (window.I18N.STAT_EN || {})[s.en] || {};
       return {
@@ -380,48 +381,49 @@
     return "";
   }
 
-  /** 回傳 { type: "image" | "sprite" | "none" }，sprite 用 spriteStyle() 轉成 CSS */
+  /** 回傳 { type: "image" | "sprite" | "render" | "none" }；sprite 用 spriteStyle() 轉成 CSS */
   function itemIconInfo(kind, item) {
     if (!item) return { type: "none" };
     const key = iconKey(item.name);
 
-    /* 使用者提供嘅本地圖優先（只用於官方無 static icon 嘅物品） */
+    /* 1. 使用者提供嘅本地圖優先（只用於官方無 static icon 嘅物品） */
     if (kind === "eq") {
       const local = LOCAL_EQ_IMAGES[key];
       if (local) return { type: "image", url: local };
     }
 
-    /* 官方 static 圖一律優先於攻略本／社群圖 */
+    /* 2. 官方 static 圖一律優先於 render／攻略本／社群圖 */
     const own = kind === "wiki" ? item.image_url : item.icon;
     if (own) return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
 
+    /* 3. 官方有 item model：交畀本地 WebGL renderer 即時畫大圖 */
+    const MM = window.SAO_MODEL_MAP || {};
+    const stem = kind === "eq" ? MM.eq[item.key] : MM.wiki[String(item.id)];
+    if (stem) return { type: "render", stem };
+
+    /* 4. exiled-order 社群圖（只有官方同 model 都冇先用） */
+    if (kind === "eq") {
+      const exiledId = EXILED_EQ[key];
+      if (exiledId) return { type: "image", url: EXILED_ITEM_BASE + exiledId + ".png?v=2" };
+    }
+    if (kind === "wiki" && item.id && !EXILED_ITEM_DEAD.has(item.id)) {
+      return { type: "image", url: EXILED_ITEM_BASE + item.id + ".png?v=2" };
+    }
+
+    /* 5. 攻略本只作最後備份，唔好再覆蓋官方／render 圖 */
     const guide = guideIconUrl(kind, item);
     if (guide) return { type: "image", url: guide };
-
     if (kind === "eq") {
       const sp = (NAMES.eqSprites || {})[key];
       const sheet = sp && SHEETS[sp.sheet];
       if (sheet) return { type: "sprite", url: sheet.url, cols: sheet.cols, ic: sp.ic };
-    }
-
-    if (kind === "eq") {
       const mapped = (NAMES.eqImages || {})[key];
       if (mapped) return { type: "image", url: /^https?:/i.test(mapped) ? mapped : API_BASE + mapped };
-      const exiledId = EXILED_EQ[key];
-      if (exiledId) return { type: "image", url: EXILED_ITEM_BASE + exiledId + ".png?v=2" };
     }
     if (kind === "wiki") {
       const ic = (NAMES.wikiSprites || {})[iconKey(itemNameInfo("wiki", item).en)];
       if (ic != null) return { type: "sprite", url: SHEETS.items.url, cols: SHEETS.items.cols, ic };
-      if (item && item.id && !EXILED_ITEM_DEAD.has(item.id)) {
-        return { type: "image", url: EXILED_ITEM_BASE + item.id + ".png?v=2" };
-      }
     }
-
-    /* 官方有 item model 但無 static 圖：交畀本地 WebGL renderer 即時畫 */
-    const MM = window.SAO_MODEL_MAP || {};
-    const stem = kind === "eq" ? MM.eq[item.key] : MM.wiki[String(item.id)];
-    if (stem) return { type: "render", stem };
     return { type: "none" };
   }
 
@@ -450,13 +452,32 @@
     return out.join(" · ");
   }
 
+  /** 去掉 lore 譯文開頭嘅圖示符號，保留中英文字數字 */
+  function cleanSetLabel(s) {
+    return String(s || "").replace(/^[^\u4e00-\u9fffA-Za-z0-9\[]+/u, "").trim();
+  }
+
+  /** 由 item 完整 tip.lore 對照取得套裝名中文 */
+  function setNameFromLore(item, fr) {
+    const want = norm(String(fr || "").replace(/^Set\s+/i, ""));
+    const src = (item && item.tip && item.tip.lore) || (item && item.lore) || [];
+    for (const raw of src) {
+      const line = loreLineInfo(String(raw || "").replace(/§./g, "").trim());
+      if (line.kind !== "set") continue;
+      if (norm(String(line.value).replace(/^Set\s+/i, "")) !== want) continue;
+      const zh = cleanSetLabel(line.zh);
+      if (zh && zh !== line.value) return zh;
+    }
+    return "";
+  }
+
   /** lore 中的 "Set XXX" → 中文／英文套裝名 */
   function setName(fr, item) {
     const label = String(fr || "");
     let hit = item && item.name ? SET_BY_MEMBER[norm(item.name)] : null;
     if (!hit) hit = SET_BY_NAME[norm(label.replace(/^Set\s+/i, ""))] || SET_BY_NAME[norm(label)];
-    if (!hit) return label;
-    return isZh() ? (hit.zh || label) : (hit.en || label);
+    if (!hit) return (isZh() && setNameFromLore(item, label)) || label;
+    return isZh() ? (hit.zh || setNameFromLore(item, label) || label) : (hit.en || label);
   }
 
   function nodeName(n) {

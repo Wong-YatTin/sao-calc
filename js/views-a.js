@@ -184,7 +184,7 @@
       } else if (ln.kind === "level") parsed = `${L.esc(L.t("levelMin"))} ${ln.value}`;
       else if (ln.kind === "class") parsed = `${L.esc(L.t("eq.reqClass"))}: ${L.esc(ln.value)}`;
       else if (ln.kind === "flag") parsed = L.esc(ln.value === "Two-Handed" ? L.t("eq.twoHand") : ln.value === "Rune Slot" ? L.t("eq.runeSlot") : ln.value);
-      else if (ln.kind === "set") parsed = `<span class="badge tier">${L.esc(L.t("eq.set"))}</span> ${L.esc(String(ln.value).replace(/^Set\s+/i, ""))}`;
+      else if (ln.kind === "set") parsed = `<span class="badge tier">${L.esc(L.t("eq.set"))}</span> ${L.esc(L.setName(ln.value, item))}`;
       else parsed = `<span class="muted">${L.esc(L.t("eq.flavor"))}</span>`;
       h += `<tr><td class="raw">${L.esc(ln.raw)}</td>${zhMode ? `<td class="zh">${ln.zh ? L.esc(ln.zh) : `<span class="muted">—</span>`}</td>` : ""}<td>${parsed}</td></tr>`;
     }

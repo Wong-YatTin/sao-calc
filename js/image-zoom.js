@@ -1,0 +1,68 @@
+/* 點擊任何 item 圖示放大：靜態圖 / sprite / 本地 WebGL render 都支援。 */
+(function () {
+  "use strict";
+
+  const ZOOM_SPRITE = 256; // sprite 放大邊長（像素，保持像素風）
+  const ZOOM_RENDER = 160; // render 請求邊長；renderer 會再按 DPR 提升至 640px
+
+  function spriteInfo(el) {
+    const st = el.style;
+    const bg = st.backgroundImage || "";
+    const m = /url\((['"]?)(.*?)\1\)/.exec(bg);
+    const sz = /^([\d.]+)px/.exec(st.backgroundSize || "");
+    const pos = /^-([\d.]+)px\s+-([\d.]+)px/.exec(st.backgroundPosition || "");
+    if (!m || !sz || !pos) return null;
+    const curIcon = el.classList.contains("small") ? 32 : 64;
+    const sheetPx = Number(sz[1]);
+    const cols = Math.round(sheetPx / curIcon);
+    if (!cols) return null;
+    const ic = Math.round(Number(pos[1]) / curIcon) + Math.round(Number(pos[2]) / curIcon) * cols;
+    return { url: m[2], cols, ic };
+  }
+
+  function show(srcHtml, caption) {
+    const L = window.Lib;
+    const cap = L.esc(caption || "");
+    L.openModal(
+      '<div class="zoom-box"><div id="zoom-target">' + srcHtml + '</div></div>' +
+      (cap ? '<div class="zoom-cap">' + cap + '</div>' : "")
+    );
+  }
+
+  async function zoom(el) {
+    const L = window.Lib;
+    const caption = el.getAttribute("title") || el.getAttribute("aria-label") || "";
+    const img = el.querySelector("img");
+
+    if (img && img.getAttribute("src")) {
+      show('<img class="zoom-img" src="' + L.esc(img.getAttribute("src")) + '" alt="' + L.esc(caption) + '">', caption);
+      return;
+    }
+
+    if (el.classList.contains("sprite")) {
+      const info = spriteInfo(el);
+      if (info) {
+        show('<div class="zoom-sprite" style="' + L.spriteStyle(info, ZOOM_SPRITE) + '"></div>', caption);
+        return;
+      }
+    }
+
+    const stem = el.getAttribute("data-render-stem");
+    if (stem && window.SAO_RENDERER) {
+      const url = await window.SAO_RENDERER.render(stem, ZOOM_RENDER);
+      if (url) {
+        show('<img class="zoom-img" src="' + url + '" alt="' + L.esc(caption) + '">', caption);
+        return;
+      }
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#modal-close")) return;
+    const el = e.target.closest(".item-icon, [data-render-stem]");
+    if (!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    zoom(el);
+  }, true);
+})();
