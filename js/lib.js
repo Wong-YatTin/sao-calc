@@ -361,8 +361,15 @@
     "/uploads/items/fherov1items/em_fherald.png",
     "/uploads/items/plny_christmas_2025_set/assets_1.png",
   ]);
+  /* 全量審計：官方圖同 exiled 正確物品圖對唔上（材質圖／錯圖）的路徑黑名單。
+     呢啲物品連 model 都可能係錯（例如 Casque du Titan 嘅 mage_hood），
+     所以命中時唔好跌落 render，直接轉 exiled id 圖。 */
+  const BAD_OFFICIAL_IMAGES = window.SAO_BAD_OFFICIAL_IMAGES || new Set();
   /* 官方 static 圖同模型都映射到錯誤物品：木製釣竿（2709）改用 exiled-order 2709.png */
   const WRONG_WIKI_IMAGE_IDS = new Set([2709]);
+  /* 極少數物品連 exiled id 圖都係同一張材質圖（1332 頭龍面具 atlas），
+     呢啲要Skip exiled，改行 model render */
+  const BAD_EXILED_WIKI_IDS = new Set([1332]);
 
   /* 同一件物品喺 builds（裝備）同 items（圖鑑）要出同一張圖。
      js/data-eq-wiki.js 提供 equip.key → wiki.id；eq 無 icon 時改行 wiki 嘅圖片邏輯。 */
@@ -422,13 +429,19 @@
       }
     }
 
-    /* 2. 已知官方／模型錯圖的物品直接用 exiled-order 對應 ID 圖 */
-    if (kind === "wiki" && item.id && WRONG_WIKI_IMAGE_IDS.has(item.id))
+    const own = kind === "wiki" ? item.image_url : item.icon;
+
+    /* 2. 已知官方／模型錯圖的物品直接用 exiled-order 對應 ID 圖。
+       黑名單路徑代表官方 static 圖唔可信，而 model 亦可能跟住錯，
+       所以唔經過 render，直接攞 id 對應嘅單件物品圖。 */
+    if (kind === "wiki" && item.id && !EXILED_ITEM_DEAD.has(item.id) &&
+        !BAD_EXILED_WIKI_IDS.has(item.id) &&
+        (WRONG_WIKI_IMAGE_IDS.has(item.id) || BAD_OFFICIAL_IMAGES.has(own)))
       return { type: "image", url: EXILED_ITEM_BASE + item.id + ".png?v=2" };
 
     /* 3. 官方 static 圖優先，但 404 或材質貼圖／動畫幀表要跳過 */
-    const own = kind === "wiki" ? item.image_url : item.icon;
-    if (own && !IMAGE_DEAD.has(own) && !IMAGE_TEXTURE.has(own) && !EXTRA_TEXTURE_IMAGES.has(own))
+    if (own && !IMAGE_DEAD.has(own) && !IMAGE_TEXTURE.has(own) &&
+        !EXTRA_TEXTURE_IMAGES.has(own) && !BAD_OFFICIAL_IMAGES.has(own))
       return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
 
     /* 4. 官方有 item model：交畀本地 WebGL renderer 即時畫大圖 */
@@ -441,7 +454,8 @@
       const exiledId = EXILED_EQ[key];
       if (exiledId) return { type: "image", url: EXILED_ITEM_BASE + exiledId + ".png?v=2" };
     }
-    if (kind === "wiki" && item.id && !EXILED_ITEM_DEAD.has(item.id)) {
+    if (kind === "wiki" && item.id && !EXILED_ITEM_DEAD.has(item.id) &&
+        !BAD_EXILED_WIKI_IDS.has(item.id)) {
       return { type: "image", url: EXILED_ITEM_BASE + item.id + ".png?v=2" };
     }
 
