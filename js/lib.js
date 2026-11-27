@@ -352,6 +352,8 @@
      只有官方／攻略本都冇圖時先Fall back；兩件該站都冇圖，明確排除避免 dead link */
   const EXILED_ITEM_BASE = "https://exiled-order.pages.dev/objetos-wiki/items/";
   const EXILED_ITEM_DEAD = new Set([2223, 2171]);
+  /* 官方 API 上已 404 的路徑；略過後交給下面的 render／社群／攻略本備份 */
+  const IMAGE_DEAD = window.SAO_IMAGE_DEAD || new Set();
 
   /* 官方 builds API 大部分裝備冇圖；exiled-order 社群站有 64×64 裝備貼圖
      js/data-exiled-eq.js 提供法文名 → 90xxx ID 對照，只作最後 fallback */
@@ -394,7 +396,7 @@
 
     /* 2. 官方 static 圖一律優先於 render／攻略本／社群圖 */
     const own = kind === "wiki" ? item.image_url : item.icon;
-    if (own) return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
+    if (own && !IMAGE_DEAD.has(own)) return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
 
     /* 3. 官方有 item model：交畀本地 WebGL renderer 即時畫大圖 */
     const MM = window.SAO_MODEL_MAP || {};

@@ -271,6 +271,8 @@ th.icon-cell, td.icon-cell:empty { width: 42px; }
 .detail-head h2 { margin: 0 0 6px; font-size: 21px; }
 .detail-head h2 small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--fg-faint); }
 .detail-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--fg-dim); }
+.slot-note { margin-top: 8px; font-size: 12px; color: var(--fg-dim); }
+.slot-note::before { content: "◈ "; color: var(--accent); }
 
 h3.sec {
   margin: 20px 0 8px; font-size: 12px; text-transform: uppercase;

@@ -58,7 +58,7 @@ lore 全文翻譯：6,514 行唔同嘅法文／英文 lore（原有 lore 加上�
 圖片全部用遠端網址，不下載到本機：
 
 - **裝備**：優先用攻略本的 `equip.png`／`props.png` sprite sheet（16 欄，索引取自攻略本 `equip.js`／`props.js` 的 `ic`），其次官方 API 的 `icon`／`eqImages`；兩者都對唔到時，用 exiled-order 社群站嘅裝備貼圖（`https://exiled-order.pages.dev/objetos-wiki/items/{id}.png?v=2`），對照表由 `build-exiled-eq.mjs` 產生（`js/data-exiled-eq.js`），包含 90xxx 專用 64×64 圖同 1xxx variant override。部分 1xxx 頭盔係 64×64，胸甲／護腿只有 16×16 通用圖；其餘對唔上嘅 variant 維持材質文字 fallback。此來源屬第三方社群資料，可靠度不如官方。
-- **物品圖鑑**：優先官方 API 的 `image_url`（`https://api.saominecraft.com`），其次攻略本 `items.png` sprite 對照；兩者都冇時，用 exiled-order 社群站同 ID 的 16×16 貼圖（`https://exiled-order.pages.dev/objetos-wiki/items/{id}.png?v=2`）補圖。該站亦缺圖的 2223／2171 兩件維持文字 fallback；此來源屬第三方社群資料，可靠度不如官方。
+- **物品圖鑑**：優先官方 API 的 `image_url`（`https://api.saominecraft.com`）；官方 API 已回傳 404 的 364 條路徑記喺 `js/data-image-status.js`（`build-image-status.mjs` 只做 HEAD 檢查、不下載圖片），遇到這些路徑會直接略過，改走 exiled-order 社群站同 ID 的 16×16 貼圖（`https://exiled-order.pages.dev/objetos-wiki/items/{id}.png?v=2`），其次攻略本 `items.png` sprite 對照。該站亦缺圖的 2223／2171 兩件維持文字 fallback；此來源屬第三方社群資料，可靠度不如官方。
 - **兩邊**：`gameicons.js` 的 103 個獨立 PNG（遊戲截圖／官方模型裁切，`icons/game/`）優先於以上所有來源。
 
 sprite 用 CSS `background-position` 切格、`image-rendering:pixelated` 保持像素銳利；沒有任何圖片時顯示材質名稱佔位。裝備資料庫、物品圖鑑、詳情視窗與配裝欄位都會顯示。瀏覽這些頁面時需要網路連線。
@@ -81,6 +81,8 @@ fetch-data.js         官方 API 資料下載腳本
 build-names.mjs       名稱對照表產生腳本
 build-lore-zh.mjs     lore 翻譯對照合併腳本
 check-lore-zh.mjs     lore 譯文完整性核對腳本
+build-image-status.mjs 官方圖片 404 路徑 HEAD 檢查／產生腳本
+js/data-image-status.js 官方 API 404 圖片路徑清單（執行期只讀，不發 network request）
 ```
 
 ## 已知資料特性

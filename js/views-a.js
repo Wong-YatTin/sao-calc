@@ -36,6 +36,21 @@
     return EQ_ALL;
   }
 
+  /* 圖鑑物品可擺嘅欄位：用 key 分組，同一 key 出現在多過一個 slot 就係跨欄位共用 */
+  let SLOT_BY_NAME = null;
+  function wikiSlots(item) {
+    if (!SLOT_BY_NAME) {
+      SLOT_BY_NAME = new Map();
+      for (const it of eqAll()) {
+        const n = L.norm(it.name);
+        if (!SLOT_BY_NAME.has(n)) SLOT_BY_NAME.set(n, new Set());
+        SLOT_BY_NAME.get(n).add(it.slot);
+      }
+    }
+    const s = SLOT_BY_NAME.get(L.norm(item.name));
+    return s && s.size > 1 ? [...s] : null;
+  }
+
   const st = {
     eq: { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "", sort: { k: "name", d: 1 } },
     wiki: { q: "", rarity: "", cat: "", equipOnly: false, sort: { k: "name", d: 1 } },
@@ -562,6 +577,12 @@
             <span>${L.esc(L.categoryName(item.category))}</span>
             <span>·</span><span>${L.esc(L.t("level"))} ${item.level ?? "—"}</span>
           </div>
+          ${(() => {
+            const slots = wikiSlots(item);
+            if (!slots) return "";
+            const names = slots.map((s) => L.esc(L.slotName(s)));
+            return `<div class="slot-note">${L.isZh() ? "可放欄位：" : "Equippable slots: "}${names.join(" · ")}</div>`;
+          })()}
         </div>
       </div>`;
 
