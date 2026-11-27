@@ -500,8 +500,12 @@
   }
   function nodeDesc(n) {
     const d = n.description || {};
-    const arr = d[isZh() ? "zh" : "en"] || d.en || [];
-    return Array.isArray(arr) ? arr.join("\n") : String(arr);
+    const arr = d.en || d[isZh() ? "zh" : "en"] || [];
+    const lines = Array.isArray(arr) ? arr : String(arr).split("\n");
+    if (!isZh()) return lines.join("\n");
+    /* trees.json 的 zh 描述仍是英文原文；逐行用本地對照表翻譯 */
+    const dict = window.SAO_TREE_DESC_ZH || {};
+    return lines.map((line) => dict[line] || line).join("\n");
   }
   function nodeCat(n) {
     const c = n.category || {};
