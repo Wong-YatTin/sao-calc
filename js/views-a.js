@@ -121,6 +121,42 @@
     return `<span class="item-icon fallback${small ? " small" : ""}" title="${alt}">${txt}</span>`;
   }
 
+  /* ---------- 完整 tooltip 逐行對照（裝備 tip.lore / 圖鑑 lore） ---------- */
+  const cleanLoreLine = (x) => String(x || "").replace(/§./g, "").trim();
+
+  function tooltipLines(item) {
+    if (!item) return [];
+    if (item.tip && Array.isArray(item.tip.lore))
+      return item.tip.lore.map(cleanLoreLine).filter(Boolean);
+    if (Array.isArray(item.lore)) return item.lore.map(cleanLoreLine).filter(Boolean);
+    if (typeof item.lore === "string")
+      return item.lore.split("\n").map(cleanLoreLine).filter(Boolean);
+    return [];
+  }
+
+  function loreLinesHtml(item) {
+    const lines = tooltipLines(item).map((x) => L.loreLineInfo(x)).filter((x) => x.raw);
+    if (!lines.length) return "";
+    const zhMode = L.isZh();
+    let h = `<h3 class="sec">${L.esc(L.t("eq.loreLines"))}</h3><table class="kv lore-lines${zhMode ? "" : " en"}"><thead><tr>
+      <th>${L.esc(L.t("eq.loreRaw"))}</th>${zhMode ? `<th>${L.esc(L.t("eq.loreZh"))}</th>` : ""}<th>${L.esc(L.t("eq.loreParsed"))}</th>
+    </tr></thead><tbody>`;
+    for (const ln of lines) {
+      let parsed = "";
+      if (ln.kind === "stat") {
+        const s = ln.stat;
+        const cls = s.value == null ? "" : s.value > 0 ? "pos" : s.value < 0 ? "neg" : "";
+        parsed = `<span class="${cls}">${L.esc(L.statName(s))}${s.value != null ? " " + L.fmtSigned(s.value) + L.esc(s.unit || "") : (s.raw ? ": " + L.esc(s.raw) : "")}</span>${s.setAt ? ` <span class="badge tier">[${s.setAt}]</span>` : ""}`;
+      } else if (ln.kind === "level") parsed = `${L.esc(L.t("levelMin"))} ${ln.value}`;
+      else if (ln.kind === "class") parsed = `${L.esc(L.t("eq.reqClass"))}: ${L.esc(ln.value)}`;
+      else if (ln.kind === "flag") parsed = L.esc(ln.value === "Two-Handed" ? L.t("eq.twoHand") : ln.value === "Rune Slot" ? L.t("eq.runeSlot") : ln.value);
+      else if (ln.kind === "set") parsed = `<span class="badge tier">${L.esc(L.t("eq.set"))}</span> ${L.esc(String(ln.value).replace(/^Set\s+/i, ""))}`;
+      else parsed = `<span class="muted">${L.esc(L.t("eq.flavor"))}</span>`;
+      h += `<tr><td class="raw">${L.esc(ln.raw)}</td>${zhMode ? `<td class="zh">${ln.zh ? L.esc(ln.zh) : `<span class="muted">—</span>`}</td>` : ""}<td>${parsed}</td></tr>`;
+    }
+    return h + `</tbody></table>`;
+  }
+
   /* ============================================================
      裝備資料庫
      ============================================================ */
@@ -314,28 +350,8 @@
     if (p.flavor.length) {
       h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.esc(p.flavor.join("\n"))}</div>`;
     }
-    /* lore 逐行對照：每行原文 + 中文翻譯 + 解析結果，确保「下面有咩字，上面就有咩資訊」 */
-    const lines = (item.lore || []).map((x) => L.loreLineInfo(x)).filter((x) => x.raw);
-    if (lines.length) {
-      const zhMode = L.isZh();
-      h += `<h3 class="sec">${L.esc(L.t("eq.loreLines"))}</h3><table class="kv lore-lines${zhMode ? "" : " en"}"><thead><tr>
-        <th>${L.esc(L.t("eq.loreRaw"))}</th>${zhMode ? `<th>${L.esc(L.t("eq.loreZh"))}</th>` : ""}<th>${L.esc(L.t("eq.loreParsed"))}</th>
-      </tr></thead><tbody>`;
-      for (const ln of lines) {
-        let parsed = "";
-        if (ln.kind === "stat") {
-          const s = ln.stat;
-          const cls = s.value == null ? "" : s.value > 0 ? "pos" : s.value < 0 ? "neg" : "";
-          parsed = `<span class="${cls}">${L.esc(L.statName(s))}${s.value != null ? " " + L.fmtSigned(s.value) + L.esc(s.unit || "") : (s.raw ? ": " + L.esc(s.raw) : "")}</span>${s.setAt ? ` <span class="badge tier">[${s.setAt}]</span>` : ""}`;
-        } else if (ln.kind === "level") parsed = `${L.esc(L.t("levelMin"))} ${ln.value}`;
-        else if (ln.kind === "class") parsed = `${L.esc(L.t("eq.reqClass"))}: ${L.esc(ln.value)}`;
-        else if (ln.kind === "flag") parsed = L.esc(ln.value === "Two-Handed" ? L.t("eq.twoHand") : ln.value === "Rune Slot" ? L.t("eq.runeSlot") : ln.value);
-        else if (ln.kind === "set") parsed = `<span class="badge tier">${L.esc(L.t("eq.set"))}</span> ${L.esc(String(ln.value).replace(/^Set\s+/i, ""))}`;
-        else parsed = `<span class="muted">${L.esc(L.t("eq.flavor"))}</span>`;
-        h += `<tr><td class="raw">${L.esc(ln.raw)}</td>${zhMode ? `<td class="zh">${ln.zh ? L.esc(ln.zh) : `<span class="muted">—</span>`}</td>` : ""}<td>${parsed}</td></tr>`;
-      }
-      h += `</tbody></table>`;
-    }
+    /* 完整 tooltip 逐行對照：每行原文 + 中文翻譯 + 解析結果，确保「下面有咩字，上面就有咩資訊」 */
+    h += loreLinesHtml(item);
     if (item.mmo_key || item.key) {
       h += `<h3 class="sec">ID</h3><div class="raw-list">${L.esc(item.key || item.mmo_key)}${item.mmo_cmd ? " · cmd " + item.mmo_cmd : ""}${item.material ? " · " + L.esc(item.material) : ""}</div>`;
     }
@@ -509,6 +525,7 @@
       h += `</table>`;
     }
     if (item.lore) h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.esc(item.lore)}</div>`;
+    h += loreLinesHtml(item);
     h += `<h3 class="sec">ID</h3><div class="raw-list">${L.esc(item.mmo_key || "")} · ${L.esc(item.mmo_material || "")} · cmd ${item.mmo_cmd ?? "—"}${item.image_url ? "\n" + L.esc(item.image_url) : ""}</div>`;
 
     L.openModal(h);
