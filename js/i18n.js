@@ -68,9 +68,6 @@
       "eq.icon": "圖示",
       "eq.attr": "篩選屬性",
       "eq.anyAttr": "全部屬性",
-      "eq.attrRange": "數值範圍",
-      "eq.attrMin": "最小",
-      "eq.attrMax": "最大",
 
       "wiki.title": "物品圖鑑",
       "wiki.desc": "Wiki 全部 1,382 項物品，包含材料、消耗品與裝備。damage / health / defense 為物品主屬性，identifications 為附加屬性。",
@@ -238,9 +235,6 @@
       "eq.icon": "Icon",
       "eq.attr": "Filter by stat",
       "eq.anyAttr": "All stats",
-      "eq.attrRange": "Value range",
-      "eq.attrMin": "Min",
-      "eq.attrMax": "Max",
 
       "wiki.title": "Item Wiki",
       "wiki.desc": "All 1,382 wiki items — materials, consumables and gear. damage / health / defense are the primary stats, identifications are the bonus attributes.",

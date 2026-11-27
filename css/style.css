@@ -125,9 +125,6 @@ main { max-width: 1560px; margin: 0 auto; padding: 22px 20px 60px; outline: none
   display: flex; flex-direction: column; gap: 4px;
 }
 .field > label { font-size: 11px; color: var(--fg-faint); text-transform: uppercase; letter-spacing: .06em; }
-.field .range-row { display: flex; align-items: center; gap: 4px; }
-.field .range-row input { width: 78px; }
-.field .range-row .sep { color: var(--fg-faint); }
 
 input[type="search"], input[type="text"], input[type="number"], select {
   background: var(--bg-soft);

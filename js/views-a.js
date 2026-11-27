@@ -37,22 +37,20 @@
   }
 
   const st = {
-    eq: { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "", attrMin: "", attrMax: "", sort: { k: "name", d: 1 } },
+    eq: { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "", sort: { k: "name", d: 1 } },
     wiki: { q: "", rarity: "", cat: "", equipOnly: false, sort: { k: "name", d: 1 } },
   };
   window.ViewState = window.ViewState || {};
   window.ViewState.eq = st.eq;
   window.ViewState.wiki = st.wiki;
 
-  /* 支援以 #/equipment?attr=...&min=...&max=... 直接開啟篩選結果 */
+  /* 支援以 #/equipment?attr=... 直接開啟篩選結果 */
   (function seedEqFilter() {
     const h = location.hash || "";
     const i = h.indexOf("?");
     if (i < 0) return;
     const p = new URLSearchParams(h.slice(i + 1));
     if (p.has("attr")) st.eq.attr = p.get("attr");
-    if (p.has("min")) st.eq.attrMin = p.get("min");
-    if (p.has("max")) st.eq.attrMax = p.get("max");
   })();
 
   /* ---------- 通用 ---------- */
@@ -76,12 +74,6 @@
     return / \(set\)$/.test(s.key)
       ? `${base}${L.isZh() ? "（套裝）" : " (set)"}`
       : base;
-  }
-
-  function numOr(v, fallback) {
-    if (v === "" || v == null) return fallback;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : fallback;
   }
 
   function options(list, cur, allLabel) {
@@ -236,10 +228,7 @@
     if (s.cls) rows = rows.filter((x) => L.itemClassMatches(x, s.cls));
     if (s.lvMin) rows = rows.filter((x) => (x._p.level ?? 0) >= Number(s.lvMin));
     if (s.attr) {
-      const lo = numOr(s.attrMin, -Infinity);
-      const hi = numOr(s.attrMax, Infinity);
-      rows = rows.filter((x) => eqStats(x).some((z) =>
-        z.key === s.attr && z.value != null && z.value >= lo && z.value <= hi));
+      rows = rows.filter((x) => eqStats(x).some((z) => z.key === s.attr && z.value != null));
     }
 
     const getters = {
@@ -281,13 +270,6 @@
         <div class="field"><label>${L.t("tier")}</label><select id="eq-tier">${options(tiers, s.tier, L.t("all"))}</select></div>
         <div class="field"><label>${L.t("class")}</label><select id="eq-cls">${options(classes.map(c => ({ v: c, l: L.className(c) })), s.cls, L.t("all"))}</select></div>
         <div class="field"><label>${L.t("eq.attr")}</label><select id="eq-attr">${options(attrs, s.attr, L.t("eq.anyAttr"))}</select></div>
-        <div class="field"><label>${L.t("eq.attrRange")}</label>
-          <div class="range-row">
-            <input type="number" id="eq-attr-min" placeholder="${L.esc(L.t("eq.attrMin"))}" value="${L.esc(s.attrMin)}">
-            <span class="sep">–</span>
-            <input type="number" id="eq-attr-max" placeholder="${L.esc(L.t("eq.attrMax"))}" value="${L.esc(s.attrMax)}">
-          </div>
-        </div>
         <div class="field"><label>${L.t("levelMin")}</label><input type="number" id="eq-lv" min="0" max="200" value="${L.esc(s.lvMin)}" style="width:110px"></div>
         <div class="field"><label>&nbsp;</label><button class="btn sub" id="eq-reset" type="button">${L.t("reset")}</button></div>
       </div>
@@ -333,12 +315,10 @@
     bindSel(root, "#eq-tier", (v) => (s.tier = v));
     bindSel(root, "#eq-cls", (v) => (s.cls = v));
     bindSel(root, "#eq-attr", (v) => (s.attr = v));
-    bindNum(root, "#eq-attr-min", (v) => (s.attrMin = v));
-    bindNum(root, "#eq-attr-max", (v) => (s.attrMax = v));
     const lv = root.querySelector("#eq-lv");
     if (lv) lv.addEventListener("change", () => { s.lvMin = lv.value; rerender(); });
     const rs = root.querySelector("#eq-reset");
-    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "", attrMin: "", attrMax: "" }); rerender(); });
+    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "" }); rerender(); });
 
     bindSort(root, s, rerender);
 
@@ -356,15 +336,6 @@
     if (el) el.addEventListener("change", () => { set(el.value); rerenderEq(); });
   }
 
-  function bindNum(root, sel, set) {
-    const el = root.querySelector(sel);
-    if (!el) return;
-    let timer;
-    el.addEventListener("input", () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => { set(el.value); rerenderEq(); refocus(sel); }, 220);
-    });
-  }
   function rerenderEq() { window.__rerender && window.__rerender(); }
   function refocus(sel) {
     const el = document.querySelector(sel);
