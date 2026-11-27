@@ -29,6 +29,7 @@
       arr.forEach((it, i) => {
         EQ_ALL.push(Object.assign({ slot: s.id, group: s.group, _idx: i }, it, {
           _p: L.parseLore(it.lore),
+          _tp: L.parseLore(tooltipLines(it)),
         }));
       });
     }
@@ -36,15 +37,52 @@
   }
 
   const st = {
-    eq: { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", sort: { k: "name", d: 1 } },
+    eq: { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "", attrMin: "", attrMax: "", sort: { k: "name", d: 1 } },
     wiki: { q: "", rarity: "", cat: "", equipOnly: false, sort: { k: "name", d: 1 } },
   };
   window.ViewState = window.ViewState || {};
   window.ViewState.eq = st.eq;
   window.ViewState.wiki = st.wiki;
 
+  /* 支援以 #/equipment?attr=...&min=...&max=... 直接開啟篩選結果 */
+  (function seedEqFilter() {
+    const h = location.hash || "";
+    const i = h.indexOf("?");
+    if (i < 0) return;
+    const p = new URLSearchParams(h.slice(i + 1));
+    if (p.has("attr")) st.eq.attr = p.get("attr");
+    if (p.has("min")) st.eq.attrMin = p.get("min");
+    if (p.has("max")) st.eq.attrMax = p.get("max");
+  })();
+
   /* ---------- 通用 ---------- */
   function uniq(arr) { return [...new Set(arr)].filter((x) => x !== "" && x != null); }
+
+  /* 裝備本體 + 完整 tip.lore 的数值属性（去重，供属性筛选使用） */
+  function eqStats(x) {
+    const seen = new Set();
+    const out = [];
+    for (const z of [...(x._p ? x._p.stats : []), ...(x._tp ? x._tp.stats : [])]) {
+      const k = z.key + "|" + (z.setAt || "");
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(z);
+    }
+    return out;
+  }
+
+  function attrLabel(s) {
+    const base = L.statName(s);
+    return / \(set\)$/.test(s.key)
+      ? `${base}${L.isZh() ? "（套裝）" : " (set)"}`
+      : base;
+  }
+
+  function numOr(v, fallback) {
+    if (v === "" || v == null) return fallback;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
 
   function options(list, cur, allLabel) {
     let h = `<option value="">${L.esc(allLabel)}</option>`;
@@ -116,6 +154,10 @@
       const size = small ? 32 : 64;
       return `<span class="${cls} sprite" style="${L.spriteStyle(info, size)}" title="${alt}" role="img" aria-label="${alt}"></span>`;
     }
+    if (info.type === "render") {
+      const size = small ? 32 : 64;
+      return `<span class="${cls}" data-render-stem="${L.esc(info.stem)}" data-render-size="${size}" title="${alt}" role="img" aria-label="${alt}"></span>`;
+    }
     const mat = kind === "wiki" ? (item && item.mmo_material) : (item && item.material);
     const txt = L.esc((mat || "").replace(/_/g, " ").slice(0, 14) || "?");
     return `<span class="item-icon fallback${small ? " small" : ""}" title="${alt}">${txt}</span>`;
@@ -169,6 +211,16 @@
     const tiers = uniq(all.map((x) => x.tier)).sort((a, b) => tierRank(a) - tierRank(b));
     const classes = Object.keys(window.I18N.CLASS);
 
+    const attrMap = new Map();
+    for (const x of all) {
+      for (const z of eqStats(x)) {
+        if (z.value == null || attrMap.has(z.key)) continue;
+        attrMap.set(z.key, attrLabel(z));
+      }
+    }
+    const attrs = [...attrMap].map(([v, l]) => ({ v, l }))
+      .sort((a, b) => a.l.localeCompare(b.l, "zh-Hant"));
+
     let rows = all;
     if (s.q) {
       const q = L.norm(s.q);
@@ -183,6 +235,12 @@
     if (s.tier) rows = rows.filter((x) => String(x.tier) === s.tier);
     if (s.cls) rows = rows.filter((x) => L.itemClassMatches(x, s.cls));
     if (s.lvMin) rows = rows.filter((x) => (x._p.level ?? 0) >= Number(s.lvMin));
+    if (s.attr) {
+      const lo = numOr(s.attrMin, -Infinity);
+      const hi = numOr(s.attrMax, Infinity);
+      rows = rows.filter((x) => eqStats(x).some((z) =>
+        z.key === s.attr && z.value != null && z.value >= lo && z.value <= hi));
+    }
 
     const getters = {
       img: (x) => (L.itemIconInfo("eq", x).type === "none" ? 0 : 1),
@@ -222,6 +280,14 @@
         <div class="field"><label>${L.t("rarity")}</label><select id="eq-rarity">${options(rarities.map(r => ({ v: r, l: L.isZh() ? L.eqRarity(r).zh : L.eqRarity(r).en })), s.rarity, L.t("all"))}</select></div>
         <div class="field"><label>${L.t("tier")}</label><select id="eq-tier">${options(tiers, s.tier, L.t("all"))}</select></div>
         <div class="field"><label>${L.t("class")}</label><select id="eq-cls">${options(classes.map(c => ({ v: c, l: L.className(c) })), s.cls, L.t("all"))}</select></div>
+        <div class="field"><label>${L.t("eq.attr")}</label><select id="eq-attr">${options(attrs, s.attr, L.t("eq.anyAttr"))}</select></div>
+        <div class="field"><label>${L.t("eq.attrRange")}</label>
+          <div class="range-row">
+            <input type="number" id="eq-attr-min" placeholder="${L.esc(L.t("eq.attrMin"))}" value="${L.esc(s.attrMin)}">
+            <span class="sep">–</span>
+            <input type="number" id="eq-attr-max" placeholder="${L.esc(L.t("eq.attrMax"))}" value="${L.esc(s.attrMax)}">
+          </div>
+        </div>
         <div class="field"><label>${L.t("levelMin")}</label><input type="number" id="eq-lv" min="0" max="200" value="${L.esc(s.lvMin)}" style="width:110px"></div>
         <div class="field"><label>&nbsp;</label><button class="btn sub" id="eq-reset" type="button">${L.t("reset")}</button></div>
       </div>
@@ -266,10 +332,13 @@
     bindSel(root, "#eq-rarity", (v) => (s.rarity = v));
     bindSel(root, "#eq-tier", (v) => (s.tier = v));
     bindSel(root, "#eq-cls", (v) => (s.cls = v));
+    bindSel(root, "#eq-attr", (v) => (s.attr = v));
+    bindNum(root, "#eq-attr-min", (v) => (s.attrMin = v));
+    bindNum(root, "#eq-attr-max", (v) => (s.attrMax = v));
     const lv = root.querySelector("#eq-lv");
     if (lv) lv.addEventListener("change", () => { s.lvMin = lv.value; rerender(); });
     const rs = root.querySelector("#eq-reset");
-    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "" }); rerender(); });
+    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "", attrMin: "", attrMax: "" }); rerender(); });
 
     bindSort(root, s, rerender);
 
@@ -285,6 +354,16 @@
   function bindSel(root, sel, set) {
     const el = root.querySelector(sel);
     if (el) el.addEventListener("change", () => { set(el.value); rerenderEq(); });
+  }
+
+  function bindNum(root, sel, set) {
+    const el = root.querySelector(sel);
+    if (!el) return;
+    let timer;
+    el.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { set(el.value); rerenderEq(); refocus(sel); }, 220);
+    });
   }
   function rerenderEq() { window.__rerender && window.__rerender(); }
   function refocus(sel) {

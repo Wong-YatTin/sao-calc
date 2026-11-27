@@ -383,20 +383,27 @@
   /** 回傳 { type: "image" | "sprite" | "none" }，sprite 用 spriteStyle() 轉成 CSS */
   function itemIconInfo(kind, item) {
     if (!item) return { type: "none" };
-    const guide = guideIconUrl(kind, item);
-    if (guide) return { type: "image", url: guide };
-
     const key = iconKey(item.name);
+
+    /* 使用者提供嘅本地圖優先（只用於官方無 static icon 嘅物品） */
     if (kind === "eq") {
       const local = LOCAL_EQ_IMAGES[key];
       if (local) return { type: "image", url: local };
+    }
+
+    /* 官方 static 圖一律優先於攻略本／社群圖 */
+    const own = kind === "wiki" ? item.image_url : item.icon;
+    if (own) return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
+
+    const guide = guideIconUrl(kind, item);
+    if (guide) return { type: "image", url: guide };
+
+    if (kind === "eq") {
       const sp = (NAMES.eqSprites || {})[key];
       const sheet = sp && SHEETS[sp.sheet];
       if (sheet) return { type: "sprite", url: sheet.url, cols: sheet.cols, ic: sp.ic };
     }
 
-    const own = kind === "wiki" ? item.image_url : item.icon;
-    if (own) return { type: "image", url: /^https?:/i.test(own) ? own : API_BASE + own };
     if (kind === "eq") {
       const mapped = (NAMES.eqImages || {})[key];
       if (mapped) return { type: "image", url: /^https?:/i.test(mapped) ? mapped : API_BASE + mapped };
@@ -410,6 +417,11 @@
         return { type: "image", url: EXILED_ITEM_BASE + item.id + ".png?v=2" };
       }
     }
+
+    /* 官方有 item model 但無 static 圖：交畀本地 WebGL renderer 即時畫 */
+    const MM = window.SAO_MODEL_MAP || {};
+    const stem = kind === "eq" ? MM.eq[item.key] : MM.wiki[String(item.id)];
+    if (stem) return { type: "render", stem };
     return { type: "none" };
   }
 
