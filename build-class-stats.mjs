@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 
-/* 由 data/class-stats/*.tsv 重新生成 class-stats-live.json + data-names.js。
-   TSV 先係源頭：行 = 等級 1–200，欄 = 19 個屬性，純數字（百分比唔寫 %）。 */
+/* 由 data/class-stats/*.csv 重新生成 class-stats-live.json + data-names.js。
+   CSV 先係源頭：行 = 等級 1–200，欄 = 19 個屬性，純數字（百分比唔寫 %）。 */
 const ROOT = process.cwd();
 const SRC_DIR = path.join(ROOT, "data/class-stats");
 const JSON_PATH = path.join(ROOT, "data/class-stats-live.json");
@@ -22,37 +22,37 @@ const current = JSON.parse(fs.readFileSync(JSON_PATH, "utf8"));
 const classes = {};
 
 for (const cls of CLASSES) {
-  const file = path.join(SRC_DIR, `${cls}.tsv`);
+  const file = path.join(SRC_DIR, `${cls}.csv`);
   const text = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "");
   const lines = text.split(/\r?\n/);
-  const header = (lines.shift() || "").split("\t").map((x) => x.trim());
-  if (header[0].toLowerCase() !== "level" || header.slice(1).join("\t") !== STATS.join("\t")) {
-    throw new Error(`${cls}.tsv: header must be level + ${STATS.join(", ")}`);
+  const header = (lines.shift() || "").split(",").map((x) => x.trim());
+  if (header[0].toLowerCase() !== "level" || header.slice(1).join(",") !== STATS.join(",")) {
+    throw new Error(`${cls}.csv: header must be level + ${STATS.join(", ")}`);
   }
   const levels = {};
   let row = 1;
   for (const line of lines) {
     row++;
     if (!line.trim()) continue;
-    const cols = line.split("\t").map((x) => x.trim());
+    const cols = line.split(",").map((x) => x.trim());
     if (cols.length !== STATS.length + 1) {
-      throw new Error(`${cls}.tsv row ${row}: expected ${STATS.length + 1} columns, got ${cols.length}`);
+      throw new Error(`${cls}.csv row ${row}: expected ${STATS.length + 1} columns, got ${cols.length}`);
     }
     const lv = Number(cols[0]);
     if (!Number.isInteger(lv) || lv < 1 || lv > MAX_LEVEL) {
-      throw new Error(`${cls}.tsv row ${row}: level must be 1..${MAX_LEVEL}`);
+      throw new Error(`${cls}.csv row ${row}: level must be 1..${MAX_LEVEL}`);
     }
     levels[String(lv)] = STATS.map((stat, i) => {
       const raw = cols[i + 1];
       const value = raw === "" || raw === "-" ? 0 : Number(raw);
       if (!Number.isFinite(value)) {
-        throw new Error(`${cls}.tsv row ${row} (${stat}): invalid number "${raw}"`);
+        throw new Error(`${cls}.csv row ${row} (${stat}): invalid number "${raw}"`);
       }
       return [stat, value];
     });
   }
   for (let lv = 1; lv <= MAX_LEVEL; lv++) {
-    if (!levels[String(lv)]) throw new Error(`${cls}.tsv: missing Lv${lv}`);
+    if (!levels[String(lv)]) throw new Error(`${cls}.csv: missing Lv${lv}`);
   }
   classes[cls] = levels;
 }
