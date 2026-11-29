@@ -135,20 +135,34 @@
       : base;
   }
 
-  /* ---------- 多選篩選：每組一堆可切換的 chip ---------- */
+  /* ---------- 多選篩選：每組一個下拉式選單 ---------- */
+  const OPEN_FILTERS = new Set();
+
+  function filterSummary(label, list, selected) {
+    const all = L.t("all");
+    const shown = [...selected].slice(0, 2).map((v) => {
+      const item = list.find((x) => String(x.v) === v);
+      return L.esc(item ? item.l : v);
+    });
+    const value = shown.length
+      ? shown.join("、") + (selected.size > shown.length ? ` +${selected.size - shown.length}` : "")
+      : L.esc(all);
+    return `${L.esc(label)}：<b>${value}</b>`;
+  }
+
   function chipGroup(key, label, list, selected, wide) {
-    const allLabel = L.t("all");
-    let h = `<div class="filter-group${wide ? " wide" : ""}" data-fgroup="${key}">
-      <div class="filter-label">${L.esc(label)}</div>
-      <div class="chips">
-        <button type="button" class="chip${selected.size === 0 ? " on" : ""}" data-fall="${key}">${L.esc(allLabel)}</button>`;
+    let h = `<details class="filter-group${wide ? " wide" : ""}" data-fgroup="${key}"${OPEN_FILTERS.has(key) ? " open" : ""}>
+      <summary class="filter-summary">${filterSummary(label, list, selected)}<span class="filter-caret">▾</span></summary>
+      <div class="filter-menu">
+        <button type="button" class="chip${selected.size === 0 ? " on" : ""}" data-fall="${key}">${L.esc(L.t("all"))}</button>
+        <div class="chips">`;
     for (const item of list) {
       const v = String(item.v);
-      h += `<button type="button" class="chip${selected.has(v) ? " on" : ""}" data-fchip="${key}" data-val="${L.esc(v)}" aria-pressed="${selected.has(v)}">${
+      h += `<label class="chip${selected.has(v) ? " on" : ""}"><input type="checkbox" data-fchip="${key}" data-val="${L.esc(v)}"${selected.has(v) ? " checked" : ""}>${
         item.color ? `<i style="background:${L.esc(item.color)}"></i>` : ""
-      }${L.esc(item.l)}</button>`;
+      }${L.esc(item.l)}</label>`;
     }
-    return h + `</div></div>`;
+    return h + `</div></div></details>`;
   }
 
   function bindChips(root, state, rerender) {
@@ -165,8 +179,14 @@
         if (box && top != null) box.scrollTop = top;
       });
     };
-    root.querySelectorAll("[data-fchip]").forEach((b) => {
-      b.addEventListener("click", () => {
+    root.querySelectorAll("details[data-fgroup]").forEach((d) => {
+      d.addEventListener("toggle", () => {
+        if (d.open) OPEN_FILTERS.add(d.dataset.fgroup);
+        else OPEN_FILTERS.delete(d.dataset.fgroup);
+      });
+    });
+    root.querySelectorAll("input[data-fchip]").forEach((b) => {
+      b.addEventListener("change", () => {
         const set = state[b.dataset.fchip];
         if (!set) return;
         const v = b.dataset.val;
@@ -201,19 +221,14 @@
     }</th>`;
   }
 
-  function statChips(stats, max) {
-    const nums = stats.filter((x) => x.value != null);
+  function statLines(stats) {
+    const nums = (stats || []).filter((x) => x.value != null);
     if (!nums.length) return `<span class="muted">—</span>`;
-    const shown = nums.slice(0, max || 5);
-    let h = `<span class="statline">`;
-    for (const s of shown) {
+    const lines = nums.map((s) => {
       const cls = s.value > 0 ? "pos" : s.value < 0 ? "neg" : "";
-      h += `<span class="${cls}">${L.esc(L.statName(s.info || s))}${s.setAt ? `<sup>${s.setAt}</sup>` : ""} <b>${L.fmtSigned(s.value)}${s.unit || ""}</b></span>`;
-    }
-    const rest = nums.length - shown.length;
-    if (rest > 0) h += `<span class="muted">+${rest}</span>`;
-    h += `</span>`;
-    return h;
+      return `<span class="${cls}">${L.esc(L.statName(s.info || s))}${s.setAt ? `<sup>${s.setAt}</sup>` : ""} <b>${L.fmtSigned(s.value)}${s.unit || ""}</b></span>`;
+    }).join("");
+    return `<span class="statline lines">${lines}</span>`;
   }
 
   function rarityBadge(slug) {
@@ -358,7 +373,7 @@
         <td>${tierBadge(x.tier)}</td>
         <td>${eqRarityBadge(x.rarity)}</td>
         <td class="num">${lvl == null ? "—" : lvl}</td>
-        <td>${statChips(x._p.stats, 5)}</td>
+        <td>${statLines(x._tp && x._tp.stats ? x._tp.stats : x._p.stats)}</td>
       </tr>`;
     }).join("");
 
@@ -400,7 +415,7 @@
             ${th(L.t("tier"), "tier", s)}
             ${th(L.t("rarity"), "rarity", s)}
             ${th(L.t("level"), "level", s)}
-            <th class="no-sort">${L.t("eq.mainStats")}</th>
+            <th class="no-sort">${L.t("eq.parsedStats")}</th>
           </tr></thead>
           <tbody>${body || `<tr><td colspan="7" class="empty">${L.t("noResult")}</td></tr>`}</tbody>
         </table>
@@ -701,5 +716,5 @@
     L.openModal(h);
   }
 
-  V._helpers = { chipGroup, bindChips, sortRows, th, statChips, rarityBadge, eqRarityBadge, tierBadge, itemIcon, uniq, bindSort, refocus };
+  V._helpers = { chipGroup, bindChips, sortRows, th, statLines, rarityBadge, eqRarityBadge, tierBadge, itemIcon, uniq, bindSort, refocus };
 })();
