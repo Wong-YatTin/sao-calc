@@ -199,6 +199,12 @@ input[type="search"]::placeholder { color: var(--fg-faint); }
   letter-spacing: .06em; white-space: nowrap;
 }
 .filter-group.inline .chips { flex: 1; }
+/* 稀有度用按鈕.highlight 表示選擇，唔顯示剔號 */
+.filter-group.inline .chip input {
+  position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px;
+  padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0);
+  clip-path: inset(50%); white-space: nowrap;
+}
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
