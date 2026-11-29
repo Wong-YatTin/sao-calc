@@ -154,17 +154,20 @@ input[type="search"], input[type="text"], input[type="number"], select {
 input:focus, select:focus { border-color: var(--violet); }
 input[type="search"]::placeholder { color: var(--fg-faint); }
 
-/* 多選篩選：每組一個下拉式選單 */
+/* 搜尋同篩選共用同一個盒，下拉選單收窄 */
+.filter-toolbar { display: block; }
+.toolbar-fields { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.toolbar-fields .grow { flex: 1 1 240px; min-width: 180px; }
 .filter-panel {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 10px; padding: 12px; margin-bottom: 14px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line);
 }
 .filter-group { min-width: 0; position: relative; }
 .filter-group.wide { grid-column: 1 / -1; }
 .filter-summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
   list-style: none; cursor: pointer; user-select: none;
-  padding: 8px 10px; border-radius: 8px; font-size: 12.5px;
+  padding: 6px 8px; border-radius: 6px; font-size: 12px;
   background: var(--bg-soft); border: 1px solid var(--line); color: var(--fg-dim);
 }
 .filter-summary::-webkit-details-marker { display: none; }

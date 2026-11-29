@@ -382,12 +382,12 @@
       return { v: r, l: L.isZh() ? d.zh : d.en, color: d.color };
     });
     const filterPanel = `
-      <div class="panel filter-panel">
+      <div class="filter-panel">
         ${chipGroup("slots", L.t("slot"), slots, s.slots)}
         ${chipGroup("rarities", L.t("rarity"), eqRarityChips, s.rarities)}
         ${chipGroup("tiers", L.t("tier"), tiers, s.tiers)}
         ${chipGroup("classes", L.t("class"), classes.map((c) => ({ v: c, l: L.className(c) })), s.classes)}
-        ${chipGroup("attrs", L.t("eq.attr"), attrs, s.attrs, true)}
+        ${chipGroup("attrs", L.t("eq.attr"), attrs, s.attrs)}
       </div>`;
 
     return `
@@ -396,13 +396,15 @@
         <p>${L.t("eq.desc")}</p>
       </div>
 
-      <div class="panel toolbar">
-        <div class="field grow"><label>${L.t("search")}</label>
-          <input type="search" id="eq-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
-        <div class="field"><label>${L.t("levelMin")}</label><input type="number" id="eq-lv" min="0" max="200" value="${L.esc(s.lvMin)}" style="width:110px"></div>
-        <div class="field"><label>&nbsp;</label><button class="btn sub" id="eq-reset" type="button">${L.t("reset")}</button></div>
+      <div class="panel toolbar filter-toolbar">
+        <div class="toolbar-fields">
+          <div class="field grow"><label>${L.t("search")}</label>
+            <input type="search" id="eq-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
+          <div class="field"><label>${L.t("levelMin")}</label><input type="number" id="eq-lv" min="0" max="200" value="${L.esc(s.lvMin)}" style="width:110px"></div>
+          <div class="field"><label>&nbsp;</label><button class="btn sub" id="eq-reset" type="button">${L.t("reset")}</button></div>
+        </div>
+        ${filterPanel}
       </div>
-      ${filterPanel}
 
       <p class="count-line">${L.t("showing")} <b>${rows.length}</b> ${L.t("of")} <b>${all.length}</b> ${L.t("entries")} · ${L.t("sortHint")} · ${L.t("clickRow")}</p>
 
@@ -576,7 +578,7 @@
       v: r.slug.split(",")[0], l: L.rarityName(r), color: r.color,
     }));
     const filterPanel = `
-      <div class="panel filter-panel">
+      <div class="filter-panel">
         ${chipGroup("cats", L.t("category"), cats.map((c) => ({ v: c.slug, l: L.categoryName(c.slug) })), s.cats)}
         ${chipGroup("rarities", L.t("rarity"), rarityChips, s.rarities)}
       </div>`;
@@ -613,16 +615,18 @@
         <p>${L.t("wiki.desc")}</p>
       </div>
 
-      <div class="panel toolbar">
-        <div class="field grow"><label>${L.t("search")}</label>
-          <input type="search" id="wk-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
-        <div class="field"><label>&nbsp;</label>
-          <label class="chip${s.hideEquip ? " on" : ""}" style="height:36px" id="wk-hide-equip">
-            <input type="checkbox" ${s.hideEquip ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.t("wiki.hideEquip")}
-          </label></div>
-        <div class="field"><label>&nbsp;</label><button class="btn sub" id="wk-reset" type="button">${L.t("reset")}</button></div>
+      <div class="panel toolbar filter-toolbar">
+        <div class="toolbar-fields">
+          <div class="field grow"><label>${L.t("search")}</label>
+            <input type="search" id="wk-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
+          <div class="field"><label>&nbsp;</label>
+            <label class="chip${s.hideEquip ? " on" : ""}" style="height:36px" id="wk-hide-equip">
+              <input type="checkbox" ${s.hideEquip ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.t("wiki.hideEquip")}
+            </label></div>
+          <div class="field"><label>&nbsp;</label><button class="btn sub" id="wk-reset" type="button">${L.t("reset")}</button></div>
+        </div>
+        ${filterPanel}
       </div>
-      ${filterPanel}
 
       <p class="count-line">${L.t("showing")} <b>${rows.length}</b> ${L.t("of")} <b>${all.length}</b> ${L.t("entries")} · ${L.t("sortHint")} · ${L.t("clickRow")}</p>
 
