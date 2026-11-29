@@ -664,7 +664,7 @@
       const i = pst.slots[s.id];
       if (i == null) continue;
       const it = idx[s.id][i];
-      if (it) out.push({ slot: s.id, item: it, p: L.parseLore(it.lore) });
+      if (it) out.push({ slot: s.id, item: it, p: L.parseTooltipLore(it) });
     }
     return out;
   }
@@ -793,7 +793,7 @@
       const thumb = `<span class="slot-thumb zoom-thumb"${title}>${inner}</span>`;
 
       const statChips = chosen
-        ? L.parseLore(chosen.lore).stats.filter((x) => x.value != null && !x.setAt).map((x) =>
+        ? L.parseTooltipLore(chosen).stats.filter((x) => x.value != null && !x.setAt).map((x) =>
           `<span class="gstat">${L.esc(L.statName(x))} ${L.esc(L.fmtSigned(x.value))}${L.esc(x.unit)}</span>`).join("")
         : "";
       const si = chosen ? L.itemSetInfo(chosen) : null;
@@ -1103,7 +1103,7 @@
 
     for (const arr of Object.values(window.SAO_EQUIPMENT)) {
       for (const it of arr) {
-        const p = L.parseLore(it.lore);
+        const p = L.parseTooltipLore(it);
         for (const s of p.stats) if (s.value != null) add(s.key, { en: s.en, zh: s.zh }, s.value, "eq");
       }
     }

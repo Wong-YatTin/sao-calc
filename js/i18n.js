@@ -54,7 +54,7 @@
 
       "eq.title": "裝備資料庫",
       "eq.desc": "遊戲中 14 個裝備欄位的全部裝備，含階級、稀有度、需求等級與所有屬性。屬性由官方 lore 文字解析而成，數值原樣呈現。",
-      "eq.parsedStats": "解析屬性",
+      "eq.mainStats": "主要屬性",
       "eq.noStat": "—",
       "eq.set": "套裝",
       "eq.flags": "其他效果",
@@ -248,7 +248,7 @@
 
       "eq.title": "Equipment Database",
       "eq.desc": "Every item across the 14 equipment slots, with tier, rarity, required level and all attributes. Attributes are parsed from the official lore text and shown exactly as provided.",
-      "eq.parsedStats": "Parsed stats",
+      "eq.mainStats": "Main stats",
       "eq.noStat": "—",
       "eq.set": "Set",
       "eq.flags": "Other effects",

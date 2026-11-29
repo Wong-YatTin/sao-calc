@@ -230,8 +230,6 @@ table.grid td .sub { display: block; font-size: 11.5px; color: var(--fg-faint); 
 .badge.tier { background: var(--bg-soft); border: 1px solid var(--line-str); color: var(--fg-dim); }
 
 .statline { display: flex; flex-wrap: wrap; gap: 4px 10px; font-family: var(--mono); font-size: 12px; }
-.statline.lines { display: block; }
-.statline.lines span { display: block; margin-bottom: 2px; }
 .statline span { white-space: nowrap; color: var(--fg-dim); }
 .statline span b { color: var(--fg); font-weight: 600; }
 .statline span.pos b { color: var(--good); }

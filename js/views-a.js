@@ -51,7 +51,7 @@
         }
         const row = Object.assign({ slot: s.id, group: s.group, _idx: i, _slots: [s.id] }, it, {
           _p: L.parseLore(it.lore),
-          _tp: L.parseLore(tooltipLines(it)),
+          _tp: L.parseTooltipLore(it),
         });
         EQ_ALL.push(row);
         if (!isDuplicateSlot) fingerprints.set(it.key, { fp, row });
@@ -221,14 +221,19 @@
     }</th>`;
   }
 
-  function statLines(stats) {
+  function statChips(stats, max) {
     const nums = (stats || []).filter((x) => x.value != null);
     if (!nums.length) return `<span class="muted">—</span>`;
-    const lines = nums.map((s) => {
+    const shown = nums.slice(0, max || 5);
+    let h = `<span class="statline">`;
+    for (const s of shown) {
       const cls = s.value > 0 ? "pos" : s.value < 0 ? "neg" : "";
-      return `<span class="${cls}">${L.esc(L.statName(s.info || s))}${s.setAt ? `<sup>${s.setAt}</sup>` : ""} <b>${L.fmtSigned(s.value)}${s.unit || ""}</b></span>`;
-    }).join("");
-    return `<span class="statline lines">${lines}</span>`;
+      h += `<span class="${cls}">${L.esc(L.statName(s.info || s))}${s.setAt ? `<sup>${s.setAt}</sup>` : ""} <b>${L.fmtSigned(s.value)}${s.unit || ""}</b></span>`;
+    }
+    const rest = nums.length - shown.length;
+    if (rest > 0) h += `<span class="muted">+${rest}</span>`;
+    h += `</span>`;
+    return h;
   }
 
   function rarityBadge(slug) {
@@ -373,7 +378,7 @@
         <td>${tierBadge(x.tier)}</td>
         <td>${eqRarityBadge(x.rarity)}</td>
         <td class="num">${lvl == null ? "—" : lvl}</td>
-        <td>${statLines(x._tp && x._tp.stats ? x._tp.stats : x._p.stats)}</td>
+        <td>${statChips(x._p.stats, 5)}</td>
       </tr>`;
     }).join("");
 
@@ -417,7 +422,7 @@
             ${th(L.t("tier"), "tier", s)}
             ${th(L.t("rarity"), "rarity", s)}
             ${th(L.t("level"), "level", s)}
-            <th class="no-sort">${L.t("eq.parsedStats")}</th>
+            <th class="no-sort">${L.t("eq.mainStats")}</th>
           </tr></thead>
           <tbody>${body || `<tr><td colspan="7" class="empty">${L.t("noResult")}</td></tr>`}</tbody>
         </table>
@@ -481,7 +486,7 @@
 
   /* ---------- 裝備詳細 ---------- */
   function showEquipmentDetail(item, slot) {
-    const p = L.parseLore(item.lore);
+    const p = L.parseTooltipLore(item);
     const stats = p.stats.filter((x) => x.value != null);
     const flat = p.stats.filter((x) => x.value == null);
     const inferredClass = p.reqClass ? "" : L.itemClassLabel(item, slot);
@@ -720,5 +725,5 @@
     L.openModal(h);
   }
 
-  V._helpers = { chipGroup, bindChips, sortRows, th, statLines, rarityBadge, eqRarityBadge, tierBadge, itemIcon, uniq, bindSort, refocus };
+  V._helpers = { chipGroup, bindChips, sortRows, th, statChips, rarityBadge, eqRarityBadge, tierBadge, itemIcon, uniq, bindSort, refocus };
 })();

@@ -289,6 +289,15 @@
     return out;
   }
 
+  /** 解析完整 tooltip（先去 § 色碼）；冇 tip.lore 時退回 lore，避免唔同頁面parse唔同來源 */
+  function parseTooltipLore(item) {
+    let lines = [];
+    if (item && item.tip && Array.isArray(item.tip.lore)) lines = item.tip.lore;
+    else if (item && Array.isArray(item.lore)) lines = item.lore;
+    else if (item && typeof item.lore === "string") lines = item.lore.split("\n");
+    return parseLore(lines.map((x) => String(x || "").replace(/§./g, "").trim()).filter(Boolean));
+  }
+
   /** 逐行 lore 對照：回傳 { raw, zh, kind, stat, value }
    *  kind = "stat" | "level" | "class" | "flag" | "set" | "flavor" */
   function loreLineInfo(raw) {
@@ -753,7 +762,7 @@
     isZh, t, setLang, esc, fmt, fmtSigned, norm, classMatches,
     glyphHtml, glyphText,
     stripIcon, statInfo, identInfo, treeStatInfo, statName, snakeToTitle, gameStatLabels, gameStatInfo,
-    parseValue, parseLore, loreLineInfo, itemSetInfo, wikiRarity, rarityName, eqRarity,
+    parseValue, parseLore, parseTooltipLore, loreLineInfo, itemSetInfo, wikiRarity, rarityName, eqRarity,
     slotName, slotGroupName, className, categoryName, itemNameInfo, itemName, itemSubName,
     itemClassMatches, itemClassLabel,
     itemImage, itemIconInfo, spriteStyle, setName,
