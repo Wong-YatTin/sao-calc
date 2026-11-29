@@ -463,6 +463,7 @@ table.tot td.v.neg { color: var(--bad); }
 .stat-card { padding: 12px 14px; }
 .stat-card h4 { margin: 0 0 3px; font-size: 14px; }
 .stat-card .meta { font-size: 11.5px; color: var(--fg-faint); margin-bottom: 8px; }
+.stat-card .meta .meta-line { display: block; line-height: 1.45; }
 .stat-card .meta .range { font-family: var(--mono); color: var(--fg-dim); }
 .stat-card .zh { color: var(--fg-faint); font-size: 12.5px; }
 

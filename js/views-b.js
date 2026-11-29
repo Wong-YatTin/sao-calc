@@ -1133,11 +1133,15 @@
     const SRC = { eq: L.t("stats.src.eq"), wiki: L.t("stats.src.wiki"), tree: L.t("stats.src.tree") };
     const cards = entries.map(([k, e]) => {
       const range = e.min === Infinity ? "—" : `${L.fmt(e.min)} ~ ${L.fmt(e.max)}`;
-      const srcs = [...e.srcs].map((s) => SRC[s] || s).join(" · ");
+      const srcs = [...e.srcs].map((s) => `<div class="meta-line">${L.esc(SRC[s] || s)}</div>`).join("");
       return `<div class="panel stat-card">
         <h4>${L.esc(L.statName(e.info))}</h4>
         <div class="zh">${L.esc(L.isZh() ? e.info.en : e.info.zh)}</div>
-        <div class="meta">${L.esc(srcs)} · ${L.esc(L.t("stats.count"))} ${e.count} · ${L.esc(L.t("stats.range"))}: <span class="range">${range}</span></div>
+        <div class="meta">
+          ${srcs}
+          <div class="meta-line">${L.esc(L.t("stats.count"))} ${e.count}</div>
+          <div class="meta-line">${L.esc(L.t("stats.range"))}: <span class="range">${range}</span></div>
+        </div>
       </div>`;
     }).join("");
 
