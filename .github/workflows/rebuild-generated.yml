@@ -3,8 +3,10 @@ name: Rebuild generated data
 on:
   push:
     paths:
-      - data/class-stats-live.json
+      - data/class-stats/*.tsv
       - data/equipment-patch-2026-11-29.json
+      - data/pack-image-decisions.json
+      - data/custom-items.json
   workflow_dispatch:
 
 permissions:
@@ -20,16 +22,26 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Rebuild generated JS data
+      - name: Rebuild generated data
         run: |
-          node build-names.mjs
+          node build-class-stats.mjs --no-bump
           node build-equipment-patch.mjs
+          node build-custom-items.mjs
+          node build-pack-image-force.mjs
 
-      - name: Commit generated JS data
+      - name: Bump cache version when generated data changed
+        run: |
+          if git diff --quiet -- data/class-stats-live.json js/data-names.js js/data-equipment-patch.js js/data-custom-items.js js/data-pack-image-force.js; then
+            echo "No generated changes"
+          else
+            node bump-cache-version.mjs
+          fi
+
+      - name: Commit generated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add js/data-names.js js/data-equipment-patch.js
+          git add index.html data/class-stats-live.json js/data-names.js js/data-equipment-patch.js js/data-custom-items.js js/data-pack-image-force.js
           if git diff --cached --quiet; then
             echo "No generated changes"
           else

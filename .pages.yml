@@ -1,7 +1,7 @@
-# Pages CMS 設定：後台直接改 GitHub 入面嘅 raw JSON
-# 注意：呢個站載入嘅係 js/data-*.js，所以改完 data/*.json 之後，
-# .github/workflows/rebuild-generated.yml 會自動重新生成 js/data-names.js
-# 同 js/data-equipment-patch.js 並 commit 返去 repo。
+# Pages CMS 設定：後台直接改 GitHub 入面嘅原始檔
+# 注意：網站載入嘅係 js/data-*.js，唔係 data/*.json / data/class-stats/*.tsv。
+# 改完下面任何檔案，.github/workflows/rebuild-generated.yml 會自動重新生成
+# 對應嘅 js/data-*.js、bump ?v= 並 commit 返去 repo。
 
 media:
   name: images
@@ -13,12 +13,44 @@ media:
 
 content:
   - name: class_stats
-    label: 職業數值 Lv1–200（Lv19 實測）
-    type: file
-    path: data/class-stats-live.json
-    format: code
-    options:
-      language: json
+    label: 職業數值（TSV 原始檔）
+    type: group
+    items:
+      - name: class_stats_archer
+        label: 弓箭手 Archer
+        type: file
+        path: data/class-stats/archer.tsv
+        format: raw
+
+      - name: class_stats_assassin
+        label: 刺客 Assassin
+        type: file
+        path: data/class-stats/assassin.tsv
+        format: raw
+
+      - name: class_stats_guerrier
+        label: 戰士 Guerrier
+        type: file
+        path: data/class-stats/guerrier.tsv
+        format: raw
+
+      - name: class_stats_mage
+        label: 法師 Mage
+        type: file
+        path: data/class-stats/mage.tsv
+        format: raw
+
+      - name: class_stats_martial_artist
+        label: 武術家 Martial Artist
+        type: file
+        path: data/class-stats/martial_artist.tsv
+        format: raw
+
+      - name: class_stats_shaman
+        label: 薩滿 Shaman
+        type: file
+        path: data/class-stats/shaman.tsv
+        format: raw
 
   - name: equipment_patch
     label: 裝備改後版本 29/11/2026
