@@ -1,4 +1,4 @@
-/* 自訂補充物品：官方圖鑑未有，但遊戲／攻略本確認存在。重新產生： node build-custom-items.mjs */
+/* 自動產生，請勿直接編輯；重新產生： node build-custom-items.mjs */
 window.SAO_CUSTOM_ITEMS = [{"id":900001,"name":"Corrupted Fragment","category":"material","rarity":"c","level":1,"damage":null,"health":null,"defense":null,"identifications":{},"lore":"Un fragment corrompu d'origine inconnue, mais qui dégage une énergie mystérieuse et inquiétante","image_url":null,"created_at":"2026-11-28T00:00:00.000Z","updated_at":"2026-11-28T00:00:00.000Z","mmo_key":"nerfs:corruptedore1","mmo_material":"paper","mmo_cmd":12344},{"id":900002,"name":"Corrupted Fragment (2)","category":"material","rarity":"b","level":1,"damage":null,"health":null,"defense":null,"identifications":{},"lore":"Un fragment corrompu d'origine inconnue, mais qui dégage une énergie mystérieuse et inquiétante","image_url":null,"created_at":"2026-11-28T00:00:00.000Z","updated_at":"2026-11-28T00:00:00.000Z","mmo_key":"nerfs:corruptedore2","mmo_material":"paper","mmo_cmd":12345}];
 window.SAO_ITEMS = window.SAO_ITEMS || [];
 for (const it of window.SAO_CUSTOM_ITEMS) if (!window.SAO_ITEMS.some(x => x.id === it.id)) window.SAO_ITEMS.push(it);
