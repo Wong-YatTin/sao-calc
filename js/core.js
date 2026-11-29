@@ -66,6 +66,8 @@
     else if (r === "trees") V.bindTrees(app, render);
     else if (r === "planner") V.bindPlanner(app, render);
     else if (r === "stats") V.bindStats(app, render);
+
+    if (window.Suggest) window.Suggest.bindAll(app);
   }
 
   window.__rerender = render;
