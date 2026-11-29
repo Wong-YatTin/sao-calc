@@ -617,6 +617,16 @@
   window.ViewState = window.ViewState || {};
   window.ViewState.plan = pst;
 
+  /* 配裝總表嘅分組摺埋狀態：只係展開／收起，唔影響任何數值。 */
+  const STAT_GROUP_KEY = "sao-stat-groups";
+  function statGroupState() {
+    try { return JSON.parse(localStorage.getItem(STAT_GROUP_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  function saveStatGroupState(s) {
+    try { localStorage.setItem(STAT_GROUP_KEY, JSON.stringify(s)); } catch (e) { /* file:// ignore */ }
+  }
+
   const SLOT_ORDER = window.SAO_META.slots;
   let EQ_INDEX = null;
   function eqIndex() {
@@ -845,28 +855,64 @@
       return (tal.has(b) ? 1 : 0) - (tal.has(a) ? 1 : 0) || a.localeCompare(b);
     });
 
-    let rows = "";
-    for (const k of keys) {
+    /* 19 行照遊戲次序分組；分組只係摺埋用，唔係遊戲原有分類。 */
+    const GROUP_DEFS = [
+      { id: "resources", labelKey: "plan.group.resources", noteKey: "plan.groupNote",
+        keys: ["Health", "Max Mana", "Stamina"] },
+      { id: "offense", labelKey: "plan.group.offense",
+        keys: ["Attack Damage", "Projectile Damage", "Magic Damage", "Skill Damage",
+          "Critical Strike Chance", "Critical Strike Power", "Skill Crit Chance", "Skill Crit Power"] },
+      { id: "defense", labelKey: "plan.group.defense",
+        keys: ["Defense", "Damage Reduction", "Resilience", "Dodge", "Extra Healing"] },
+      { id: "speed", labelKey: "plan.group.speed",
+        keys: ["Attack Speed (%)", "Movement Speed", "Cooldown Reduction"] },
+      { id: "extra", labelKey: "plan.group.extra", noteKey: "plan.extraNote", extra: true, keys: [] },
+    ];
+    const foldState = statGroupState();
+    const isOpen = (id) => foldState[id] !== false;
+    const valueOf = (k) => {
+      const base = baseAgg.get(k), a = eq.get(k), c = setAgg.get(k), b = tal.get(k), r = runAgg.get(k);
+      return (base ? base.value : 0) + (a ? a.value : 0) + (c ? c.value : 0) + (b ? b.value : 0) + (r ? r.value : 0);
+    };
+    const statRow = (k, groupId, open, extra) => {
       const base = baseAgg.get(k), a = eq.get(k), c = setAgg.get(k), b = tal.get(k), r = runAgg.get(k);
       const game = gameInfo.get(k);
       const info = game || (base || a || c || b || r).info;
-      const v = (base ? base.value : 0) + (a ? a.value : 0) + (c ? c.value : 0) + (b ? b.value : 0) + (r ? r.value : 0);
+      const v = valueOf(k);
       const unit = (a && a.units.size ? [...a.units][0] : "")
         || (c && c.units.size ? [...c.units][0] : "")
         || (r && r.units.size ? [...r.units][0] : "")
         || (base && base.units.size ? [...base.units][0] : "")
         || (game && game.unit ? game.unit : "");
       const cls = v > 0 ? "pos" : v < 0 ? "neg" : "";
-      const cell = (agg) => agg ? L.fmtSigned(agg.value) : (game ? "0" : "—");
-      rows += `<tr>
+      const cell = (agg) => agg ? L.fmtSigned(agg.value) : (game && !extra ? "0" : "—");
+      return `<tr class="stat-row${open ? "" : " hidden"}" data-stat-row="${groupId}">
         <td>${L.esc(L.statName(info))}</td>
         <td class="v">${cell(base)}</td>
         <td class="v">${cell(a)}</td>
         <td class="v">${cell(c)}</td>
         <td class="v">${cell(b)}</td>
         <td class="v">${cell(r)}</td>
-        <td class="v ${cls}">${L.fmtSigned(v)}${L.esc(unit)}</td>
+        <td class="v ${cls}">${extra && v === 0 ? "—" : L.fmtSigned(v)}${L.esc(unit)}</td>
       </tr>`;
+    };
+
+    const visibleGroups = GROUP_DEFS.map((g) => ({
+      ...g,
+      groupKeys: g.extra
+        ? keys.filter((k) => !gameInfo.has(k) && valueOf(k) !== 0)
+        : g.keys.filter((k) => keys.includes(k)),
+    })).filter((g) => g.groupKeys.length);
+    const allOpen = visibleGroups.every((g) => isOpen(g.id));
+
+    let rows = "";
+    for (const g of visibleGroups) {
+      const open = isOpen(g.id);
+      const note = g.noteKey ? `<small class="group-note">${L.esc(L.t(g.noteKey))}</small>` : "";
+      rows += `<tr class="stat-group${open ? "" : " closed"}" data-stat-group="${g.id}">
+        <td class="group-cell" colspan="7"><span class="caret">▾</span><b>${L.esc(L.t(g.labelKey))}</b>${note}</td>
+      </tr>`;
+      for (const k of g.groupKeys) rows += statRow(k, g.id, open, !!g.extra);
     }
 
     const setRows = [...sets.values()].map((g) => {
@@ -913,7 +959,10 @@
         </div>
 
         <div class="panel totals">
-          <h4>${L.esc(L.t("plan.totals"))}</h4>
+          <div class="totals-head">
+            <h4>${L.esc(L.t("plan.totals"))}</h4>
+            <button type="button" class="btn sub fold-all" id="tot-fold-all">${L.esc(L.t(allOpen ? "plan.foldAll" : "plan.unfoldAll"))}</button>
+          </div>
           ${baseAgg.size ? `<p class="hint base-note${baseLive ? " live" : ""}" title="${L.esc(baseHint)}">${L.esc(L.t(baseLive ? "plan.liveNote" : "plan.baseNote"))}</p>` : ""}
           ${rows
             ? `<table class="tot">
@@ -927,6 +976,32 @@
   };
 
   V.bindPlanner = function (root, rerender) {
+    function updateFoldAllLabel() {
+      const btn = root.querySelector("#tot-fold-all");
+      if (!btn) return;
+      btn.textContent = L.t(root.querySelector("tr.stat-group.closed") ? "plan.unfoldAll" : "plan.foldAll");
+    }
+    function setGroupOpen(id, open) {
+      const header = root.querySelector(`tr.stat-group[data-stat-group="${id}"]`);
+      if (header) header.classList.toggle("closed", !open);
+      root.querySelectorAll(`tr.stat-row[data-stat-row="${id}"]`).forEach((r) => r.classList.toggle("hidden", !open));
+      const s = statGroupState();
+      s[id] = open;
+      saveStatGroupState(s);
+    }
+
+    root.querySelectorAll("tr.stat-group").forEach((h) => h.addEventListener("click", () => {
+      setGroupOpen(h.dataset.statGroup, h.classList.contains("closed"));
+      updateFoldAllLabel();
+    }));
+
+    const foldAll = root.querySelector("#tot-fold-all");
+    if (foldAll) foldAll.addEventListener("click", () => {
+      const openAll = !!root.querySelector("tr.stat-group.closed");
+      root.querySelectorAll("tr.stat-group").forEach((h) => setGroupOpen(h.dataset.statGroup, openAll));
+      updateFoldAllLabel();
+    });
+
     root.querySelectorAll("[data-pcls]").forEach((b) =>
       b.addEventListener("click", () => { pst.cls = b.dataset.pcls; pruneInvalidSlots(); rerender(); }));
 
@@ -1058,11 +1133,11 @@
     const SRC = { eq: L.t("stats.src.eq"), wiki: L.t("stats.src.wiki"), tree: L.t("stats.src.tree") };
     const cards = entries.map(([k, e]) => {
       const range = e.min === Infinity ? "—" : `${L.fmt(e.min)} ~ ${L.fmt(e.max)}`;
+      const srcs = [...e.srcs].map((s) => SRC[s] || s).join(" · ");
       return `<div class="panel stat-card">
         <h4>${L.esc(L.statName(e.info))}</h4>
         <div class="zh">${L.esc(L.isZh() ? e.info.en : e.info.zh)}</div>
-        <div class="srcs">${[...e.srcs].map((s) => SRC[s] || s).join(" · ")} · ${L.esc(L.t("stats.count"))} ${e.count}</div>
-        <div class="range">${L.esc(L.t("stats.range"))}: ${range}</div>
+        <div class="meta">${L.esc(srcs)} · ${L.esc(L.t("stats.count"))} ${e.count} · ${L.esc(L.t("stats.range"))}: <span class="range">${range}</span></div>
       </div>`;
     }).join("");
 

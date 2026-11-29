@@ -12,6 +12,17 @@
     "gloves", "artifact", "accessory",
   ]);
 
+  /* 同一件裝備同時出現在多個欄位（戒指 I/II、聖物 I/II/III）。
+     只有 key 同整件物件完全一樣先合併；有任何差異就保留兩行，避免唔同裝備俾人合埋。 */
+  const MERGE_GROUPS = [["ring1", "ring2"], ["artifact1", "artifact2", "artifact3"]];
+  const CANON_SLOT = new Map();
+  for (const group of MERGE_GROUPS) for (const id of group.slice(1)) CANON_SLOT.set(id, group[0]);
+
+  function mergedSlotName(id) {
+    const s = L.slotName(id);
+    return id === "ring1" || id === "artifact1" ? s.replace(/\s+I+$/, "") : s;
+  }
+
   const TIER_ORDER = ["D", "C", "B", "A", "S", "S+", "SS", "SS+", "S++", "SSS", "SSS+"];
   const tierRank = (t) => {
     const i = TIER_ORDER.indexOf(String(t || "").toUpperCase());
@@ -23,20 +34,33 @@
   function eqAll() {
     if (EQ_ALL) return EQ_ALL;
     EQ_ALL = [];
+    const fingerprints = new Map();
     const slots = window.SAO_META.slots;
     for (const s of slots) {
       const arr = window.SAO_EQUIPMENT[s.id] || [];
+      const isDuplicateSlot = CANON_SLOT.has(s.id);
       arr.forEach((it, i) => {
-        EQ_ALL.push(Object.assign({ slot: s.id, group: s.group, _idx: i }, it, {
+        const fp = JSON.stringify(it);
+        if (isDuplicateSlot) {
+          const prev = fingerprints.get(it.key);
+          /* 同一 key 但內容唔同：當做兩件唔同裝備，唔合併；_idx 亦保留返原本嘅 slot */
+          if (prev && prev.fp === fp) {
+            if (!prev.row._slots.includes(s.id)) prev.row._slots.push(s.id);
+            return;
+          }
+        }
+        const row = Object.assign({ slot: s.id, group: s.group, _idx: i, _slots: [s.id] }, it, {
           _p: L.parseLore(it.lore),
           _tp: L.parseLore(tooltipLines(it)),
-        }));
+        });
+        EQ_ALL.push(row);
+        if (!isDuplicateSlot) fingerprints.set(it.key, { fp, row });
       });
     }
     return EQ_ALL;
   }
 
-  /* 圖鑑物品可擺嘅欄位：用 key 分組，同一 key 出現在多過一個 slot 就係跨欄位共用 */
+  /* 圖鑑物品可擺嘅欄位：合併後用 _slots 還原所有原本欄位 */
   let SLOT_BY_NAME = null;
   function wikiSlots(item) {
     if (!SLOT_BY_NAME) {
@@ -44,7 +68,7 @@
       for (const it of eqAll()) {
         const n = L.norm(it.name);
         if (!SLOT_BY_NAME.has(n)) SLOT_BY_NAME.set(n, new Set());
-        SLOT_BY_NAME.get(n).add(it.slot);
+        for (const s of it._slots || [it.slot]) SLOT_BY_NAME.get(n).add(s);
       }
     }
     const s = SLOT_BY_NAME.get(L.norm(item.name));
@@ -58,7 +82,7 @@
 
   const st = {
     eq: { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "", sort: { k: "name", d: 1 } },
-    wiki: { q: "", rarity: "", cat: "", equipOnly: false, sort: { k: "name", d: 1 } },
+    wiki: { q: "", rarity: "", cat: "", hideEquip: false, sort: { k: "name", d: 1 } },
   };
   window.ViewState = window.ViewState || {};
   window.ViewState.eq = st.eq;
@@ -218,7 +242,9 @@
     const all = eqAll();
     const s = st.eq;
 
-    const slots = window.SAO_META.slots.map((x) => ({ v: x.id, l: `${L.slotName(x.id)} · ${L.slotGroupName(x.group)}` }));
+    const slots = window.SAO_META.slots
+      .filter((x) => !CANON_SLOT.has(x.id))
+      .map((x) => ({ v: x.id, l: `${mergedSlotName(x.id)} · ${L.slotGroupName(x.group)}` }));
     const rarities = uniq(all.map((x) => x.rarity)).sort((a, b) => rarityRank(a) - rarityRank(b));
     const tiers = uniq(all.map((x) => x.tier)).sort((a, b) => tierRank(a) - tierRank(b));
     const classes = Object.keys(window.I18N.CLASS);
@@ -242,7 +268,7 @@
           || L.norm(x.type).includes(q) || L.norm(x.mmo_key).includes(q);
       });
     }
-    if (s.slot) rows = rows.filter((x) => x.slot === s.slot);
+    if (s.slot) rows = rows.filter((x) => (x._slots || [x.slot]).includes(s.slot));
     if (s.rarity) rows = rows.filter((x) => x.rarity === s.rarity);
     if (s.tier) rows = rows.filter((x) => String(x.tier) === s.tier);
     if (s.cls) rows = rows.filter((x) => L.itemClassMatches(x, s.cls));
@@ -268,7 +294,7 @@
       return `<tr data-eq="${x.slot}#${x._idx}">
         <td class="icon-cell">${itemIcon(x, "eq", x.name, true)}</td>
         <td class="name">${L.glyphHtml(L.itemName("eq", x))}<span class="sub">${L.esc(sub)}</span></td>
-        <td>${L.esc(L.slotName(x.slot))}</td>
+        <td>${L.esc(mergedSlotName(x.slot))}</td>
         <td>${tierBadge(x.tier)}</td>
         <td>${eqRarityBadge(x.rarity)}</td>
         <td class="num">${lvl == null ? "—" : lvl}</td>
@@ -387,7 +413,7 @@
           <h2>${L.glyphHtml(L.itemName("eq", item))}${L.itemSubName("eq", item) ? `<small>${L.esc(L.itemSubName("eq", item))}</small>` : ""}</h2>
           <div class="detail-meta">
             ${tierBadge(item.tier)} ${eqRarityBadge(item.rarity)}
-            <span>${L.esc(L.slotName(slot))}</span>
+            <span>${L.esc(mergedSlotName(slot))}</span>
             <span>·</span>
             <span>${L.esc(L.t("levelMin"))}: ${p.level == null ? "—" : p.level}</span>
             ${p.reqClass ? `<span>·</span><span>${L.esc(L.t("eq.reqClass"))}: ${L.esc(p.reqClass)}</span>` : ""}
@@ -454,7 +480,7 @@
     }
     if (s.rarity) rows = rows.filter((x) => x.rarity === s.rarity);
     if (s.cat) rows = rows.filter((x) => x.category === s.cat);
-    if (s.equipOnly) rows = rows.filter((x) => EQUIP_CATS.has(x.category));
+    if (s.hideEquip) rows = rows.filter((x) => !EQUIP_CATS.has(x.category));
 
     const getters = {
       name: (x) => L.itemName("wiki", x),
@@ -511,8 +537,8 @@
         <div class="field"><label>${L.t("category")}</label>
           <select id="wk-cat">${options(cats.map((c) => ({ v: c.slug, l: L.categoryName(c.slug) })), s.cat, L.t("all"))}</select></div>
         <div class="field"><label>&nbsp;</label>
-          <label class="chip${s.equipOnly ? " on" : ""}" style="height:36px" id="wk-equip">
-            <input type="checkbox" ${s.equipOnly ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.t("wiki.equipOnly")}
+          <label class="chip${s.hideEquip ? " on" : ""}" style="height:36px" id="wk-hide-equip">
+            <input type="checkbox" ${s.hideEquip ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.t("wiki.hideEquip")}
           </label></div>
         <div class="field"><label>&nbsp;</label><button class="btn sub" id="wk-reset" type="button">${L.t("reset")}</button></div>
       </div>
@@ -555,10 +581,10 @@
     }
     const cat = root.querySelector("#wk-cat");
     if (cat) cat.addEventListener("change", () => { s.cat = cat.value; rerender(); });
-    const eq = root.querySelector("#wk-equip");
-    if (eq) eq.addEventListener("click", (e) => { e.preventDefault(); s.equipOnly = !s.equipOnly; rerender(); });
+    const he = root.querySelector("#wk-hide-equip");
+    if (he) he.addEventListener("click", (e) => { e.preventDefault(); s.hideEquip = !s.hideEquip; rerender(); });
     const rs = root.querySelector("#wk-reset");
-    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", rarity: "", cat: "", equipOnly: false }); rerender(); });
+    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", rarity: "", cat: "", hideEquip: false }); rerender(); });
 
     root.querySelectorAll("[data-rar]").forEach((b) => {
       b.addEventListener("click", () => { s.rarity = b.dataset.rar; rerender(); });
