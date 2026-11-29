@@ -131,12 +131,16 @@
     if (box) box.hidden = true;
   }
 
-  function render(input, items) {
-    const el = ensureBox();
+  function position(input, el) {
     const rect = input.getBoundingClientRect();
     el.style.left = Math.max(8, rect.left + window.scrollX) + "px";
     el.style.top = rect.bottom + window.scrollY + 4 + "px";
     el.style.minWidth = Math.max(220, rect.width) + "px";
+  }
+
+  function render(input, items) {
+    const el = ensureBox();
+    position(input, el);
     el.innerHTML = items.map((it, i) =>
       `<button type="button" class="suggest-item${i === 0 ? " on" : ""}" role="option" data-i="${i}" aria-selected="${i === 0}">
         <span class="suggest-label"></span><span class="suggest-sub"></span>
@@ -202,7 +206,16 @@
   }
 
   function bindAll() {
-    if (current && !document.body.contains(current.input)) hide();
+    if (!current) return;
+    if (document.body.contains(current.input)) {
+      position(current.input, box);
+      return;
+    }
+    /* view rerender 換咗 input node：重新接上同一 selector 嘅新 input，唔好收起 suggestion */
+    const live = current.selector && document.querySelector(current.selector);
+    if (!live) { hide(); return; }
+    current.input = live;
+    if (box && !box.hidden) position(live, box);
   }
 
   document.addEventListener("input", onInput, true);
