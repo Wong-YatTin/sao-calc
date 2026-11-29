@@ -19,6 +19,17 @@
     });
     const langBtn = document.getElementById("lang-label");
     if (langBtn) langBtn.textContent = L.isZh() ? "EN" : "中";
+    const verSel = document.getElementById("equip-version");
+    if (verSel) {
+      const v = window.SAO_EQUIPMENT_VERSION === "original" ? "original" : "patched";
+      verSel.value = v;
+      verSel.classList.toggle("patched", v === "patched");
+      verSel.title = L.t("version.title");
+      const optP = document.getElementById("equip-version-patched");
+      const optO = document.getElementById("equip-version-original");
+      if (optP) optP.textContent = L.t("version.patched");
+      if (optO) optO.textContent = L.t("version.original");
+    }
     const stamp = document.getElementById("data-stamp");
     if (stamp) {
       const items = (window.SAO_ITEMS || []).length;
@@ -63,6 +74,12 @@
   document.getElementById("lang-toggle").addEventListener("click", () => {
     L.setLang(L.isZh() ? "en" : "zh-Hant");
     render();
+  });
+
+  /* ---------- 裝備資料版本 ---------- */
+  const verSelect = document.getElementById("equip-version");
+  if (verSelect) verSelect.addEventListener("change", (e) => {
+    if (typeof window.setEquipVersion === "function") window.setEquipVersion(e.target.value);
   });
 
   /* ---------- 主題 ---------- */

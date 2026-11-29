@@ -74,7 +74,7 @@ js/views-a.js         裝備資料庫、物品圖鑑
 js/views-b.js         天賦樹、配裝試算、屬性總覽
 js/core.js            路由、語言／主題、初始化
 js/data-*.js          由 fetch-data.js / build-names.mjs 產生的資料
-data/*.json           原始 JSON 備份（包括 `class-stats-live.json`：6 職業 × Lv1–200 完整屬性 snapshot）
+data/*.json           原始 JSON 備份（包括 `class-stats-live.json`：6 職業 × Lv1–200 完整屬性；每級一行，`activeMaxLevel` 標示目前上限 20）
 ref/*.js              攻略本名稱／圖示對照的原始檔
 ref/auto-translate.mjs 法文裝備名的推測譯名規則（非官方）
 fetch-data.js         官方 API 資料下載腳本
@@ -95,6 +95,6 @@ js/data-image-status.js 官方 API 失效與非單一圖示路徑清單（執行
 - 技能圖示從本機 resource pack 複製到 `img/skills/`，對照表在 `js/data-skill-icons.js`（key／node id／英文名），全部離線。79 個技能有對應的 `icon_*.png`；其餘 6 個（Hellblaze、女巫的坩堝、Gate of Babylon、Porte des Âmes 兩隻、Parchment Spark）resource pack 沒有合適圖示，技能頁顯示與主題一致的空白正方形（`.skill-icon-blank`，32×32、無框無圓角、底色用 `--panel-2`，同正常圖示的格子完全一樣大），不再用尺寸與內容都不吻合的特效／方塊貼圖頂替。
 - `data/trees.json` 的 `description.zh` 其實仍是英文原文；506 行不同描述已在本地翻譯成繁體中文，放在 `js/data-tree-desc-zh.js`，中文介面的技能頁與天賦 tooltip 都會逐行套用（`check-tree-desc-zh.mjs` 核對 0 漏譯）。沒有使用外部翻譯服務。
 - 官方 API 未提供天賦點數上限；本站以角色等級自訂可用點數（每級 1 點、跨樹共用）。降低等級時會依投入順序移除多出的節點並清理後代。
-- 職業基礎屬性以 `data/class-stats-live.json` 為最終定案：6 個職業 × Lv1–200 全部有 snapshot，數值係純數字（百分比欄唔需要寫 `%`）。想改某職業某等級，直接改對應-array 入面嗰對 `[attrName, value]`，然後行 `node build-names.mjs`，再 bump `index.html` 所有 `?v=`。Lv19 archer／guerrier 係你提供嘅實測值，其他等級由 `ref/classes.js` 嘅 base + perLv 補齊；武術家原資料冇 base/perLv，所以 1–200 級先以 0 占位，日後填入實測值即可。
+- 職業基礎屬性以 `data/class-stats-live.json` 為最終定案：6 個職業 × Lv1–200 全部有 snapshot，**每級一行**（一行入面 19 個 `[attrName, value]`），數值係純數字（百分比欄唔需要寫 `%`）。檔案頂部 `activeMaxLevel: 20` 只係目前等級上限標記；21–200 級已經預先生成，日後開放時直接改數字／上限即可，唔使重新加格。想改某職業某等級，直接改嗰行入面嘅 `[attrName, value]`，然後行 `node build-names.mjs`，再 bump `index.html` 所有 `?v=`。Lv19 archer／guerrier 係你提供嘅實測值，其他等級由 `ref/classes.js` 嘅 base + perLv 補齊；武術家原資料冇 base/perLv，所以 1–200 級先以 0 占位，日後填入實測值即可。
 - 套裝加成取自裝備 `tip.lore` 的 `[n]` 行；同一套裝的裝備件數達門檻才計入，未達門檻會在「套裝加成」區塊顯示尚差件數。三種來源分欄呈現，不會把不同屬性混成一個數字。
 - 少數原始物品名稱含雙引號（如 `d''Onyx`），為官方資料原貌，未擅自修改。

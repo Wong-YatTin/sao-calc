@@ -51,6 +51,11 @@
     return s && s.size > 1 ? [...s] : null;
   }
 
+  window.__resetEquipmentViewCache = function () {
+    EQ_ALL = null;
+    SLOT_BY_NAME = null;
+  };
+
   const st = {
     eq: { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "", sort: { k: "name", d: 1 } },
     wiki: { q: "", rarity: "", cat: "", equipOnly: false, sort: { k: "name", d: 1 } },
@@ -152,7 +157,7 @@
 
   function itemIcon(item, kind, label, small) {
     const info = L.itemIconInfo(kind || "eq", item);
-    const alt = L.esc(label || (item && item.name) || "");
+    const alt = L.esc(L.glyphText(label || (item && item.name) || ""));
     const cls = `item-icon${small ? " small" : ""}`;
     if (info.type === "image") {
       return `<span class="${cls}"><img src="${L.esc(info.url)}" alt="${alt}" loading="lazy"></span>`;
@@ -201,7 +206,7 @@
       else if (ln.kind === "flag") parsed = L.esc(ln.value === "Two-Handed" ? L.t("eq.twoHand") : ln.value === "Rune Slot" ? L.t("eq.runeSlot") : ln.value);
       else if (ln.kind === "set") parsed = `<span class="badge tier">${L.esc(L.t("eq.set"))}</span> ${L.esc(L.setName(ln.value, item))}`;
       else parsed = `<span class="muted">${L.esc(L.t("eq.flavor"))}</span>`;
-      h += `<tr><td class="raw">${L.esc(ln.raw)}</td>${zhMode ? `<td class="zh">${ln.zh ? L.esc(ln.zh) : `<span class="muted">—</span>`}</td>` : ""}<td>${parsed}</td></tr>`;
+      h += `<tr><td class="raw">${L.glyphHtml(ln.raw, true)}</td>${zhMode ? `<td class="zh">${ln.zh ? L.esc(ln.zh) : `<span class="muted">—</span>`}</td>` : ""}<td>${parsed}</td></tr>`;
     }
     return h + `</tbody></table>`;
   }
@@ -262,7 +267,7 @@
       const sub = [L.itemSubName("eq", x), x.type, x.mmo_key].filter(Boolean).join(" · ");
       return `<tr data-eq="${x.slot}#${x._idx}">
         <td class="icon-cell">${itemIcon(x, "eq", x.name, true)}</td>
-        <td class="name">${L.esc(L.itemName("eq", x))}<span class="sub">${L.esc(sub)}</span></td>
+        <td class="name">${L.glyphHtml(L.itemName("eq", x))}<span class="sub">${L.esc(sub)}</span></td>
         <td>${L.esc(L.slotName(x.slot))}</td>
         <td>${tierBadge(x.tier)}</td>
         <td>${eqRarityBadge(x.rarity)}</td>
@@ -379,7 +384,7 @@
       <div class="detail-head">
         ${itemIcon(item, "eq", item.name)}
         <div>
-          <h2>${L.esc(L.itemName("eq", item))}${L.itemSubName("eq", item) ? `<small>${L.esc(L.itemSubName("eq", item))}</small>` : ""}</h2>
+          <h2>${L.glyphHtml(L.itemName("eq", item))}${L.itemSubName("eq", item) ? `<small>${L.esc(L.itemSubName("eq", item))}</small>` : ""}</h2>
           <div class="detail-meta">
             ${tierBadge(item.tier)} ${eqRarityBadge(item.rarity)}
             <span>${L.esc(L.slotName(slot))}</span>
@@ -408,12 +413,17 @@
       h += `<h3 class="sec">${L.esc(L.t("eq.flags"))}</h3><div class="statline">` +
         [...new Set(p.flags)].map((f) => `<span>${L.esc(f === "Two-Handed" ? L.t("eq.twoHand") : f === "Rune Slot" ? L.t("eq.runeSlot") : f)}</span>`).join("") + `</div>`;
     }
+    const eqRunes = L.runeSlots(item);
+    if (eqRunes.length) {
+      h += `<h3 class="sec">${L.esc(L.t("eq.runeSlots"))}</h3><div class="statline">` +
+        eqRunes.map((c) => `<span>◇ ${L.esc(c)}</span>`).join("") + `</div>`;
+    }
     if (p.sets.length) {
       h += `<h3 class="sec">${L.esc(L.t("eq.set"))}</h3><div class="statline">` +
         p.sets.map((x) => `<span>${L.esc(L.setName(x, item))}</span>`).join("") + `</div>`;
     }
     if (p.flavor.length) {
-      h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.esc(p.flavor.join("\n"))}</div>`;
+      h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.glyphHtml(p.flavor.join("\n"), true)}</div>`;
     }
     /* 完整 tooltip 逐行對照：每行原文 + 中文翻譯 + 解析結果，确保「下面有咩字，上面就有咩資訊」 */
     h += loreLinesHtml(item);
@@ -480,7 +490,7 @@
 
       return `<tr data-wiki="${x.id}">
         <td class="icon-cell">${itemIcon(x, "wiki", x.name, true)}</td>
-        <td class="name">${L.esc(L.itemName("wiki", x))}<span class="sub">${L.esc(sub)}</span></td>
+        <td class="name">${L.glyphHtml(L.itemName("wiki", x))}<span class="sub">${L.esc(sub)}</span></td>
         <td>${L.esc(L.categoryName(x.category))}</td>
         <td>${rarityBadge(x.rarity)}</td>
         <td class="num">${x.level ?? "—"}</td>
@@ -571,7 +581,7 @@
       <div class="detail-head">
         ${itemIcon(item, "wiki", item.name)}
         <div>
-          <h2>${L.esc(L.itemName("wiki", item))}${L.itemSubName("wiki", item) ? `<small>${L.esc(L.itemSubName("wiki", item))}</small>` : ""}</h2>
+          <h2>${L.glyphHtml(L.itemName("wiki", item))}${L.itemSubName("wiki", item) ? `<small>${L.esc(L.itemSubName("wiki", item))}</small>` : ""}</h2>
           <div class="detail-meta">
             ${rarityBadge(item.rarity)}
             <span>${L.esc(L.categoryName(item.category))}</span>
@@ -595,7 +605,7 @@
       }
       h += `</table>`;
     }
-    if (item.lore) h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.esc(item.lore)}</div>`;
+    if (item.lore) h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.glyphHtml(item.lore, true)}</div>`;
     h += loreLinesHtml(item);
     h += `<h3 class="sec">ID</h3><div class="raw-list">${L.esc(item.mmo_key || "")} · ${L.esc(item.mmo_material || "")} · cmd ${item.mmo_cmd ?? "—"}${item.image_url ? "\n" + L.esc(item.image_url) : ""}</div>`;
 

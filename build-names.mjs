@@ -29,11 +29,67 @@ const GUIDE_DATA = load("guide-data.js", "SAO");
 const GUIDE_DATA23 = load("guide-data23.js", "SAO23_ITEMS");
 const EQ = JSON.parse(readFileSync("data/equipment.json", "utf8"));
 const WIKI = JSON.parse(readFileSync("data/items.json", "utf8"));
+const CUSTOM_ITEMS = JSON.parse(readFileSync("data/custom-items.json", "utf8"));
+WIKI.push(...CUSTOM_ITEMS.filter((x) => !WIKI.some((y) => y.id === x.id)));
 const TREES = JSON.parse(readFileSync("data/trees.json", "utf8"));
+const LIVE_STATS = JSON.parse(readFileSync("data/class-stats-live.json", "utf8"));
 
 const cleanEn = (s) => (s && !/guess|not attested|unknown/i.test(s) ? s : null);
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "").replace(/[’']+/g, "'").trim();
+
+/* ---------- 職業基礎數值：ref/classes.js 嘅 wiki 事實，轉成同裝備／天賦相同嘅 key ----------
+ * 攻擊速度嘅 % 同裝備 lore 嘅 /s 唔係同一個數值，所以用獨立 key，唔好混埋一齊。 */
+const CLASS_STAT_MAP = {
+  "生命": { en: "Health", zh: "生命", unit: "" },
+  "傷害": { en: "Attack Damage", zh: "傷害", unit: "" },
+  "魔力": { en: "Max Mana", zh: "魔力", unit: "" },
+  "攻擊速度": { en: "Attack Speed (%)", zh: "攻擊速度", unit: "%" },
+  "爆擊率": { en: "Critical Strike Chance", zh: "爆擊率", unit: "%" },
+  "爆擊傷害": { en: "Critical Strike Power", zh: "爆擊傷害", unit: "%" },
+  "移動速度": { en: "Movement Speed", zh: "移動速度", unit: "%" },
+  "閃避": { en: "Dodge", zh: "閃避", unit: "%" },
+  "HP 恢復": { en: "Health Regeneration", zh: "HP 回復", unit: "/s" },
+  "魔力恢復": { en: "Mana Regeneration", zh: "魔力回復", unit: "/s" },
+  "耐力恢復": { en: "Stamina Regeneration", zh: "耐力回復", unit: "/s" },
+  "技能爆擊傷害": { en: "Skill Crit Power", zh: "技能爆擊傷害", unit: "%" },
+  "技能爆擊率": { en: "Skill Crit Chance", zh: "技能爆擊率", unit: "%" },
+  /* 使用者提供嘅 Lv19 角色面板额外欄位 */
+  "防禦": { en: "Defense", zh: "防禦", unit: "" },
+  "投擲物傷害": { en: "Projectile Damage", zh: "投擲物傷害", unit: "" },
+  "耐力": { en: "Stamina", zh: "耐力", unit: "" },
+  "技能冷卻縮減": { en: "Cooldown Reduction", zh: "技能冷卻縮減", unit: "%" },
+  "額外治療": { en: "Extra Healing", zh: "額外治療", unit: "" },
+  "技能傷害": { en: "Skill Damage", zh: "技能傷害", unit: "" },
+  "傷害減免": { en: "Damage Reduction", zh: "傷害減免", unit: "%" },
+  "魔法傷害": { en: "Magic Damage", zh: "魔法傷害", unit: "" },
+  "韌性": { en: "Resilience", zh: "韌性", unit: "%" },
+};
+const CLASS_ID_ALIAS = { martial: "martial_artist" };
+function classStatEntries(list) {
+  const out = [];
+  for (const [label, raw] of list || []) {
+    const meta = CLASS_STAT_MAP[label];
+    if (!meta) continue;
+    const value = Number(String(raw).replace(/(?:%|\/s)$/, ""));
+    if (!Number.isFinite(value)) continue;
+    out.push({ key: meta.en, en: meta.en, zh: meta.zh, value, unit: meta.unit });
+  }
+  return out;
+}
+
+/* ---------- 遊戲實際顯示到嘅屬性名／次序（用家提供） ----------
+ * 所有等級、所有來源都跟呢份名同次序；冇數據嘅欄位顯示 —，唔會估數字。 */
+const GAME_STAT_ORDER = [
+  "生命", "傷害", "防禦", "投擲物傷害", "魔力", "攻擊速度",
+  "爆擊率", "爆擊傷害", "技能爆擊率", "技能爆擊傷害", "耐力",
+  "技能冷卻縮減", "移動速度", "額外治療", "技能傷害", "閃避",
+  "傷害減免", "魔法傷害", "韌性",
+];
+const gameStatLabels = GAME_STAT_ORDER.map((label) => {
+  const m = CLASS_STAT_MAP[label];
+  return m ? { key: m.en, en: m.en, zh: m.zh, unit: m.unit } : null;
+}).filter(Boolean);
 
 /* ---------- 裝備：以法文名（或英文名）對應 ---------- */
 const eqByName = new Map();
@@ -199,12 +255,30 @@ for (const list of Object.values(G)) for (const s of list.list || []) {
   for (const nm of [s.en, s.fr]) if (addSkill(nm, s.zh, s.en)) break;
 }
 
+/* ---------- 職業基礎數值／每級成長 ---------- */
+const classStats = Object.create(null);
+for (const cl of C) {
+  const id = CLASS_ID_ALIAS[cl.id] || cl.id;
+  classStats[id] = { base: classStatEntries(cl.base), perLv: classStatEntries(cl.perLv) };
+}
+
+/* ---------- 使用者提供嘅實測 snapshot（精確等級，唔做推算） ---------- */
+const classStatsLive = Object.create(null);
+for (const [cls, levels] of Object.entries(LIVE_STATS.classes || {})) {
+  classStatsLive[cls] = Object.create(null);
+  for (const [lv, list] of Object.entries(levels)) classStatsLive[cls][lv] = classStatEntries(list);
+}
+
 const out = {
   date: Z.date,
   source: "https://cheng-1001.github.io/ArgoStrategyGuide/",
-  eq, eqAuto, wiki, sets: { byMember: setByMember, byName: setByName }, skills,
+  eq, eqAuto, wiki, sets: { byMember: setByMember, byName: setByName }, skills, classStats, classStatsLive, gameStatLabels,
   icons, eqImages, eqSprites, wikiSprites,
-  meta: { equipment: eqCount, auto: autoCount, wiki: wikiCount, sets: setCount, skills: skillCount },
+  meta: {
+    equipment: eqCount, auto: autoCount, wiki: wikiCount, sets: setCount, skills: skillCount,
+    classes: Object.keys(classStats).length,
+    liveLevels: Object.values(classStatsLive).reduce((n, levels) => n + Object.keys(levels).length, 0),
+  },
 };
 writeFileSync("js/data-names.js", "/* 自動產生，請勿直接編輯；重新產生： node build-names.mjs */\nwindow.SAO_NAMES=" + JSON.stringify(out) + ";\n");
 console.log("wrote js/data-names.js", out.meta, (readFileSync("js/data-names.js", "utf8").length / 1024).toFixed(1) + " KB");

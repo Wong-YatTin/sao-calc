@@ -28,6 +28,46 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  /* ---------------- 材質包 icon glyph ----------------
+     Triggers 材質包用自訂 bitmap font，將 icon 映射到 PUA／罕見 Unicode。
+     冇 resource pack 嘅瀏覽器只會見到亂碼，所以這裡換回原本 PNG。 */
+  const GLYPHS = window.SAO_GLYPHS || {};
+  const GLYPH_SPACERS = window.SAO_GLYPH_SPACERS || new Set();
+  const GLYPH_FALLBACK = { F02F: "★" };
+  const isCjkIconRange = (cp) => (cp >= 0x4e00 && cp <= 0x9fff) || (cp >= 0xff00 && cp <= 0xffef);
+
+  function glyphIter(s, raw, onGlyph, onText) {
+    const text = String(s == null ? "" : s).replace(/§./g, "");
+    for (const ch of text) {
+      const cp = ch.codePointAt(0);
+      const hex = cp.toString(16).toUpperCase().padStart(4, "0");
+      if (GLYPH_SPACERS.has(hex)) continue;
+      const g = (!raw && isCjkIconRange(cp)) ? null : GLYPHS[hex];
+      if (g) onGlyph(g, hex);
+      else onText(ch);
+    }
+  }
+
+  /** 轉成 HTML：認識嘅 icon 出 <img>，其餘文字照 esc；spacer 直接丟棄 */
+  function glyphHtml(s, raw) {
+    let out = "";
+    glyphIter(s, !!raw,
+      (g) => {
+        out += `<img class="glyph" src="${esc(g.src)}" alt="" aria-hidden="true" width="${g.w}" height="${g.h}" style="vertical-align:-${g.h - g.asc}px">`;
+      },
+      (ch) => { out += esc(ch); });
+    return out;
+  }
+
+  /** 轉成純文字：只俾 <option>／title 用；star 轉 ★，其他 icon 省略 */
+  function glyphText(s, raw) {
+    let out = "";
+    glyphIter(s, !!raw,
+      (g, hex) => { out += GLYPH_FALLBACK[hex] || ""; },
+      (ch) => { out += ch; });
+    return out;
+  }
+
   /** 數字格式化：整數不加小數，小數最多 3 位 */
   function fmt(n) {
     if (n == null || Number.isNaN(n)) return "—";
@@ -149,6 +189,13 @@
   }
 
   function statName(info) { return isZh() ? info.zh : info.en; }
+
+  /** 遊戲實際顯示到嘅屬性名同次序（用家提供），所有等級／來源共用。 */
+  function gameStatLabels() { return (NAMES.gameStatLabels || []).map((s) => ({ ...s })); }
+  function gameStatInfo(key) {
+    const hit = (NAMES.gameStatLabels || []).find((s) => s.key === key);
+    return hit ? { en: hit.en, zh: hit.zh, unit: hit.unit || "" } : null;
+  }
 
   /* ---------------- 數值解析 ---------------- */
   const NUM_RE = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:%)?(?:\/s)?$/;
@@ -374,6 +421,7 @@
   /* 同一件物品喺 builds（裝備）同 items（圖鑑）要出同一張圖。
      js/data-eq-wiki.js 提供 equip.key → wiki.id；eq 無 icon 時改行 wiki 嘅圖片邏輯。 */
   const EQ_WIKI = window.SAO_EQ_WIKI || {};
+  const EQ_ICON_SKIP = new Set(window.SAO_EQ_ICON_SKIP || []);
   let _wikiById = null;
   function wikiById(id) {
     if (!_wikiById) {
@@ -393,7 +441,7 @@
     props: { url: GUIDE_BASE + "props.png", cols: 16 },
     items: { url: GUIDE_BASE + "items.png", cols: 8 },
   };
-  /** 使用者提供的官方 3D 模型渲染，存成本地 asset，離線也可用（不下載遠端圖） */
+  /** 由 AI／材質包衍生的本地 3D 模型渲染，存成本地 asset，離線也可用（不下載遠端圖） */
   const LOCAL_EQ_IMAGES = {
     "casque des bois ancien et martiaux": "img/eq/casque-bois-martiaux.png",
   };
@@ -416,14 +464,22 @@
     if (!item) return { type: "none" };
     const key = iconKey(item.name);
 
-    /* 1. 使用者提供嘅本地圖優先（只用於官方無 static icon 嘅物品） */
+    /* 0. 材質包核對後發現同而家圖片唔一樣嘅 entry：強制用材質包 model。
+        其他 entry 維持原本次序不變。 */
+    const FORCE = window.SAO_PACK_IMAGE_FORCE || {};
+    const forced = kind === "eq" ? FORCE.eq?.[item.key] : FORCE.wiki?.[String(item.id)];
+    if (forced && (window.SAO_RENDER_ASSETS?.models || {})[forced]) {
+      return { type: "render", stem: forced };
+    }
+
+    /* 1. 本地 AI／材質包衍生圖優先（只用於官方無 static icon 嘅物品） */
     if (kind === "eq") {
       const local = LOCAL_EQ_IMAGES[key];
       if (local) return { type: "image", url: local };
 
       /* 同一件物品：直接 reuse 圖鑑嘅圖片邏輯，兩個 view 保證一致 */
       const wid = EQ_WIKI[item.key];
-      if (wid != null) {
+      if (wid != null && !EQ_ICON_SKIP.has(item.key)) {
         const w = wikiById(wid);
         if (w) return itemIconInfo("wiki", w);
       }
@@ -589,6 +645,34 @@
     return map;
   }
 
+  /* ---------------- 職業基礎數值：優先用使用者實測 snapshot，其次 wiki base + 每級成長 ---------------- */
+  function classStatAgg(cls, level) {
+    const map = new Map();
+    const lv = Math.max(1, Math.min(200, Math.floor(Number(level) || 1)));
+    map.level = lv;
+    const liveTable = (NAMES.classStatsLive || {})[cls];
+    const live = liveTable && liveTable[String(lv)];
+    const defs = (NAMES.classStats || {})[cls];
+    if (!live && !defs) { map.source = "none"; return map; }
+    const add = (s, mult) => {
+      if (!s || s.value == null || !mult) return;
+      const cur = map.get(s.key) || { info: { en: s.en, zh: s.zh }, value: 0, units: new Set(), count: 0 };
+      cur.value += s.value * mult;
+      if (s.unit) cur.units.add(s.unit);
+      cur.count++;
+      map.set(s.key, cur);
+    };
+    if (live && live.length) {
+      for (const s of live) add(s, 1);
+      map.source = "live";
+    } else {
+      for (const s of defs.base || []) add(s, 1);
+      for (const s of defs.perLv || []) add(s, lv - 1);
+      map.source = "argo";
+    }
+    return map;
+  }
+
   /* ---------------- DOM 小工具 ---------------- */
   function html(strings, ...vals) {
     return strings.reduce((acc, s, i) => acc + s + (i < vals.length ? vals[i] : ""), "");
@@ -612,15 +696,69 @@
     document.body.style.overflow = "";
   }
 
+  /* 符文：裝備嘅 tooltip 先列插槽顏色；wiki 嘅 gem_stone 就係可插入嘅符文 */
+  function runeSlots(eq) {
+    if (!eq) return [];
+    const lines = (eq.tip && Array.isArray(eq.tip.lore)) ? eq.tip.lore
+      : (Array.isArray(eq.lore) ? eq.lore : []);
+    const clean = lines.map((s) => String(s).replace(/§./g, "")).join("\n");
+    const out = [];
+    const re = /Emplacement de Rune \(([^)]+)\)/gi;
+    let m;
+    while ((m = re.exec(clean))) out.push(m[1].trim());
+    return out;
+  }
+
+  let RUNE_CATALOG = null;
+  function runeCatalog() {
+    if (RUNE_CATALOG) return RUNE_CATALOG;
+    const items = Array.isArray(window.SAO_ITEMS) ? window.SAO_ITEMS
+      : Object.values(window.SAO_ITEMS || {});
+    RUNE_CATALOG = items.filter((it) => it && it.category === "gem_stone" && /^Rune/i.test(it.name || ""));
+    return RUNE_CATALOG;
+  }
+  function runeById(id) {
+    if (id == null || id === "") return null;
+    const want = String(id);
+    return runeCatalog().find((r) => String(r.id) === want) || null;
+  }
+  /* 將 identifications 嘅英文 key 對應返 parseLore() 用嘅 key/unit，
+     令符文數值可以直接同裝備、天賦、套裝加埋一齊 */
+  function runeStats(rune) {
+    if (!rune || !rune.identifications) return [];
+    const zhToInfo = new Map();
+    for (const [fr, info] of Object.entries(D.STAT_FR || {})) {
+      if (!info || !info.zh) continue;
+      const prev = zhToInfo.get(info.zh);
+      if (!prev || (!prev.unit && info.unit)) zhToInfo.set(info.zh, { en: info.en || fr, unit: info.unit || "" });
+    }
+    const out = [];
+    for (const [rawKey, value] of Object.entries(rune.identifications)) {
+      if (value == null) continue;
+      const k = String(rawKey).replace(/_/g, " ").replace(/HEAL BONUS/i, "Heal Bonus");
+      const zh = (D.STAT_EN || {})[rawKey] || (D.STAT_EN || {})[k]
+        || (D.STAT_FR || {})[rawKey]?.zh || (D.STAT_FR || {})[k]?.zh || k;
+      const canon = zhToInfo.get(zh);
+      const en = canon ? canon.en : k;
+      const unit = canon ? canon.unit : "";
+      const fr = Object.keys(D.STAT_FR || {}).find((label) =>
+        D.STAT_FR[label].en === en && D.STAT_FR[label].zh === zh) || zh;
+      out.push({ key: en, fr, en, zh, raw: rawKey, value, unit });
+    }
+    return out;
+  }
+
   window.Lib = {
     get lang() { return lang; },
     isZh, t, setLang, esc, fmt, fmtSigned, norm, classMatches,
-    stripIcon, statInfo, identInfo, treeStatInfo, statName, snakeToTitle,
+    glyphHtml, glyphText,
+    stripIcon, statInfo, identInfo, treeStatInfo, statName, snakeToTitle, gameStatLabels, gameStatInfo,
     parseValue, parseLore, loreLineInfo, itemSetInfo, wikiRarity, rarityName, eqRarity,
     slotName, slotGroupName, className, categoryName, itemNameInfo, itemName, itemSubName,
     itemClassMatches, itemClassLabel,
     itemImage, itemIconInfo, spriteStyle, setName,
     nodeName, nodeDesc, nodeCat, treeName,
-    wikiStats, treeStatMap, html, toast, openModal, closeModal,
+    wikiStats, treeStatMap, classStatAgg, html, toast, openModal, closeModal,
+    runeSlots, runeCatalog, runeById, runeStats,
   };
 })();

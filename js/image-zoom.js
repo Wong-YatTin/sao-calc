@@ -12,7 +12,7 @@
     const sz = /^([\d.]+)px/.exec(st.backgroundSize || "");
     const pos = /^-([\d.]+)px\s+-([\d.]+)px/.exec(st.backgroundPosition || "");
     if (!m || !sz || !pos) return null;
-    const curIcon = el.classList.contains("small") ? 32 : 64;
+    const curIcon = Number(el.dataset.spriteSize) || (el.classList.contains("small") ? 32 : 64);
     const sheetPx = Number(sz[1]);
     const cols = Math.round(sheetPx / curIcon);
     if (!cols) return null;
@@ -32,22 +32,25 @@
   async function zoom(el) {
     const L = window.Lib;
     const caption = el.getAttribute("title") || el.getAttribute("aria-label") || "";
-    const img = el.querySelector("img");
+    const img = el.tagName === "IMG" ? el : el.querySelector("img");
 
     if (img && img.getAttribute("src")) {
       show('<img class="zoom-img" src="' + L.esc(img.getAttribute("src")) + '" alt="' + L.esc(caption) + '">', caption);
       return;
     }
 
-    if (el.classList.contains("sprite")) {
-      const info = spriteInfo(el);
+    const spriteEl = el.classList.contains("sprite") || el.classList.contains("thumb-sprite")
+      ? el : el.querySelector(".sprite, .thumb-sprite");
+    if (spriteEl) {
+      const info = spriteInfo(spriteEl);
       if (info) {
         show('<div class="zoom-sprite" style="' + L.spriteStyle(info, ZOOM_SPRITE) + '"></div>', caption);
         return;
       }
     }
 
-    const stem = el.getAttribute("data-render-stem");
+    const stemEl = el.hasAttribute("data-render-stem") ? el : el.querySelector("[data-render-stem]");
+    const stem = stemEl && stemEl.getAttribute("data-render-stem");
     if (stem && window.SAO_RENDERER) {
       // 用實際顯示像素 render，避免 1024px 縮去 520px 時模糊
       const cssPx = Math.min(window.innerWidth * 0.9, 520);
@@ -62,7 +65,7 @@
 
   document.addEventListener("click", (e) => {
     if (e.target.closest("#modal-close")) return;
-    const el = e.target.closest(".item-icon, [data-render-stem]");
+    const el = e.target.closest(".item-icon, [data-render-stem], .zoom-thumb");
     if (!el) return;
     e.preventDefault();
     e.stopPropagation();

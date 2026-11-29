@@ -32,7 +32,7 @@
   }
 
   /* 等級與點數：每 1 級 1 點，天賦樹與配裝共用 */
-  const pst = { cls: "archer", level: 1, slots: {}, q: "" };
+  const pst = { cls: "archer", level: 1, slots: {}, runes: {}, q: "" };
 
   /* 技能點另計：先做 0/1 開關，每學一個技能用 1 點 */
   const skillAlloc = new Set();
@@ -630,8 +630,20 @@
     const idx = eqIndex();
     for (const s of SLOT_ORDER) {
       const i = pst.slots[s.id];
-      if (i == null) continue;
-      if (!idx[s.id][i] || !L.itemClassMatches(idx[s.id][i], pst.cls, s.id)) delete pst.slots[s.id];
+      const it = i == null ? null : idx[s.id][i];
+      if (!it || !L.itemClassMatches(it, pst.cls, s.id)) {
+        delete pst.slots[s.id];
+        delete pst.runes[s.id];
+        continue;
+      }
+      /* 換裝／換職後，符文數量唔可以超過新裝備嘅插槽數 */
+      const max = L.runeSlots(it).length;
+      const arr = pst.runes[s.id];
+      if (!max) delete pst.runes[s.id];
+      else if (Array.isArray(arr)) {
+        const trimmed = arr.slice(0, max);
+        if (trimmed.length) pst.runes[s.id] = trimmed; else delete pst.runes[s.id];
+      }
     }
   }
 
@@ -695,6 +707,35 @@
     return map;
   }
 
+  /** 符文自己嘅屬性（同總表分開，方便揀嗰陣睇到呢一粒俾咩） */
+  function runeStatText(rune) {
+    if (!rune) return "";
+    return L.runeStats(rune).map((st) =>
+      `${L.statName(st)} ${L.fmtSigned(st.value)}${st.unit || ""}`).join(" · ");
+  }
+
+  /* 符文：只加總 identifications 嘅原始數值，唔做任何換算 */
+  function runeAggregate() {
+    const map = new Map();
+    for (const s of SLOT_ORDER) {
+      const ids = pst.runes[s.id];
+      if (!Array.isArray(ids)) continue;
+      for (const id of ids) {
+        const rune = L.runeById(id);
+        if (!rune) continue;
+        for (const st of L.runeStats(rune)) {
+          if (st.value == null) continue;
+          const cur = map.get(st.key) || { info: { en: st.en, zh: st.zh }, value: 0, units: new Set(), count: 0 };
+          cur.value += st.value;
+          if (st.unit) cur.units.add(st.unit);
+          cur.count++;
+          map.set(st.key, cur);
+        }
+      }
+    }
+    return map;
+  }
+
   function talentAggregate() {
     const map = new Map();
     for (const [id, set] of Object.entries(alloc)) {
@@ -725,18 +766,21 @@
         if (!L.itemClassMatches(it, pst.cls, s.id)) return;
         const sel = cur === i ? " selected" : "";
         const rr = it.rarity ? (L.isZh() ? L.eqRarity(it.rarity).zh : L.eqRarity(it.rarity).en) : "-";
-        const hint = nm.auto ? ` title="${L.esc(L.t("plan.autoName") + "：" + nm.orig)}"` : "";
-        opts.push(`<option value="${i}"${sel}${hint}>${L.esc(L.itemName("eq", it))} · ${L.esc(it.tier || "-")}/${L.esc(rr)}</option>`);
+        const hint = nm.auto ? ` title="${L.esc(L.glyphText(L.t("plan.autoName") + "：" + nm.orig))}"` : "";
+        opts.push(`<option value="${i}"${sel}${hint}>${L.esc(L.glyphText(L.itemName("eq", it)))} · ${L.esc(it.tier || "-")}/${L.esc(rr)}</option>`);
       });
       const chosen = cur != null ? list[cur] : null;
       const filled = !!chosen;
       const info = chosen ? L.itemIconInfo("eq", chosen) : { type: "none" };
+      const label = chosen ? L.glyphText(L.itemName("eq", chosen)) : "";
+      const title = chosen ? ` title="${L.esc(label)}" role="img" aria-label="${L.esc(label)}"` : "";
       let inner = "";
-      if (info.type === "image") inner = `<img src="${L.esc(info.url)}" alt="${L.esc(chosen.name)}" loading="lazy">`;
-      else if (info.type === "sprite") inner = `<span class="thumb-sprite" style="${L.spriteStyle(info, 28)}"></span>`;
+      if (info.type === "image") inner = `<img src="${L.esc(info.url)}" alt="${L.esc(label)}" loading="lazy">`;
+      else if (info.type === "sprite") inner = `<span class="thumb-sprite" data-sprite-size="28" style="${L.spriteStyle(info, 28)}"></span>`;
       else if (info.type === "render") inner = `<span data-render-stem="${L.esc(info.stem)}" data-render-size="28"></span>`;
       else if (chosen) inner = "?";
-      const thumb = `<span class="slot-thumb">${inner}</span>`;
+      /* zoom-thumb 接入共用嘅 image-zoom lightbox（image / sprite / render 都支援） */
+      const thumb = `<span class="slot-thumb zoom-thumb"${title}>${inner}</span>`;
 
       const statChips = chosen
         ? L.parseLore(chosen.lore).stats.filter((x) => x.value != null && !x.setAt).map((x) =>
@@ -750,32 +794,77 @@
         : "";
       const gearStats = (statChips || setLine) ? `<div class="gear-stats">${statChips}${setLine}</div>` : "";
 
+      /* 可裝符文：每件有插槽嘅裝備，每格一個下拉；只係顯示用，唔由顏色推斷限制 */
+      let runeRow = "";
+      const colors = chosen ? L.runeSlots(chosen) : [];
+      const slotCount = colors.length;
+      if (slotCount) {
+        const ids = Array.isArray(pst.runes[s.id]) ? pst.runes[s.id] : [];
+        const picks = [];
+        for (let n = 0; n < slotCount; n++) {
+          const id = ids[n] == null ? "" : String(ids[n]);
+          const ropts = [`<option value="">${L.esc(L.t("plan.runeEmpty"))}</option>`];
+          for (const r of L.runeCatalog()) {
+            const rid = String(r.id);
+            const stats = runeStatText(r);
+            const label = L.glyphText(L.itemName("wiki", r));
+            ropts.push(`<option value="${L.esc(rid)}" title="${L.esc(stats)}"${id === rid ? " selected" : ""}>${L.esc(label)}${stats ? ` · ${L.esc(stats)}` : ""}</option>`);
+          }
+          const rune = id ? L.runeById(id) : null;
+          const own = rune ? `<span class="rune-stats" title="${L.esc(runeStatText(rune))}">${L.esc(runeStatText(rune)) || "—"}</span>` : "";
+          picks.push(`<div class="rune-pick-wrap"><label class="rune-pick"><span>◇ ${L.esc(colors[n] || L.t("plan.runes"))} ${n + 1}/${slotCount}</span><select data-rune="${s.id}" data-idx="${n}">${ropts.join("")}</select></label>${own}</div>`);
+        }
+        runeRow = `<div class="rune-row">${picks.join("")}</div>`;
+      }
+
       return `<div class="slot-row${filled ? " filled" : ""}">
         <span>${L.esc(L.slotName(s.id))}</span>
         ${thumb}
         <select data-slot="${s.id}">${opts.join("")}</select>
         ${gearStats}
+        ${runeRow}
       </div>`;
     }).join("");
 
+    const baseAgg = L.classStatAgg(pst.cls, pst.level);
+    const baseLive = baseAgg.source === "live";
+    const baseHint = L.t(baseLive ? "plan.liveColHint" : "plan.baseColHint");
     const eq = aggregate();
+    const runAgg = runeAggregate();
     const tal = talentAggregate();
-    const keys = [...new Set([...eq.keys(), ...setAgg.keys(), ...tal.keys()])];
-    keys.sort((a, b) => (tal.has(b) ? 1 : 0) - (tal.has(a) ? 1 : 0) || a.localeCompare(b));
+    /* 遊戲實際顯示嘅 19 個屬性：所有等級都出場；冇數據嘅格一律當 0，其餘額外屬性先保留 —。 */
+    const gameStats = L.gameStatLabels();
+    const baseOrder = gameStats.map((s) => s.key);
+    const gameInfo = new Map(gameStats.map((s) => [s.key, s]));
+    const keys = [...new Set([...baseOrder, ...baseAgg.keys(), ...eq.keys(), ...setAgg.keys(), ...runAgg.keys(), ...tal.keys()])];
+    keys.sort((a, b) => {
+      const ai = baseOrder.indexOf(a), bi = baseOrder.indexOf(b);
+      if (ai >= 0 && bi >= 0) return ai - bi;
+      if (ai >= 0) return -1;
+      if (bi >= 0) return 1;
+      return (tal.has(b) ? 1 : 0) - (tal.has(a) ? 1 : 0) || a.localeCompare(b);
+    });
 
     let rows = "";
     for (const k of keys) {
-      const a = eq.get(k), c = setAgg.get(k), b = tal.get(k);
-      const info = (a || c || b).info;
-      const v = (a ? a.value : 0) + (c ? c.value : 0) + (b ? b.value : 0);
+      const base = baseAgg.get(k), a = eq.get(k), c = setAgg.get(k), b = tal.get(k), r = runAgg.get(k);
+      const game = gameInfo.get(k);
+      const info = game || (base || a || c || b || r).info;
+      const v = (base ? base.value : 0) + (a ? a.value : 0) + (c ? c.value : 0) + (b ? b.value : 0) + (r ? r.value : 0);
       const unit = (a && a.units.size ? [...a.units][0] : "")
-        || (c && c.units.size ? [...c.units][0] : "");
+        || (c && c.units.size ? [...c.units][0] : "")
+        || (r && r.units.size ? [...r.units][0] : "")
+        || (base && base.units.size ? [...base.units][0] : "")
+        || (game && game.unit ? game.unit : "");
       const cls = v > 0 ? "pos" : v < 0 ? "neg" : "";
+      const cell = (agg) => agg ? L.fmtSigned(agg.value) : (game ? "0" : "—");
       rows += `<tr>
         <td>${L.esc(L.statName(info))}</td>
-        <td class="v">${a ? L.fmtSigned(a.value) : "—"}</td>
-        <td class="v">${c ? L.fmtSigned(c.value) : "—"}</td>
-        <td class="v">${b ? L.fmtSigned(b.value) : "—"}</td>
+        <td class="v">${cell(base)}</td>
+        <td class="v">${cell(a)}</td>
+        <td class="v">${cell(c)}</td>
+        <td class="v">${cell(b)}</td>
+        <td class="v">${cell(r)}</td>
         <td class="v ${cls}">${L.fmtSigned(v)}${L.esc(unit)}</td>
       </tr>`;
     }
@@ -825,11 +914,13 @@
 
         <div class="panel totals">
           <h4>${L.esc(L.t("plan.totals"))}</h4>
+          ${baseAgg.size ? `<p class="hint base-note${baseLive ? " live" : ""}" title="${L.esc(baseHint)}">${L.esc(L.t(baseLive ? "plan.liveNote" : "plan.baseNote"))}</p>` : ""}
           ${rows
             ? `<table class="tot">
-                <thead><tr><th>${L.esc(L.t("name"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.eq"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.set"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.tree"))}</th><th style="text-align:right">${L.esc(L.t("plan.grand"))}</th></tr></thead>
+                <thead><tr><th>${L.esc(L.t("name"))}</th><th style="text-align:right" title="${L.esc(baseHint)}">${L.esc(L.t(baseLive ? "plan.liveCol" : "plan.baseCol"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.eq"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.set"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.tree"))}</th><th style="text-align:right">${L.esc(L.t("stats.src.rune"))}</th><th style="text-align:right">${L.esc(L.t("plan.grand"))}</th></tr></thead>
                 <tbody>${rows}</tbody></table>`
-            : `<p class="hint">${L.esc(L.t("plan.noTotals"))}</p>`}
+            : `<p class="hint">${L.esc(L.t(baseAgg.size ? "plan.noTotals" : "plan.noBase"))}</p>`}
+          ${rows && !baseAgg.size ? `<p class="hint">${L.esc(L.t("plan.noBase"))}</p>` : ""}
           ${setRows ? `<h4 style="margin-top:14px">${L.esc(L.t("plan.setBonuses"))}</h4><div class="set-panel">${setRows}</div>` : ""}
         </div>
       </div>`;
@@ -860,16 +951,30 @@
         const v = sel.value;
         if (v === "") delete pst.slots[sel.dataset.slot];
         else pst.slots[sel.dataset.slot] = Number(v);
+        pruneInvalidSlots();
+        rerender();
+      });
+    });
+
+    root.querySelectorAll("select[data-rune]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const slot = sel.dataset.rune;
+        const idx = Number(sel.dataset.idx);
+        const arr = Array.isArray(pst.runes[slot]) ? pst.runes[slot].slice() : [];
+        while (arr.length <= idx) arr.push("");
+        arr[idx] = sel.value;
+        while (arr.length && !arr[arr.length - 1]) arr.pop();
+        if (arr.length) pst.runes[slot] = arr; else delete pst.runes[slot];
         rerender();
       });
     });
 
     const clear = root.querySelector("#plan-clear");
-    if (clear) clear.addEventListener("click", () => { pst.slots = {}; rerender(); });
+    if (clear) clear.addEventListener("click", () => { pst.slots = {}; pst.runes = {}; rerender(); });
 
     const copy = root.querySelector("#plan-copy");
     if (copy) copy.addEventListener("click", async () => {
-      const json = JSON.stringify({ class: pst.cls, level: pst.level, slots: pst.slots }, null, 2);
+      const json = JSON.stringify({ class: pst.cls, level: pst.level, slots: pst.slots, runes: pst.runes }, null, 2);
       try { await navigator.clipboard.writeText(json); L.toast(L.t("plan.exported")); }
       catch { L.openModal(`<h3 class="sec">JSON</h3><div class="raw-list">${L.esc(json)}</div>`); }
     });
@@ -890,6 +995,7 @@
           if (o.class && window.I18N.CLASS[o.class]) pst.cls = o.class;
           if (o.level) setLevel(o.level);
           pst.slots = o.slots || {};
+          pst.runes = o.runes || {};
           pruneInvalidSlots();
           L.closeModal(); L.toast(L.t("plan.imported")); rerender();
         } catch { L.toast(L.t("plan.importFail")); }
@@ -902,6 +1008,11 @@
      ============================================================ */
   const gst = { q: "" };
   let STAT_INDEX = null;
+
+  window.__resetPlannerViewCache = function () {
+    EQ_INDEX = null;
+    STAT_INDEX = null;
+  };
 
   function statIndex() {
     if (STAT_INDEX) return STAT_INDEX;

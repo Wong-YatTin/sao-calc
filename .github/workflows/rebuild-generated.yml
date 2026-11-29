@@ -1,0 +1,38 @@
+name: Rebuild generated data
+
+on:
+  push:
+    paths:
+      - data/class-stats-live.json
+      - data/equipment-patch-2026-11-29.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Rebuild generated JS data
+        run: |
+          node build-names.mjs
+          node build-equipment-patch.mjs
+
+      - name: Commit generated JS data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/data-names.js js/data-equipment-patch.js
+          if git diff --cached --quiet; then
+            echo "No generated changes"
+          else
+            git commit -m "chore: rebuild generated data from CMS edits"
+            git push
+          fi

@@ -1,0 +1,1139 @@
+{
+  "generatedAt": "2026-11-28T18:04:09.900Z",
+  "total": 1064,
+  "same": 0,
+  "different": 81,
+  "unsure": 5,
+  "unmarked": 978,
+  "decisions": [
+    {
+      "i": 15,
+      "kind": "eq",
+      "id": "ACCESSOIRES_AMULETTES_P2:AMULETTE_ONYX_PUR_P2",
+      "name": "Amulette d'Onyx Pur",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/amulette_onyx_pure.png"
+      },
+      "packStem": "nerfs/item/ia_auto/amuletteonyxpure",
+      "decision": "diff"
+    },
+    {
+      "i": 17,
+      "kind": "eq",
+      "id": "ACCESSOIRES_AMULETTES_P1:AMULETTE_FER_P1",
+      "name": "Amulette de Fer",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/mcfantasytrinketsvol2/necklace19.png"
+      },
+      "packStem": "nerfs/item/ia_auto/amulettefer",
+      "decision": "unsure"
+    },
+    {
+      "i": 37,
+      "kind": "eq",
+      "id": "ACCESSOIRES_AMULETTES_P1:COLLIER_AMOUR_P1",
+      "name": "Collier d'Amour",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/collier_amour1.png"
+      },
+      "packStem": "mcfantasytrinketsvol2/item/ia_auto/necklace14",
+      "decision": "diff"
+    },
+    {
+      "i": 87,
+      "kind": "eq",
+      "id": "ACCESSOIRES_ANNEAUX_P2:ANNEAU_SANS_NOM_P2",
+      "name": "Anneau sans nom",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/mctrinketsringsvol1/copper_ring1.png"
+      },
+      "packStem": "nerfs/item/ia_auto/anneau_sans_nom",
+      "decision": "diff"
+    },
+    {
+      "i": 130,
+      "kind": "eq",
+      "id": "ACCESSOIRES_ANNEAUX_P2:ANNEAU_SANS_NOM_P2",
+      "name": "Anneau sans nom",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/mctrinketsringsvol1/copper_ring1.png"
+      },
+      "packStem": "nerfs/item/ia_auto/anneau_sans_nom",
+      "decision": "diff"
+    },
+    {
+      "i": 140,
+      "kind": "eq",
+      "id": "ACCESSOIRES_GANTS_P2:GANTS_ONYX_PUR_P2",
+      "name": "Gants d’Onyx Pur",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_bauxite.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsonyxpur",
+      "decision": "diff"
+    },
+    {
+      "i": 141,
+      "kind": "eq",
+      "id": "ACCESSOIRES_GANTS_P2:GANTS_BAUXITE_P2",
+      "name": "Gants de Bauxite",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_ours.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsbauxite",
+      "decision": "diff"
+    },
+    {
+      "i": 142,
+      "kind": "eq",
+      "id": "ACCESSOIRES_GANTS_P1:GANTS_FER_P1",
+      "name": "Gants de Fer",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_cuivre.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsfer",
+      "decision": "diff"
+    },
+    {
+      "i": 143,
+      "kind": "eq",
+      "id": "ACCESSOIRES_GANTS_P2:GANTS_FERRAILLE_P2",
+      "name": "Gants de Ferraille",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_cuir.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsferraille",
+      "decision": "diff"
+    },
+    {
+      "i": 156,
+      "kind": "eq",
+      "id": "ACCESSOIRES_GANTS_P1:GANTS_CUIVRE_P1",
+      "name": "Gants en Cuivre",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/manteau_minuit.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantscuivre",
+      "decision": "diff"
+    },
+    {
+      "i": 157,
+      "kind": "eq",
+      "id": "ACCESSOIRES_GANTS_P2:GANTS_OURS_P2",
+      "name": "Gants en peau d'Ours",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_ferraille.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsours",
+      "decision": "diff"
+    },
+    {
+      "i": 270,
+      "kind": "eq",
+      "id": "BRACELET:BRACELET_AMETHYSTE",
+      "name": "Bracelet du Voleur",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/bracelet_voleur.png"
+      },
+      "packStem": "nerfs/item/ia_auto/braceletamethyste",
+      "decision": "diff"
+    },
+    {
+      "i": 276,
+      "kind": "eq",
+      "id": "BRACELET:BRACELET_CORRUPTION2_P3",
+      "name": "Bracelet Faible Corruption",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/bracelet_faille_corrompue.png"
+      },
+      "packStem": "nerfs/item/ia_auto/braceletcorrompu1",
+      "decision": "diff"
+    },
+    {
+      "i": 301,
+      "kind": "eq",
+      "id": "SHIELD:BOUCLIER_HALLOWEEN",
+      "name": "Bouclier Putride",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/shield",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/shield",
+      "decision": "diff"
+    },
+    {
+      "i": 302,
+      "kind": "eq",
+      "id": "SHIELD_PAVOIS_P1:BOUCLIER_HALLOWEEN_P1",
+      "name": "Bouclier Putride",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/shield",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/shield",
+      "decision": "diff"
+    },
+    {
+      "i": 303,
+      "kind": "eq",
+      "id": "CATALYST_MAGE_GRIMOIRE_P3:MAGE_CATALYSEUR_BOIS_ANCIEN_P3",
+      "name": "Catalyseur des Bois Ancien",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1663.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/catalyseurs/sceptre_boisancien",
+      "decision": "diff"
+    },
+    {
+      "i": 304,
+      "kind": "eq",
+      "id": "CATALYST_SHAMAN_GRIMOIRE_P3:SHAMAN_CATALYSEUR_BOIS_ANCIEN_P3",
+      "name": "Catalyseur des Bois Ancien",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1663.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/catalyseurs/sceptre_boisancien",
+      "decision": "diff"
+    },
+    {
+      "i": 305,
+      "kind": "eq",
+      "id": "CATALYST_MAGE_LANTERNE_P1:MAGE_LANTERNE_MAGICIEN_P1",
+      "name": "Lanterne du Magicien",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1636.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/catalyseurs/lanterne_chasseur",
+      "decision": "diff"
+    },
+    {
+      "i": 306,
+      "kind": "eq",
+      "id": "CATALYST_SHAMAN_LANTERNE_P1:SHAMAN_LANTERNE_MAGICIEN_P1",
+      "name": "Lanterne du Magicien",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1636.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/catalyseurs/lanterne_chasseur",
+      "decision": "diff"
+    },
+    {
+      "i": 326,
+      "kind": "eq",
+      "id": "ACCESSOIRES_ARTEFACTS_P3:BOTTES_RAVAGEUSES_P3",
+      "name": "Bottes Ravageuses",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/bracelet_luminiscente.png"
+      },
+      "packStem": "nerfs/item/ia_auto/bottesravageuse",
+      "decision": "diff"
+    },
+    {
+      "i": 379,
+      "kind": "eq",
+      "id": "ACCESSOIRES_ARTEFACTS_P3:BOTTES_RAVAGEUSES_P3",
+      "name": "Bottes Ravageuses",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/bracelet_luminiscente.png"
+      },
+      "packStem": "nerfs/item/ia_auto/bottesravageuse",
+      "decision": "diff"
+    },
+    {
+      "i": 412,
+      "kind": "eq",
+      "id": "ACCESSOIRES_ARTEFACTS_P2:CEINTURE_SIMPLE_P2",
+      "name": "Simple Ceinture",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/ceinture2.png"
+      },
+      "packStem": "nerfs/item/ia_auto/ceinturesimple",
+      "decision": "diff"
+    },
+    {
+      "i": 413,
+      "kind": "eq",
+      "id": "CROSSBOW:ARBALETE_AMOUR_P3",
+      "name": "Arbalète d'Amour",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1736.png?v=2"
+      },
+      "packStem": "reapkin_riot/crossbow",
+      "decision": "unsure"
+    },
+    {
+      "i": 414,
+      "kind": "eq",
+      "id": "CROSSBOW_P3:ARBALETE_AMOUR_ARCHER_P3",
+      "name": "Arbalète d'Amour",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1736.png?v=2"
+      },
+      "packStem": "reapkin_riot/crossbow",
+      "decision": "unsure"
+    },
+    {
+      "i": 419,
+      "kind": "eq",
+      "id": "CROSSBOW:ARBALETE_NOEL_P3",
+      "name": "Arbalète Hivernale",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1735.png?v=2"
+      },
+      "packStem": "reapkin_riot/crossbow",
+      "decision": "unsure"
+    },
+    {
+      "i": 420,
+      "kind": "eq",
+      "id": "CROSSBOW_P3:ARBALETE_NOEL_ARCHER_P3",
+      "name": "Arbalète Hivernale",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1735.png?v=2"
+      },
+      "packStem": "reapkin_riot/crossbow",
+      "decision": "unsure"
+    },
+    {
+      "i": 421,
+      "kind": "eq",
+      "id": "BOW:BOW_COURBE",
+      "name": "Arc Basique",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1567.png?v=2"
+      },
+      "packStem": "elitecreatures/goblin_assortment/goblin_bow",
+      "decision": "diff"
+    },
+    {
+      "i": 422,
+      "kind": "eq",
+      "id": "BOW_P1:BOW_COURBE_ARCHER_P1",
+      "name": "Arc Basique",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1567.png?v=2"
+      },
+      "packStem": "elitecreatures/goblin_assortment/goblin_bow",
+      "decision": "diff"
+    },
+    {
+      "i": 423,
+      "kind": "eq",
+      "id": "BOW:ARC_ENTRAINEMENT_P1",
+      "name": "Arc d'Entraînement",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1566.png?v=2"
+      },
+      "packStem": "elitecreatures/goblin_assortment/goblin_bow",
+      "decision": "diff"
+    },
+    {
+      "i": 424,
+      "kind": "eq",
+      "id": "BOW:HUNTER_BOW",
+      "name": "Arc de Chasse",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1570.png?v=2"
+      },
+      "packStem": "elitecreatures/rogue_assortment/rogue_bow",
+      "decision": "diff"
+    },
+    {
+      "i": 425,
+      "kind": "eq",
+      "id": "BOW_P1:ARC_CHASSEUR",
+      "name": "Arc de Chasse",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1570.png?v=2"
+      },
+      "packStem": "elitecreatures/rogue_assortment/rogue_bow",
+      "decision": "diff"
+    },
+    {
+      "i": 426,
+      "kind": "eq",
+      "id": "BOW_P3:ARC_BOIS_ANCIEN_P3",
+      "name": "Arc des Bois Ancien",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1588.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/bows/arc_boisancien",
+      "decision": "diff"
+    },
+    {
+      "i": 427,
+      "kind": "eq",
+      "id": "BOW_P3:ARC_AMETHYSTE_P3",
+      "name": "Arc en Améthyste",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1587.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/bows/arc_amethyste",
+      "decision": "diff"
+    },
+    {
+      "i": 428,
+      "kind": "eq",
+      "id": "BOW_P2:ARC_BAUXITE_P2",
+      "name": "Arc en Bauxite",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1580.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/bows/arc_bauxite",
+      "decision": "diff"
+    },
+    {
+      "i": 429,
+      "kind": "eq",
+      "id": "BOW:ARC_CUIVRE_P1",
+      "name": "Arc en Cuivre",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1568.png?v=2"
+      },
+      "packStem": "elitecreatures/goblin_assortment/goblin_bow",
+      "decision": "diff"
+    },
+    {
+      "i": 430,
+      "kind": "eq",
+      "id": "BOW_P3:ARC_CUIVRE_GRANULEUX_P3",
+      "name": "Arc en Cuivre Granuleux",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1585.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/bows/arc_cuivre_granuleux",
+      "decision": "diff"
+    },
+    {
+      "i": 431,
+      "kind": "eq",
+      "id": "BOW:ARC_FER_P1",
+      "name": "Arc en Fer",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1571.png?v=2"
+      },
+      "packStem": "elitecreatures/goblin_assortment/goblin_bow",
+      "decision": "diff"
+    },
+    {
+      "i": 432,
+      "kind": "eq",
+      "id": "BOW_P3:ARC_FER_ACIER_P3",
+      "name": "Arc en Fer d'Acier",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1586.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/bows/arc_fer_acier",
+      "decision": "diff"
+    },
+    {
+      "i": 433,
+      "kind": "eq",
+      "id": "BOW_P2:ARC_FERRAILLE_P2",
+      "name": "Arc en Ferraille",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1579.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/bows/arc_ferraille",
+      "decision": "diff"
+    },
+    {
+      "i": 434,
+      "kind": "eq",
+      "id": "BOW_P2:ARC_ONYX_IMPUR_P2",
+      "name": "Arc en Onyx Impur",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1582.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/bows/arc_onyx_impur",
+      "decision": "diff"
+    },
+    {
+      "i": 435,
+      "kind": "eq",
+      "id": "BOW_P2:ARC_ONYX_PUR_P2",
+      "name": "Arc en Onyx Pur",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1584.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/bows/arc_onyx_pur",
+      "decision": "diff"
+    },
+    {
+      "i": 436,
+      "kind": "eq",
+      "id": "BOW:ARC_NOEL",
+      "name": "Arc Hivernale",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1577.png?v=2"
+      },
+      "packStem": "plny_christmas_2025_set/bow",
+      "decision": "diff"
+    },
+    {
+      "i": 437,
+      "kind": "eq",
+      "id": "BOW_P1:ARC_NOEL_ARCHER_P1",
+      "name": "Arc Hivernale",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1577.png?v=2"
+      },
+      "packStem": "plny_christmas_2025_set/bow",
+      "decision": "diff"
+    },
+    {
+      "i": 438,
+      "kind": "eq",
+      "id": "BOW_P3:ARC_NOEL_P3",
+      "name": "Arc Hivernale",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1577.png?v=2"
+      },
+      "packStem": "plny_christmas_2025_set/bow",
+      "decision": "diff"
+    },
+    {
+      "i": 471,
+      "kind": "eq",
+      "id": "CATALYST_MAGE_GRIMOIRE_P3:MAGE_CATALYSEUR_BOIS_ANCIEN_P3",
+      "name": "Catalyseur des Bois Ancien",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1663.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/catalyseurs/sceptre_boisancien",
+      "decision": "diff"
+    },
+    {
+      "i": 472,
+      "kind": "eq",
+      "id": "CATALYST_SHAMAN_GRIMOIRE_P3:SHAMAN_CATALYSEUR_BOIS_ANCIEN_P3",
+      "name": "Catalyseur des Bois Ancien",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1663.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/catalyseurs/sceptre_boisancien",
+      "decision": "diff"
+    },
+    {
+      "i": 488,
+      "kind": "eq",
+      "id": "DAGGER:DAGUE_HALLOWEEN",
+      "name": "Dague Terrifiante",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/sword",
+      "decision": "diff"
+    },
+    {
+      "i": 489,
+      "kind": "eq",
+      "id": "DAGGER:DAGUE_HALLOWEEN_P3",
+      "name": "Dague Terrifiante",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/sword",
+      "decision": "diff"
+    },
+    {
+      "i": 490,
+      "kind": "eq",
+      "id": "DAGGER_DAGUESERPE_P1:DAGUE_HALLOWEEN_ASSASSIN_P1",
+      "name": "Dague Terrifiante",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/sword",
+      "decision": "diff"
+    },
+    {
+      "i": 491,
+      "kind": "eq",
+      "id": "DAGGER_DAGUESERPE_P3:DAGUE_HALLOWEEN_ASSASSIN_P3",
+      "name": "Dague Terrifiante",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/sword",
+      "decision": "diff"
+    },
+    {
+      "i": 493,
+      "kind": "eq",
+      "id": "SWORD_EPEE_P1:EPEE_TUTORIEL_GUERRIER_P1",
+      "name": "Épée du Tutoriel",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1823.png?v=2"
+      },
+      "packStem": "warrior/warrior_model/warrior_sword",
+      "decision": "diff"
+    },
+    {
+      "i": 496,
+      "kind": "eq",
+      "id": "DAGGER:FAUX_HALLOWEEN",
+      "name": "Faux Macabre",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/scythe",
+      "decision": "diff"
+    },
+    {
+      "i": 497,
+      "kind": "eq",
+      "id": "DAGGER:FAUX_HALLOWEEN_P3",
+      "name": "Faux Macabre",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/scythe",
+      "decision": "diff"
+    },
+    {
+      "i": 498,
+      "kind": "eq",
+      "id": "DAGGER_FAUX_P1:FAUX_HALLOWEEN_ASSASSIN_P1",
+      "name": "Faux Macabre",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/scythe",
+      "decision": "diff"
+    },
+    {
+      "i": 499,
+      "kind": "eq",
+      "id": "DAGGER_FAUX_P3:FAUX_HALLOWEEN_ASSASSIN_P3",
+      "name": "Faux Macabre",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/scythe",
+      "decision": "diff"
+    },
+    {
+      "i": 500,
+      "kind": "eq",
+      "id": "DAGGER:FAUX_NOEL",
+      "name": "Faux Noël",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1789.png?v=2"
+      },
+      "packStem": "plny_christmas_2025_set/scythe",
+      "decision": "diff"
+    },
+    {
+      "i": 501,
+      "kind": "eq",
+      "id": "DAGGER:FAUX_NOEL_P3",
+      "name": "Faux Noël",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1789.png?v=2"
+      },
+      "packStem": "plny_christmas_2025_set/scythe",
+      "decision": "diff"
+    },
+    {
+      "i": 502,
+      "kind": "eq",
+      "id": "DAGGER_FAUX_P1:FAUX_NOEL_ASSASSIN_P1",
+      "name": "Faux Noël",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1789.png?v=2"
+      },
+      "packStem": "plny_christmas_2025_set/scythe",
+      "decision": "diff"
+    },
+    {
+      "i": 503,
+      "kind": "eq",
+      "id": "DAGGER_FAUX_P3:FAUX_NOEL_ASSASSIN_P3",
+      "name": "Faux Noël",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1789.png?v=2"
+      },
+      "packStem": "plny_christmas_2025_set/scythe",
+      "decision": "diff"
+    },
+    {
+      "i": 504,
+      "kind": "eq",
+      "id": "CATALYST_MAGE_LANTERNE_P1:MAGE_LANTERNE_MAGICIEN_P1",
+      "name": "Lanterne du Magicien",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1636.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/catalyseurs/lanterne_chasseur",
+      "decision": "diff"
+    },
+    {
+      "i": 505,
+      "kind": "eq",
+      "id": "CATALYST_SHAMAN_LANTERNE_P1:SHAMAN_LANTERNE_MAGICIEN_P1",
+      "name": "Lanterne du Magicien",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1636.png?v=2"
+      },
+      "packStem": "nerfs_weapons/item/catalyseurs/lanterne_chasseur",
+      "decision": "diff"
+    },
+    {
+      "i": 506,
+      "kind": "eq",
+      "id": "SWORD_MARTEAU_P1:MARTEAU_HALLOWEEN_GUERRIER_P1",
+      "name": "Marteau Crépusculaire",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/hammer",
+      "decision": "diff"
+    },
+    {
+      "i": 509,
+      "kind": "eq",
+      "id": "DAGGER:SERPE_NECRO",
+      "name": "Serpe Nécromancienne",
+      "current": {
+        "type": "render",
+        "stem": "killburn_set/hoe",
+        "url": ""
+      },
+      "packStem": "necros_set/hoe",
+      "decision": "diff"
+    },
+    {
+      "i": 510,
+      "kind": "eq",
+      "id": "DAGGER_DAGUESERPE_P2:SERPE_NECRO_ASSASSIN_P2",
+      "name": "Serpe Nécromancienne",
+      "current": {
+        "type": "render",
+        "stem": "killburn_set/hoe",
+        "url": ""
+      },
+      "packStem": "necros_set/hoe",
+      "decision": "diff"
+    },
+    {
+      "i": 511,
+      "kind": "eq",
+      "id": "DAGGER:SERPE_NOEL",
+      "name": "Serpe Noël",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1788.png?v=2"
+      },
+      "packStem": "scarecrow_set/tools/scarecrow_sickle",
+      "decision": "diff"
+    },
+    {
+      "i": 512,
+      "kind": "eq",
+      "id": "DAGGER:SERPE_NOEL_P3",
+      "name": "Serpe Noël",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1788.png?v=2"
+      },
+      "packStem": "scarecrow_set/tools/scarecrow_sickle",
+      "decision": "diff"
+    },
+    {
+      "i": 513,
+      "kind": "eq",
+      "id": "DAGGER_DAGUESERPE_P1:SERPE_NOEL_ASSASSIN_P1",
+      "name": "Serpe Noël",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1788.png?v=2"
+      },
+      "packStem": "scarecrow_set/tools/scarecrow_sickle",
+      "decision": "diff"
+    },
+    {
+      "i": 514,
+      "kind": "eq",
+      "id": "DAGGER_DAGUESERPE_P3:SERPE_NOEL_ASSASSIN_P3",
+      "name": "Serpe Noël",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1788.png?v=2"
+      },
+      "packStem": "scarecrow_set/tools/scarecrow_sickle",
+      "decision": "diff"
+    },
+    {
+      "i": 521,
+      "kind": "eq",
+      "id": "STAFF_SHAMAN_P3:BATON_HALLOWEEN_SHAMAN_P3",
+      "name": "Spectre Maudit",
+      "current": {
+        "type": "render",
+        "stem": "sweetheartset/trident",
+        "url": ""
+      },
+      "packStem": "plny_halloween_set/staff",
+      "decision": "diff"
+    },
+    {
+      "i": 629,
+      "kind": "wiki",
+      "id": "1577",
+      "name": "Arc Hivernale",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1577.png?v=2"
+      },
+      "packStem": "plny_christmas_2025_set/bow",
+      "decision": "diff"
+    },
+    {
+      "i": 716,
+      "kind": "wiki",
+      "id": "1522",
+      "name": "Bottes Ravageuses",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/bracelet_luminiscente.png"
+      },
+      "packStem": "nerfs/item/ia_auto/bottesravageuse",
+      "decision": "diff"
+    },
+    {
+      "i": 776,
+      "kind": "wiki",
+      "id": "1625",
+      "name": "Bracelet Faible Corruption",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/bracelet_faille_corrompue.png"
+      },
+      "packStem": "nerfs/item/ia_auto/braceletcorrompu1",
+      "decision": "diff"
+    },
+    {
+      "i": 785,
+      "kind": "wiki",
+      "id": "2337",
+      "name": "Branche Ravageuse",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/mae/plantes_branche_basique.png"
+      },
+      "packStem": "nerfs/item/ia_auto/branche1",
+      "decision": "diff"
+    },
+    {
+      "i": 790,
+      "kind": "wiki",
+      "id": "1927",
+      "name": "Brochet",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/fishing_expansion/pike.png"
+      },
+      "packStem": "fishing_expansion/item/ia_auto/pike",
+      "decision": "diff"
+    },
+    {
+      "i": 875,
+      "kind": "wiki",
+      "id": "1306",
+      "name": "Collier d'Amour",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/collier_amour1.png"
+      },
+      "packStem": "mcfantasytrinketsvol2/item/ia_auto/necklace14",
+      "decision": "diff"
+    },
+    {
+      "i": 898,
+      "kind": "wiki",
+      "id": "1469",
+      "name": "Crâne de Loup",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/crane_wolf1.png"
+      },
+      "packStem": "nerfs/item/ia_auto/craneloup1",
+      "decision": "diff"
+    },
+    {
+      "i": 1010,
+      "kind": "wiki",
+      "id": "2050",
+      "name": "Gants de Bauxite",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_ours.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsbauxite",
+      "decision": "diff"
+    },
+    {
+      "i": 1012,
+      "kind": "wiki",
+      "id": "2039",
+      "name": "Gants de Cuivre",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/manteau_minuit.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantscuivre",
+      "decision": "diff"
+    },
+    {
+      "i": 1013,
+      "kind": "wiki",
+      "id": "2042",
+      "name": "Gants de Fer",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_cuivre.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsfer",
+      "decision": "diff"
+    },
+    {
+      "i": 1014,
+      "kind": "wiki",
+      "id": "2049",
+      "name": "Gants de Ferraille",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_cuir.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsferraille",
+      "decision": "diff"
+    },
+    {
+      "i": 1024,
+      "kind": "wiki",
+      "id": "2054",
+      "name": "Gants des Ours",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_ferraille.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsours",
+      "decision": "diff"
+    },
+    {
+      "i": 1027,
+      "kind": "wiki",
+      "id": "2052",
+      "name": "Gants d’Onyx Pur",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_bauxite.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsonyxpur",
+      "decision": "diff"
+    },
+    {
+      "i": 1028,
+      "kind": "wiki",
+      "id": "2075",
+      "name": "Gants du Voleur",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/anneau_voleur.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsvoleur",
+      "decision": "diff"
+    },
+    {
+      "i": 1033,
+      "kind": "wiki",
+      "id": "2045",
+      "name": "Gants Occultes",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/gants_occulte2.png"
+      },
+      "packStem": "nerfs/item/ia_auto/gantsocculte3",
+      "decision": "diff"
+    },
+    {
+      "i": 1056,
+      "kind": "wiki",
+      "id": "1788",
+      "name": "Serpe Noël",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://exiled-order.pages.dev/objetos-wiki/items/1788.png?v=2"
+      },
+      "packStem": "scarecrow_set/tools/scarecrow_sickle",
+      "decision": "diff"
+    },
+    {
+      "i": 1057,
+      "kind": "wiki",
+      "id": "1481",
+      "name": "Simple Ceinture",
+      "current": {
+        "type": "image",
+        "stem": "",
+        "url": "https://api.saominecraft.com/uploads/items/nerfs/ceinture2.png"
+      },
+      "packStem": "nerfs/item/ia_auto/ceinturesimple",
+      "decision": "diff"
+    }
+  ],
+  "manual": [
+    {
+      "i": 648,
+      "kind": "wiki",
+      "id": "1938",
+      "name": "Bar",
+      "decision": "diff",
+      "packStem": "fishing_expansion/item/ia_auto/bass",
+      "reason": "audit tavern-bar stem is a name collision; material cod + cmd 485200 resolves to bass in raw pack"
+    }
+  ]
+}

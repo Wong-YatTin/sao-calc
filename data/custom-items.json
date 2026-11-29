@@ -1,0 +1,38 @@
+[
+  {
+    "id": 900001,
+    "name": "Corrupted Fragment",
+    "category": "material",
+    "rarity": "c",
+    "level": 1,
+    "damage": null,
+    "health": null,
+    "defense": null,
+    "identifications": {},
+    "lore": "Un fragment corrompu d'origine inconnue, mais qui dégage une énergie mystérieuse et inquiétante",
+    "image_url": null,
+    "created_at": "2026-11-28T00:00:00.000Z",
+    "updated_at": "2026-11-28T00:00:00.000Z",
+    "mmo_key": "nerfs:corruptedore1",
+    "mmo_material": "paper",
+    "mmo_cmd": 12344
+  },
+  {
+    "id": 900002,
+    "name": "Corrupted Fragment (2)",
+    "category": "material",
+    "rarity": "b",
+    "level": 1,
+    "damage": null,
+    "health": null,
+    "defense": null,
+    "identifications": {},
+    "lore": "Un fragment corrompu d'origine inconnue, mais qui dégage une énergie mystérieuse et inquiétante",
+    "image_url": null,
+    "created_at": "2026-11-28T00:00:00.000Z",
+    "updated_at": "2026-11-28T00:00:00.000Z",
+    "mmo_key": "nerfs:corruptedore2",
+    "mmo_material": "paper",
+    "mmo_cmd": 12345
+  }
+]

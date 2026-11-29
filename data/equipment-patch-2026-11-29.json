@@ -1,0 +1,2012 @@
+{
+  "meta": {
+    "date": "2026-11-29",
+    "label": "???? 29/11/2026",
+    "source": "https://saominecraft.com/fr/news/patch-note-accessoires-reorganises-correctifs-et-fin-du-black-friday",
+    "note": "Accessory/artifact rebalance from the 2026-11-29 patch note. Original equipment files are preserved; this is a derived overlay keyed by item key."
+  },
+  "rows": [
+    {
+      "tier": 1,
+      "category": "Amulettes",
+      "name": "Amulette Occulte",
+      "keys": [
+        "ACCESSOIRES_AMULETTES_P1:AMULETTE_OCCULTE1_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "nouveau",
+          "new": "4%",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "2%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "2%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Amulettes",
+      "name": "Amulette Volée",
+      "keys": [
+        "ACCESSOIRES_AMULETTES_P1:AMULETTE_BANDIT_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "nouveau",
+          "new": "1%",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "1%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Anneaux",
+      "name": "Anneau de Pacte",
+      "keys": [
+        "ACCESSOIRES_ANNEAUX_P1:ANNEAU_HALLOWEEN_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "nouveau",
+          "new": "2%",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0.01",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "nouveau",
+          "new": "2%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Bracelets",
+      "name": "Bracelet de la Glace",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P1:BRACELET_GLACIAL_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "2%",
+          "new": "3%",
+          "removed": false
+        },
+        {
+          "stat": "Santé",
+          "old": "2",
+          "new": "3",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "nouveau",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Bracelets",
+      "name": "Bracelet Élite",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P1:BRACELET_ELITE_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "nouveau",
+          "new": "1%",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "1%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Gants",
+      "name": "Gants des Loups",
+      "keys": [
+        "ACCESSOIRES_GANTS_P1:GANTS_LOUP_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "1%",
+          "new": "2%",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0.01",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Artefacts",
+      "name": "Bague de Narax",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P1:BAGUE_NARAX_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "nouveau",
+          "new": "1",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "1%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Artefacts",
+      "name": "Ceinture de la Faille Corrompue",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P1:CEINTURE_FAILLE_CORROMPUE_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "2%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Critiques",
+          "old": "nouveau",
+          "new": "5%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Artefacts",
+      "name": "Ceinture des Cerfs",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P1:CEINTURE_CERFS_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "nouveau",
+          "new": "0.01",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Artefacts",
+      "name": "Manteau Gélatineux",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P1:MANTEAU_GELATINEUX_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "nouveau",
+          "new": "0.01",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Artefacts",
+      "name": "Masque de la Faille Corrompue",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P1:MASQUE_FAILLE_CORROMPUE_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Critiques de Compétence",
+          "old": "nouveau",
+          "new": "5%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Artefacts",
+      "name": "Noyau de Galiath",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P1:NOYAU_GALIATH_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "1.5",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Défense",
+          "old": "2",
+          "new": "4",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Magiques",
+          "old": "nouveau",
+          "new": "3.5%",
+          "removed": false
+        },
+        {
+          "stat": "Santé",
+          "old": "12",
+          "new": "15",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "nouveau",
+          "new": "3.5%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts de Projectile",
+          "old": "nouveau",
+          "new": "3.5%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts de Compétence",
+          "old": "2%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Artefacts",
+      "name": "Patte d'une Araignée",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P1:PATTE_ARAIGNEE_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "1%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts d’Arme",
+          "old": "nouveau",
+          "new": "2%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "category": "Artefacts",
+      "name": "Pièce du Bandit",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P1:PIECE_BANDIT_P1"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "1%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Esquive",
+          "old": "nouveau",
+          "new": "1%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Amulettes",
+      "name": "Amulette Occulte",
+      "keys": [
+        "ACCESSOIRES_AMULETTES_P2:AMULETTE_OCCULTE2_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "nouveau",
+          "new": "10%",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Amulettes",
+      "name": "Collier des Taureaux",
+      "keys": [
+        "ACCESSOIRES_AMULETTES_P2:COLLIER_TAUREAU_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "nouveau",
+          "new": "1.5%",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "1.5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Santé",
+          "old": "nouveau",
+          "new": "5",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0.01",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Anneaux",
+      "name": "Anneau de l'Harpie Ecrasé",
+      "keys": [
+        "ACCESSOIRES_ANNEAUX_P2:ANNEAU_HARPIE_VERT_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Défense",
+          "old": "nouveau",
+          "new": "5",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Anneaux",
+      "name": "Anneau sans nom",
+      "keys": [
+        "ACCESSOIRES_ANNEAUX_P2:ANNEAU_SANS_NOM_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "nouveau",
+          "new": "1%",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0.01",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Bracelets",
+      "name": "Bracelet Mielleux",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P2:BRACELET_MIELLEUX_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "nouveau",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Soins Bonus",
+          "old": "1.5",
+          "new": "2.5",
+          "removed": false
+        },
+        {
+          "stat": "Santé",
+          "old": "3",
+          "new": "5",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0.01",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Bracelets",
+      "name": "Bracelet d'Asterios",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P2:BRACELET_ASTERIOS_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "nouveau",
+          "new": "3%",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "1%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Bracelets",
+      "name": "Bracelet du Loup Rouge",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P2:BRACELET_LOUPROUGE_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "nouveau",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0.01",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Gants",
+      "name": "Gants Sauvage",
+      "keys": [
+        "ACCESSOIRES_GANTS_P2:GANTS_LOUP2_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "0.5",
+          "new": "2.5",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "1.5%",
+          "new": "3.5%",
+          "removed": false
+        },
+        {
+          "stat": "Vol de vie",
+          "old": "3%",
+          "new": "6%",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0.01",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Gants",
+      "name": "Gants d'Urbus",
+      "keys": [
+        "ACCESSOIRES_GANTS_P2:GANTS_URBUS_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "nouveau",
+          "new": "1%",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Artefacts",
+      "name": "Boucle d'oreille en Bauxite",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P2:BOUCLE_OREILLE_BAUXITE_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "2%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "nouveau",
+          "new": "0.01",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Artefacts",
+      "name": "Bouclier Noir",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P2:BOUCLIER_MAGNUS_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "3%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Artefacts",
+      "name": "Chapeau Taurus",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P2:CHAPEAU_TAURUS_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "10%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Magiques",
+          "old": "nouveau",
+          "new": "10%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Artefacts",
+      "name": "Masque Corrompu",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P2:MASQUE_CORROMPU_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "nouveau",
+          "new": "5",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Santé",
+          "old": "-50",
+          "new": "-20",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Critiques de Compétence",
+          "old": "5%",
+          "new": "3%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts de Compétence",
+          "old": "5%",
+          "new": "3%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts d’Arme",
+          "old": "5%",
+          "new": "3%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Artefacts",
+      "name": "Parchemin Occulte",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P2:PARCHEMIN_OCCULTE_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "1%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "nouveau",
+          "new": "0.01",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "2%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Artefacts",
+      "name": "Pièce d'Onyx Pur",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P2:PIECE_ONYX_PUR_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "nouveau",
+          "new": "3",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "4%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Critiques",
+          "old": "2%",
+          "new": "3%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Artefacts",
+      "name": "Poignard Occulte",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P2:POIGNARD_OCCULTE_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "3%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "nouveau",
+          "new": "0.01",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Artefacts",
+      "name": "Sablier Occulte",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P2:SABLIER_OCCULTE_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "nouveau",
+          "new": "0.01",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "category": "Artefacts",
+      "name": "Talisman Taurus",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P2:TALISMAN_TAURUS_P2"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "2.5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Défense",
+          "old": "nouveau",
+          "new": "15",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Amulettes",
+      "name": "Amulette Draconique Corrompue",
+      "keys": [
+        "ACCESSOIRES_AMULETTES_P3:AMULETTE_DRAGONCORRUPTION_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "nouveau",
+          "new": "10%",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "10%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Critiques de Compétence",
+          "old": "5%",
+          "new": "10%",
+          "removed": false
+        },
+        {
+          "stat": "Vampirisme des sorts",
+          "old": "-2%",
+          "new": "-1%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Amulettes",
+      "name": "Amulette Occulte",
+      "keys": [
+        "ACCESSOIRES_AMULETTES_P3:AMULETTE_OCCULTE_2_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "nouveau",
+          "new": "5",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse d’attaque",
+          "old": "0.2 /s",
+          "new": "0.3 /s",
+          "removed": false
+        },
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "5%",
+          "new": "5%",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "8%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Santé",
+          "old": "nouveau",
+          "new": "10",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "8%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Amulettes",
+      "name": "Amulette du Voleur",
+      "keys": [
+        "ACCESSOIRES_AMULETTES_P3:AMULETTE_VOLEUR_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Défense",
+          "old": "1.5",
+          "new": "2.5",
+          "removed": false
+        },
+        {
+          "stat": "Vol de vie",
+          "old": "-1.5%",
+          "new": "-1%",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0.01",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Anneaux",
+      "name": "Anneau Draconique Corrompu",
+      "keys": [
+        "ACCESSOIRES_ANNEAUX_P3:ANNEAU_DRAGONCORRUPTION_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "10%",
+          "new": "8%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Anneaux",
+      "name": "Anneau du Voleur",
+      "keys": [
+        "ACCESSOIRES_ANNEAUX_P3:ANNEAU_VOLEUR_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Esquive",
+          "old": "nouveau",
+          "new": "2.5%",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Bracelets",
+      "name": "Bracelet Faible Corruption",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P3:BRACELET_CORRUPTION_2_P3",
+        "BRACELET:BRACELET_CORRUPTION2_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Esquive",
+          "old": "nouveau",
+          "new": "3%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Magiques",
+          "old": "nouveau",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Régénération Stamina",
+          "old": "nouveau",
+          "new": "0.6 /s",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Bracelets",
+      "name": "Bracelet Faible Corruption",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P3:BRACELET_CORRUPTION_1_P3",
+        "BRACELET:BRACELET_CORRUPTION_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "10%",
+          "new": "5%",
+          "removed": false
+        },
+        {
+          "stat": "Défense",
+          "old": "5",
+          "new": "10",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Bracelets",
+      "name": "Bracelet Spectral",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P3:BRACELET_SPECTRAL_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0.01",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Régénération Stamina",
+          "old": "0.2 /s",
+          "new": "0.3 /s",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Bracelets",
+      "name": "Bracelet de la Toile",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P3:BRACELET_TOILE_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "4%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Critiques de Compétence",
+          "old": "nouveau",
+          "new": "4%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Bracelets",
+      "name": "Bracelet du Voleur",
+      "keys": [
+        "ACCESSOIRES_BRACELETS_P3:BRACELET_VOLEUR_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Critiques",
+          "old": "nouveau",
+          "new": "5%",
+          "removed": false
+        },
+        {
+          "stat": "Esquive",
+          "old": "nouveau",
+          "new": "2.5%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Gants",
+      "name": "Gants Féroce",
+      "keys": [
+        "ACCESSOIRES_GANTS_P3:GANTS_LOUP_1_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Vitesse d’attaque",
+          "old": "0.2 /s",
+          "new": "0.3 /s",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Gants",
+      "name": "Gants du Voleur",
+      "keys": [
+        "ACCESSOIRES_GANTS_P3:GANTS_VOLEUR_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "nouveau",
+          "new": "2.5",
+          "removed": false
+        },
+        {
+          "stat": "Vitesse de Déplacement",
+          "old": "0",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Brumeuses",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_BRUMEUSES_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "3%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "2.5%",
+          "new": "3.5%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Goblines",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_GOBLINE_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Luminescentes",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_LUMINISCENTES_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "2%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Noires",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_NOIRES_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Magiques",
+          "old": "4.5%",
+          "new": "5%",
+          "removed": false
+        },
+        {
+          "stat": "Régénération Mana",
+          "old": "0.35 /s",
+          "new": "0.5 /s",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "10%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Occultes",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_OCCULTE_1_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Vitesse d’attaque",
+          "old": "0.1 /s",
+          "new": "0.2 /s",
+          "removed": false
+        },
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-15%",
+          "new": "-10%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Orciennes",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_ORCIENNES_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "6",
+          "new": "7",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "4%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Santé",
+          "old": "10",
+          "new": "15",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Simples",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_SIMPLES_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts Magiques",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts de Projectile",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Spectrales",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_SPECTRALES_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "4%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Critiques",
+          "old": "4%",
+          "new": "6%",
+          "removed": false
+        },
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "3.5%",
+          "new": "5%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Supérieures",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_SUPERIEURES_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts Magiques",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts de Projectile",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes Sylvestres",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_SYLVESTRES_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes au Crocs Brumeux",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_CROCS_BRUMEUX_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Vitesse d’attaque",
+          "old": "0.2 /s",
+          "new": "0.3 /s",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Vol de vie",
+          "old": "1%",
+          "new": "3%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "3.5%",
+          "new": "5%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes d'Amethyste",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_AMETHYSTE_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "2.5%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes de Voleur",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_VOLEUR_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes de l'Aventurier",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_AVENTURIER_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts Magiques",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts de Projectile",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes de l'Explorateur",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_EXPLORATEUR_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts Magiques",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts de Projectile",
+          "old": "-90%",
+          "new": "-75%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes de la Toile",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_TOILE_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Régénération Mana",
+          "old": "0.2 /s",
+          "new": "0.3 /s",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes de la Tribu",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_TRIBU_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "7",
+          "new": "8",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Vol de vie",
+          "old": "2.5%",
+          "new": "3.5%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes des Bois",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_BOIS_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "2%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Soins Bonus",
+          "old": "4",
+          "new": "5",
+          "removed": false
+        },
+        {
+          "stat": "Mana Max",
+          "old": "4",
+          "new": "5",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes des Bois Sombres",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_BOIS_SOMBRES_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes des Crocs des Bois",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_CROCS_BOIS_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "3.5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Soins Bonus",
+          "old": "5",
+          "new": "6",
+          "removed": false
+        },
+        {
+          "stat": "Mana Max",
+          "old": "6",
+          "new": "8",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes du Pionnier",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_PIONNER_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts Magiques",
+          "old": "-90%",
+          "new": "-50%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "-90%",
+          "new": "-50%",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts de Projectile",
+          "old": "-90%",
+          "new": "-50%",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Bottes en Toile d'Araignée",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:BOTTES_TOILE_ARAIGNEE_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Réduction de Dégâts",
+          "old": "-25%",
+          "new": "-20%",
+          "removed": false
+        },
+        {
+          "stat": "Mana Max",
+          "old": "5",
+          "new": "8",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Ceinture de la Tribu",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:CEINTURE_TRIBU_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Chance Critique",
+          "old": "4%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Stamina Max",
+          "old": "-5",
+          "new": "-2",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Physiques",
+          "old": "3%",
+          "new": "5%",
+          "removed": false
+        },
+        {
+          "stat": "Régénération Stamina",
+          "old": "0.4 /s",
+          "new": "0.5 /s",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Grimoire Occulte",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:GRIMOIRE_OCCULTE_1_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts Magiques",
+          "old": "10%",
+          "new": "15%",
+          "removed": false
+        },
+        {
+          "stat": "Régénération Mana",
+          "old": "nouveau",
+          "new": "0.5 /s",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "7.5%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Manteau des Crocs Brumeux",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:MANTEAU_CROCS_BRUMEUX_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Vitesse d’attaque",
+          "old": "0.2 /s",
+          "new": "0.3 /s",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "4%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Régénération Stamina",
+          "old": "-0.4 /s",
+          "new": "-0.3 /s",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Manteau des Crocs des Bois",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:MANTEAU_CROCS_BOIS_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "6%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Soins Bonus",
+          "old": "3",
+          "new": "5",
+          "removed": false
+        },
+        {
+          "stat": "Dégâts Magiques",
+          "old": "-3.5%",
+          "new": "-2.5%",
+          "removed": false
+        },
+        {
+          "stat": "Mana Max",
+          "old": "6",
+          "new": "8",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Masque de la Toile",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:MASQUE_TOILE_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Vitesse d’attaque",
+          "old": "-0.1 /s",
+          "new": "-0.2 /s",
+          "removed": false
+        },
+        {
+          "stat": "Régénération Mana",
+          "old": "0.6 /s",
+          "new": "1.2 /s",
+          "removed": false
+        },
+        {
+          "stat": "Mana Max",
+          "old": "10",
+          "new": "15",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Masque du Voleur",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:MASQUE_VOLEUR_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts d’attaque",
+          "old": "nouveau",
+          "new": "5",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique",
+          "old": "7.5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Esquive",
+          "old": "4%",
+          "new": "5%",
+          "removed": false
+        },
+        {
+          "stat": "Vol de vie",
+          "old": "-2%",
+          "new": "1%",
+          "removed": false
+        },
+        {
+          "stat": "Santé",
+          "old": "-5",
+          "new": "5",
+          "removed": false
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Orbe Goblinne",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:ORBE_GOBLINNE_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Dégâts Magiques",
+          "old": "4%",
+          "new": "5%",
+          "removed": false
+        },
+        {
+          "stat": "Mana Max",
+          "old": "-10",
+          "new": "-5",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "5%",
+          "new": "retirée",
+          "removed": true
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "category": "Artefacts",
+      "name": "Talisman de la Toile",
+      "keys": [
+        "ACCESSOIRES_ARTEFACTS_P3:TALISMAN_TOILE_P3"
+      ],
+      "changes": [
+        {
+          "stat": "Vitesse d’attaque",
+          "old": "-0.1 /s",
+          "new": "0.1 /s",
+          "removed": false
+        },
+        {
+          "stat": "Hâte d’aptitude",
+          "old": "2%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Magiques",
+          "old": "nouveau",
+          "new": "2%",
+          "removed": false
+        },
+        {
+          "stat": "Santé",
+          "old": "10",
+          "new": "15",
+          "removed": false
+        },
+        {
+          "stat": "Chance Critique de Compétence",
+          "old": "7.5%",
+          "new": "retirée",
+          "removed": true
+        },
+        {
+          "stat": "Dégâts Critiques de Compétence",
+          "old": "-2%",
+          "new": "5%",
+          "removed": false
+        }
+      ]
+    }
+  ]
+}

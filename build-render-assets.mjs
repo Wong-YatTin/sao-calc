@@ -94,6 +94,8 @@ function resolve(t) {
 
 const eqData = JSON.parse(fs.readFileSync("data/equipment.json", "utf8"));
 const wikiData = JSON.parse(fs.readFileSync("data/items.json", "utf8"));
+const customItems = JSON.parse(fs.readFileSync("data/custom-items.json", "utf8"));
+wikiData.push(...customItems.filter((x) => !wikiData.some((y) => y.id === x.id)));
 const map = { eq: {}, wiki: {} };
 const stems = new Set();
 for (const it of Object.values(eqData).flat()) {

@@ -290,7 +290,7 @@ items:[
  {"zh": "廢鐵碎片", "ids": ["i|Scrap Metal Piece"], "en": "Scrap Metal Piece", "fr": null, "src": "shot24"},
  {"zh": "腐化碎片", "ids": ["i|Corrupted Fragment"], "en": "Corrupted Fragment", "fr": null, "src": "shot24"},
  {"zh": "腐化碎片", "ids": ["i|Corrupted Fragment (2)"], "en": "Corrupted Fragment (2)", "fr": null, "src": "shot24"},
- {"zh": "腐化碎片", "ids": ["i|Corrupted Fragment (3)"], "en": "Corrupted Fragment (3)", "fr": null, "src": "shot24"},
+ {"zh": "腐化碎片", "ids": ["i|Corrupted Fragment (3)", "p|2380"], "en": "Corrupted Fragment (3)", "fr": "Fragment Corrompu", "src": "shot24"},
  {"zh": "蜘蛛毒液", "ids": ["i|Spider Venom", "p|2185"], "en": "Spider Venom", "fr": "Venin d’Araignée", "src": "shot24"},
  {"zh": "符文石", "ids": ["i|Runestone", "p|2254"], "en": "Runestone", "fr": "Pierre Runique", "src": "shot24"},
  {"zh": "蜂甲殼", "ids": ["i|Bee Carapace", "p|2251"], "en": "Bee Carapace", "fr": "Carapace d’Abeille", "src": "shot24"},

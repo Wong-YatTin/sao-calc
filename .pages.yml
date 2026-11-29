@@ -1,0 +1,49 @@
+# Pages CMS 設定：後台直接改 GitHub 入面嘅 raw JSON
+# 注意：呢個站載入嘅係 js/data-*.js，所以改完 data/*.json 之後，
+# .github/workflows/rebuild-generated.yml 會自動重新生成 js/data-names.js
+# 同 js/data-equipment-patch.js 並 commit 返去 repo。
+
+media:
+  name: images
+  label: 圖片
+  input: img/cms
+  output: /img/cms
+  categories: [image]
+  rename: safe
+
+content:
+  - name: class_stats
+    label: 職業數值 Lv1–200（Lv19 實測）
+    type: file
+    path: data/class-stats-live.json
+    format: code
+    options:
+      language: json
+
+  - name: equipment_patch
+    label: 裝備改後版本 29/11/2026
+    type: file
+    path: data/equipment-patch-2026-11-29.json
+    format: code
+    options:
+      language: json
+
+  - name: pack_image_decisions
+    label: 圖片比對決定
+    type: file
+    path: data/pack-image-decisions.json
+    format: code
+    options:
+      language: json
+
+  - name: custom_items
+    label: 自訂物品
+    type: file
+    path: data/custom-items.json
+    format: code
+    options:
+      language: json
+
+settings:
+  content:
+    merge: true
