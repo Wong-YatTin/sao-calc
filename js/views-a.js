@@ -142,7 +142,7 @@
     const all = L.t("all");
     const shown = [...selected].slice(0, 2).map((v) => {
       const item = list.find((x) => String(x.v) === v);
-      return L.esc(item ? item.l : v);
+      return L.esc(String(item ? item.l : v).replace(/\s*·\s*.*$/, ""));
     });
     const value = shown.length
       ? shown.join("、") + (selected.size > shown.length ? ` +${selected.size - shown.length}` : "")
