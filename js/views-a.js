@@ -594,9 +594,9 @@
     const rarityChips = rarities.map((r) => ({
       v: r.slug.split(",")[0], l: L.rarityName(r), color: r.color,
     }));
+    const catGroup = chipGroup("cats", L.t("category"), cats.map((c) => ({ v: c.slug, l: L.categoryName(c.slug) })), s.cats);
     const filterPanel = `
       <div class="filter-panel wiki-filters">
-        ${chipGroup("cats", L.t("category"), cats.map((c) => ({ v: c.slug, l: L.categoryName(c.slug) })), s.cats)}
         ${chipRow("rarities", L.t("rarity"), rarityChips, s.rarities)}
       </div>`;
 
@@ -632,10 +632,11 @@
         <p>${L.t("wiki.desc")}</p>
       </div>
 
-      <div class="panel toolbar filter-toolbar">
+      <div class="panel toolbar filter-toolbar wiki-toolbar">
         <div class="toolbar-fields">
           <div class="field grow"><label>${L.t("search")}</label>
             <input type="search" id="wk-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
+          ${catGroup}
           <div class="field"><label>&nbsp;</label>
             <label class="chip${s.hideEquip ? " on" : ""}" style="height:36px" id="wk-hide-equip">
               <input type="checkbox" ${s.hideEquip ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.t("wiki.hideEquip")}

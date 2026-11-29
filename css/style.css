@@ -186,6 +186,13 @@ input[type="search"]::placeholder { color: var(--fg-faint); }
 .filter-menu .chip input { width: auto; min-height: 0; margin: 0; accent-color: var(--accent); }
 .wiki-filters { grid-template-columns: minmax(150px, 200px) 1fr; }
 .wiki-filters .filter-menu { max-height: 180px; }
+/* 圖鑑：搜尋框收窄，分類下拉移上同搜尋同一排 */
+.wiki-toolbar .toolbar-fields { align-items: flex-end; }
+.wiki-toolbar .toolbar-fields .grow { flex: 0 1 220px; min-width: 150px; }
+.wiki-toolbar input[type="search"] { min-height: 32px; padding: 6px 9px; }
+.wiki-toolbar .toolbar-fields .filter-group { flex: 0 1 200px; }
+.wiki-toolbar .filter-panel { grid-template-columns: 1fr; }
+.wiki-toolbar .filter-menu { max-height: 180px; }
 .filter-group.inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .filter-label {
   font-size: 11px; color: var(--fg-faint); text-transform: uppercase;
@@ -597,6 +604,7 @@ table.tot td.v.neg { color: var(--bad); }
   .toolbar { padding: 10px; gap: 8px; }
   .toolbar .grow { flex: 1 1 100%; min-width: 0; }
   .field { flex: 1 1 100%; }
+  .wiki-filters, .wiki-toolbar .toolbar-fields .grow, .wiki-toolbar .toolbar-fields .filter-group { flex: 1 1 100%; width: auto; }
   .wiki-filters { grid-template-columns: 1fr; }
   /* iOS 輸入框字體 < 16px 會自動放大頁面 */
   input, select, textarea { font-size: 16px; min-height: 42px; }
