@@ -3,7 +3,8 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 
 /* 由 data/class-stats/*.csv 重新生成 class-stats-live.json + data-names.js。
-   CSV 先係源頭：行 = 等級 1–200，欄 = 19 個屬性，純數字（百分比唔寫 %）。 */
+   CSV 先係源頭，但只記玩家實測／確認值：行 = 等級 1–200，欄 = 19 個屬性。
+   空白／- = 未確認（唔係 0），嗰級唔會寫入 classStatsLive，交返 ref/classes.js 做未驗證參考值。 */
 const ROOT = process.cwd();
 const SRC_DIR = path.join(ROOT, "data/class-stats");
 const JSON_PATH = path.join(ROOT, "data/class-stats-live.json");
@@ -42,39 +43,47 @@ for (const cls of CLASSES) {
     if (!Number.isInteger(lv) || lv < 1 || lv > MAX_LEVEL) {
       throw new Error(`${cls}.csv row ${row}: level must be 1..${MAX_LEVEL}`);
     }
-    levels[String(lv)] = STATS.map((stat, i) => {
+    const confirmed = [];
+    for (let i = 0; i < STATS.length; i++) {
       const raw = cols[i + 1];
-      const value = raw === "" || raw === "-" ? 0 : Number(raw);
+      if (raw === "" || raw === "-") continue;
+      const value = Number(raw);
       if (!Number.isFinite(value)) {
-        throw new Error(`${cls}.csv row ${row} (${stat}): invalid number "${raw}"`);
+        throw new Error(`${cls}.csv row ${row} (${STATS[i]}): invalid number "${raw}"`);
       }
-      return [stat, value];
-    });
+      confirmed.push([STATS[i], value]);
+    }
+    if (confirmed.length) levels[String(lv)] = confirmed;
   }
   for (let lv = 1; lv <= MAX_LEVEL; lv++) {
-    if (!levels[String(lv)]) throw new Error(`${cls}.csv: missing Lv${lv}`);
+    if (!lines.some((line) => line.trim() && Number(line.split(",")[0].trim()) === lv)) {
+      throw new Error(`${cls}.csv: missing Lv${lv}`);
+    }
   }
   classes[cls] = levels;
 }
 
-/* 保留原有 metadata，只換 classes；輸出維持每級一行，方便 diff。 */
+/* 保留原有 metadata，更新描述；只輸出有確認值嘅等級，未確認等級交返 ref/classes.js。 */
 const meta = Object.fromEntries(Object.entries(current).filter(([k]) => k !== "classes"));
+meta.source = "User-confirmed in-game snapshots only; levels absent here fall back to ref/classes.js (unverified Argo reference)";
+meta.note = "CSV keeps Lv1-200 rows as a skeleton. Blank or - means unconfirmed, not 0; only confirmed levels are exported. activeMaxLevel is the current cap (20). Run `node build-class-stats.mjs` after editing.";
 const out = ["{"];
 for (const [k, v] of Object.entries(meta)) out.push(`  ${JSON.stringify(k)}: ${JSON.stringify(v)},`);
 out.push('  "classes": {');
 CLASSES.forEach((cls, ci) => {
   out.push(`    ${JSON.stringify(cls)}: {`);
-  for (let lv = 1; lv <= MAX_LEVEL; lv++) {
-    const comma = lv === MAX_LEVEL ? "" : ",";
-    out.push(`      ${JSON.stringify(String(lv))}: ${JSON.stringify(classes[cls][String(lv)])}${comma}`);
-  }
+  const levels = Object.keys(classes[cls]).sort((a, b) => Number(a) - Number(b));
+  levels.forEach((lv, li) => {
+    out.push(`      ${JSON.stringify(lv)}: ${JSON.stringify(classes[cls][lv])}${li === levels.length - 1 ? "" : ","}`);
+  });
   out.push(`    }${ci === CLASSES.length - 1 ? "" : ","}`);
 });
 out.push("  }");
 out.push("}");
 fs.writeFileSync(JSON_PATH, out.join("\n") + "\n", "utf8");
 
-console.log(`wrote ${CLASSES.length} classes × ${MAX_LEVEL} levels to data/class-stats-live.json`);
+const confirmedCount = CLASSES.reduce((n, cls) => n + Object.keys(classes[cls]).length, 0);
+console.log(`wrote ${confirmedCount} confirmed level snapshots to data/class-stats-live.json`);
 execFileSync(process.execPath, ["build-names.mjs"], { cwd: ROOT, stdio: "inherit" });
 
 if (!process.argv.includes("--no-bump")) {
