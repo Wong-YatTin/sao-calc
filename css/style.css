@@ -184,6 +184,10 @@ input[type="search"]::placeholder { color: var(--fg-faint); }
 .filter-menu .chips { margin-top: 6px; }
 .filter-menu .chip { font-size: 12px; padding: 4px 9px; }
 .filter-menu .chip input { width: auto; min-height: 0; margin: 0; accent-color: var(--accent); }
+/* 裝備頁：搜尋框同下拉選單按視覺比例微調 */
+.filter-toolbar:not(.wiki-toolbar) .toolbar-fields .grow { flex: 1 1 300px; min-width: 180px; max-width: 420px; }
+.filter-toolbar:not(.wiki-toolbar) input[type="search"] { min-height: 32px; padding: 6px 9px; }
+.filter-toolbar:not(.wiki-toolbar) .filter-menu { max-height: 180px; }
 .wiki-filters { grid-template-columns: minmax(150px, 200px) 1fr; }
 .wiki-filters .filter-menu { max-height: 180px; }
 /* 圖鑑：搜尋框收窄，分類下拉移上同搜尋同一排 */
