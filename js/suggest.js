@@ -154,9 +154,11 @@
   function showFor(input) {
     const q = input.value;
     if (!q.trim() || q.length < 1) { hide(); return; }
+    const target = TARGETS.find(([sel]) => input.matches(sel));
+    const kind = target && target[1];
     const ranked = build()
       .map((e) => ({ e, s: score(q, e.fields) }))
-      .filter((x) => x.s > 0)
+      .filter((x) => x.s > 0 && (!kind || x.e.kind === kind))
       .sort((a, b) => b.s - a.s || a.e.label.localeCompare(b.e.label))
       .slice(0, 8)
       .map((x) => x.e);
