@@ -184,6 +184,14 @@ input[type="search"]::placeholder { color: var(--fg-faint); }
 .filter-menu .chips { margin-top: 6px; }
 .filter-menu .chip { font-size: 12px; padding: 4px 9px; }
 .filter-menu .chip input { width: auto; min-height: 0; margin: 0; accent-color: var(--accent); }
+.wiki-filters { grid-template-columns: minmax(150px, 200px) 1fr; }
+.wiki-filters .filter-menu { max-height: 180px; }
+.filter-group.inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.filter-label {
+  font-size: 11px; color: var(--fg-faint); text-transform: uppercase;
+  letter-spacing: .06em; white-space: nowrap;
+}
+.filter-group.inline .chips { flex: 1; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
@@ -589,6 +597,7 @@ table.tot td.v.neg { color: var(--bad); }
   .toolbar { padding: 10px; gap: 8px; }
   .toolbar .grow { flex: 1 1 100%; min-width: 0; }
   .field { flex: 1 1 100%; }
+  .wiki-filters { grid-template-columns: 1fr; }
   /* iOS 輸入框字體 < 16px 會自動放大頁面 */
   input, select, textarea { font-size: 16px; min-height: 42px; }
   .chip { padding: 6px 10px; font-size: 12px; }

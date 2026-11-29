@@ -150,19 +150,31 @@
     return `${L.esc(label)}：<b>${value}</b>`;
   }
 
-  function chipGroup(key, label, list, selected, wide) {
-    let h = `<details class="filter-group${wide ? " wide" : ""}" data-fgroup="${key}"${OPEN_FILTERS.has(key) ? " open" : ""}>
-      <summary class="filter-summary">${filterSummary(label, list, selected)}<span class="filter-caret">▾</span></summary>
-      <div class="filter-menu">
-        <button type="button" class="chip${selected.size === 0 ? " on" : ""}" data-fall="${key}">${L.esc(L.t("all"))}</button>
-        <div class="chips">`;
+  function chipItems(key, list, selected) {
+    let h = `<button type="button" class="chip${selected.size === 0 ? " on" : ""}" data-fall="${key}">${L.esc(L.t("all"))}</button>`;
     for (const item of list) {
       const v = String(item.v);
       h += `<label class="chip${selected.has(v) ? " on" : ""}"><input type="checkbox" data-fchip="${key}" data-val="${L.esc(v)}"${selected.has(v) ? " checked" : ""}>${
         item.color ? `<i style="background:${L.esc(item.color)}"></i>` : ""
       }${L.esc(item.l)}</label>`;
     }
-    return h + `</div></div></details>`;
+    return h;
+  }
+
+  function chipGroup(key, label, list, selected, wide) {
+    return `<details class="filter-group${wide ? " wide" : ""}" data-fgroup="${key}"${OPEN_FILTERS.has(key) ? " open" : ""}>
+      <summary class="filter-summary">${filterSummary(label, list, selected)}<span class="filter-caret">▾</span></summary>
+      <div class="filter-menu">
+        <div class="chips">${chipItems(key, list, selected)}</div>
+      </div></details>`;
+  }
+
+  /* 少量選項直接攤平顯示，唔使再撳開下拉 */
+  function chipRow(key, label, list, selected) {
+    return `<div class="filter-group inline" data-fgroup="${key}">
+      <span class="filter-label">${L.esc(label)}</span>
+      <div class="chips">${chipItems(key, list, selected)}</div>
+    </div>`;
   }
 
   function bindChips(root, state, rerender) {
@@ -583,9 +595,9 @@
       v: r.slug.split(",")[0], l: L.rarityName(r), color: r.color,
     }));
     const filterPanel = `
-      <div class="filter-panel">
+      <div class="filter-panel wiki-filters">
         ${chipGroup("cats", L.t("category"), cats.map((c) => ({ v: c.slug, l: L.categoryName(c.slug) })), s.cats)}
-        ${chipGroup("rarities", L.t("rarity"), rarityChips, s.rarities)}
+        ${chipRow("rarities", L.t("rarity"), rarityChips, s.rarities)}
       </div>`;
 
     const body = rows.map((x) => {
