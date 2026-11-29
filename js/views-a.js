@@ -81,20 +81,35 @@
   };
 
   const st = {
-    eq: { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "", sort: { k: "name", d: 1 } },
-    wiki: { q: "", rarity: "", cat: "", hideEquip: false, sort: { k: "name", d: 1 } },
+    /* 每組都是 Set：組內 OR、組間 AND */
+    eq: {
+      q: "", slots: new Set(), rarities: new Set(), classes: new Set(),
+      tiers: new Set(), attrs: new Set(), lvMin: "", sort: { k: "name", d: 1 },
+    },
+    wiki: {
+      q: "", rarities: new Set(), cats: new Set(), hideEquip: false,
+      sort: { k: "name", d: 1 },
+    },
   };
   window.ViewState = window.ViewState || {};
   window.ViewState.eq = st.eq;
   window.ViewState.wiki = st.wiki;
 
-  /* 支援以 #/equipment?attr=... 直接開啟篩選結果 */
+  /* 支援 #/equipment?attr=...&rarity=... 直接開啟多項篩選結果 */
   (function seedEqFilter() {
     const h = location.hash || "";
     const i = h.indexOf("?");
     if (i < 0) return;
     const p = new URLSearchParams(h.slice(i + 1));
-    if (p.has("attr")) st.eq.attr = p.get("attr");
+    const seed = {
+      slot: st.eq.slots, rarity: st.eq.rarities, cls: st.eq.classes,
+      tier: st.eq.tiers, attr: st.eq.attrs,
+    };
+    for (const [key, set] of Object.entries(seed)) {
+      for (const raw of p.getAll(key)) {
+        for (const v of raw.split(",")) if (v) set.add(v);
+      }
+    }
   })();
 
   /* ---------- 通用 ---------- */
@@ -120,14 +135,52 @@
       : base;
   }
 
-  function options(list, cur, allLabel) {
-    let h = `<option value="">${L.esc(allLabel)}</option>`;
-    for (const v of list) {
-      const val = typeof v === "string" ? v : v.v;
-      const lab = typeof v === "string" ? v : v.l;
-      h += `<option value="${L.esc(val)}"${String(val) === String(cur) ? " selected" : ""}>${L.esc(lab)}</option>`;
+  /* ---------- 多選篩選：每組一堆可切換的 chip ---------- */
+  function chipGroup(key, label, list, selected, wide) {
+    const allLabel = L.t("all");
+    let h = `<div class="filter-group${wide ? " wide" : ""}" data-fgroup="${key}">
+      <div class="filter-label">${L.esc(label)}</div>
+      <div class="chips">
+        <button type="button" class="chip${selected.size === 0 ? " on" : ""}" data-fall="${key}">${L.esc(allLabel)}</button>`;
+    for (const item of list) {
+      const v = String(item.v);
+      h += `<button type="button" class="chip${selected.has(v) ? " on" : ""}" data-fchip="${key}" data-val="${L.esc(v)}" aria-pressed="${selected.has(v)}">${
+        item.color ? `<i style="background:${L.esc(item.color)}"></i>` : ""
+      }${L.esc(item.l)}</button>`;
     }
-    return h;
+    return h + `</div></div>`;
+  }
+
+  function bindChips(root, state, rerender) {
+    const keepScroll = () => {
+      const tops = {};
+      root.querySelectorAll("[data-fgroup]").forEach((g) => {
+        const box = g.querySelector(".chips");
+        if (box) tops[g.dataset.fgroup] = box.scrollTop;
+      });
+      rerender();
+      root.querySelectorAll("[data-fgroup]").forEach((g) => {
+        const top = tops[g.dataset.fgroup];
+        const box = g.querySelector(".chips");
+        if (box && top != null) box.scrollTop = top;
+      });
+    };
+    root.querySelectorAll("[data-fchip]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const set = state[b.dataset.fchip];
+        if (!set) return;
+        const v = b.dataset.val;
+        if (set.has(v)) set.delete(v); else set.add(v);
+        keepScroll();
+      });
+    });
+    root.querySelectorAll("[data-fall]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const set = state[b.dataset.fall];
+        if (set) set.clear();
+        keepScroll();
+      });
+    });
   }
 
   function sortRows(rows, s, getters) {
@@ -268,13 +321,20 @@
           || L.norm(x.type).includes(q) || L.norm(x.mmo_key).includes(q);
       });
     }
-    if (s.slot) rows = rows.filter((x) => (x._slots || [x.slot]).includes(s.slot));
-    if (s.rarity) rows = rows.filter((x) => x.rarity === s.rarity);
-    if (s.tier) rows = rows.filter((x) => String(x.tier) === s.tier);
-    if (s.cls) rows = rows.filter((x) => L.itemClassMatches(x, s.cls));
+    if (s.slots.size) {
+      const wanted = s.slots;
+      rows = rows.filter((x) => (x._slots || [x.slot]).some((v) => wanted.has(v)));
+    }
+    if (s.rarities.size) rows = rows.filter((x) => s.rarities.has(x.rarity));
+    if (s.tiers.size) rows = rows.filter((x) => s.tiers.has(String(x.tier)));
+    if (s.classes.size) {
+      const wanted = [...s.classes];
+      rows = rows.filter((x) => wanted.some((c) => L.itemClassMatches(x, c)));
+    }
     if (s.lvMin) rows = rows.filter((x) => (x._p.level ?? 0) >= Number(s.lvMin));
-    if (s.attr) {
-      rows = rows.filter((x) => eqStats(x).some((z) => z.key === s.attr && z.value != null));
+    if (s.attrs.size) {
+      const wanted = s.attrs;
+      rows = rows.filter((x) => eqStats(x).some((z) => z.value != null && wanted.has(z.key)));
     }
 
     const getters = {
@@ -302,6 +362,19 @@
       </tr>`;
     }).join("");
 
+    const eqRarityChips = rarities.map((r) => {
+      const d = L.eqRarity(r);
+      return { v: r, l: L.isZh() ? d.zh : d.en, color: d.color };
+    });
+    const filterPanel = `
+      <div class="panel filter-panel">
+        ${chipGroup("slots", L.t("slot"), slots, s.slots)}
+        ${chipGroup("rarities", L.t("rarity"), eqRarityChips, s.rarities)}
+        ${chipGroup("tiers", L.t("tier"), tiers, s.tiers)}
+        ${chipGroup("classes", L.t("class"), classes.map((c) => ({ v: c, l: L.className(c) })), s.classes)}
+        ${chipGroup("attrs", L.t("eq.attr"), attrs, s.attrs, true)}
+      </div>`;
+
     return `
       <div class="view-head">
         <h1>${L.t("eq.title")}</h1>
@@ -311,14 +384,10 @@
       <div class="panel toolbar">
         <div class="field grow"><label>${L.t("search")}</label>
           <input type="search" id="eq-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
-        <div class="field"><label>${L.t("slot")}</label><select id="eq-slot">${options(slots, s.slot, L.t("all"))}</select></div>
-        <div class="field"><label>${L.t("rarity")}</label><select id="eq-rarity">${options(rarities.map(r => ({ v: r, l: L.isZh() ? L.eqRarity(r).zh : L.eqRarity(r).en })), s.rarity, L.t("all"))}</select></div>
-        <div class="field"><label>${L.t("tier")}</label><select id="eq-tier">${options(tiers, s.tier, L.t("all"))}</select></div>
-        <div class="field"><label>${L.t("class")}</label><select id="eq-cls">${options(classes.map(c => ({ v: c, l: L.className(c) })), s.cls, L.t("all"))}</select></div>
-        <div class="field"><label>${L.t("eq.attr")}</label><select id="eq-attr">${options(attrs, s.attr, L.t("eq.anyAttr"))}</select></div>
         <div class="field"><label>${L.t("levelMin")}</label><input type="number" id="eq-lv" min="0" max="200" value="${L.esc(s.lvMin)}" style="width:110px"></div>
         <div class="field"><label>&nbsp;</label><button class="btn sub" id="eq-reset" type="button">${L.t("reset")}</button></div>
       </div>
+      ${filterPanel}
 
       <p class="count-line">${L.t("showing")} <b>${rows.length}</b> ${L.t("of")} <b>${all.length}</b> ${L.t("entries")} · ${L.t("sortHint")} · ${L.t("clickRow")}</p>
 
@@ -356,15 +425,15 @@
         timer = setTimeout(() => { s.q = q.value; rerender(); refocus("#eq-q"); }, 260);
       });
     }
-    bindSel(root, "#eq-slot", (v) => (s.slot = v));
-    bindSel(root, "#eq-rarity", (v) => (s.rarity = v));
-    bindSel(root, "#eq-tier", (v) => (s.tier = v));
-    bindSel(root, "#eq-cls", (v) => (s.cls = v));
-    bindSel(root, "#eq-attr", (v) => (s.attr = v));
+    bindChips(root, s, rerender);
     const lv = root.querySelector("#eq-lv");
     if (lv) lv.addEventListener("change", () => { s.lvMin = lv.value; rerender(); });
     const rs = root.querySelector("#eq-reset");
-    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", slot: "", rarity: "", cls: "", tier: "", lvMin: "", attr: "" }); rerender(); });
+    if (rs) rs.addEventListener("click", () => {
+      s.q = ""; s.lvMin = "";
+      for (const k of ["slots", "rarities", "classes", "tiers", "attrs"]) s[k].clear();
+      rerender();
+    });
 
     bindSort(root, s, rerender);
 
@@ -377,12 +446,6 @@
     });
   };
 
-  function bindSel(root, sel, set) {
-    const el = root.querySelector(sel);
-    if (el) el.addEventListener("change", () => { set(el.value); rerenderEq(); });
-  }
-
-  function rerenderEq() { window.__rerender && window.__rerender(); }
   function refocus(sel) {
     const el = document.querySelector(sel);
     if (el) { el.focus(); const v = el.value; el.value = ""; el.value = v; }
@@ -478,8 +541,11 @@
           || L.norm(x.mmo_key).includes(q);
       });
     }
-    if (s.rarity) rows = rows.filter((x) => x.rarity === s.rarity);
-    if (s.cat) rows = rows.filter((x) => x.category === s.cat);
+    if (s.rarities.size) {
+      const wanted = s.rarities;
+      rows = rows.filter((x) => wanted.has(String(x.rarity).split(",")[0]));
+    }
+    if (s.cats.size) rows = rows.filter((x) => s.cats.has(x.category));
     if (s.hideEquip) rows = rows.filter((x) => !EQUIP_CATS.has(x.category));
 
     const getters = {
@@ -491,13 +557,14 @@
     };
     rows = sortRows(rows, s, getters);
 
-    const chips = [
-      `<button class="chip${s.rarity === "" ? " on" : ""}" data-rar="">${L.esc(L.t("all"))}</button>`,
-      ...rarities.map((r) => {
-        const primary = r.slug.split(",")[0];
-        return `<button class="chip${s.rarity === primary ? " on" : ""}" data-rar="${L.esc(primary)}"><i style="background:${r.color}"></i>${L.esc(L.rarityName(r))}</button>`;
-      }),
-    ].join("");
+    const rarityChips = rarities.map((r) => ({
+      v: r.slug.split(",")[0], l: L.rarityName(r), color: r.color,
+    }));
+    const filterPanel = `
+      <div class="panel filter-panel">
+        ${chipGroup("cats", L.t("category"), cats.map((c) => ({ v: c.slug, l: L.categoryName(c.slug) })), s.cats)}
+        ${chipGroup("rarities", L.t("rarity"), rarityChips, s.rarities)}
+      </div>`;
 
     const body = rows.map((x) => {
       const sub = [L.itemSubName("wiki", x), x.mmo_key].filter(Boolean).join(" · ");
@@ -534,16 +601,13 @@
       <div class="panel toolbar">
         <div class="field grow"><label>${L.t("search")}</label>
           <input type="search" id="wk-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
-        <div class="field"><label>${L.t("category")}</label>
-          <select id="wk-cat">${options(cats.map((c) => ({ v: c.slug, l: L.categoryName(c.slug) })), s.cat, L.t("all"))}</select></div>
         <div class="field"><label>&nbsp;</label>
           <label class="chip${s.hideEquip ? " on" : ""}" style="height:36px" id="wk-hide-equip">
             <input type="checkbox" ${s.hideEquip ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.t("wiki.hideEquip")}
           </label></div>
         <div class="field"><label>&nbsp;</label><button class="btn sub" id="wk-reset" type="button">${L.t("reset")}</button></div>
       </div>
-
-      <div class="chips" style="margin-bottom:12px">${chips}</div>
+      ${filterPanel}
 
       <p class="count-line">${L.t("showing")} <b>${rows.length}</b> ${L.t("of")} <b>${all.length}</b> ${L.t("entries")} · ${L.t("sortHint")} · ${L.t("clickRow")}</p>
 
@@ -579,15 +643,14 @@
         timer = setTimeout(() => { s.q = q.value; rerender(); refocus("#wk-q"); }, 260);
       });
     }
-    const cat = root.querySelector("#wk-cat");
-    if (cat) cat.addEventListener("change", () => { s.cat = cat.value; rerender(); });
+    bindChips(root, s, rerender);
     const he = root.querySelector("#wk-hide-equip");
     if (he) he.addEventListener("click", (e) => { e.preventDefault(); s.hideEquip = !s.hideEquip; rerender(); });
     const rs = root.querySelector("#wk-reset");
-    if (rs) rs.addEventListener("click", () => { Object.assign(s, { q: "", rarity: "", cat: "", hideEquip: false }); rerender(); });
-
-    root.querySelectorAll("[data-rar]").forEach((b) => {
-      b.addEventListener("click", () => { s.rarity = b.dataset.rar; rerender(); });
+    if (rs) rs.addEventListener("click", () => {
+      s.q = ""; s.hideEquip = false;
+      s.rarities.clear(); s.cats.clear();
+      rerender();
     });
 
     bindSort(root, s, rerender);
@@ -638,5 +701,5 @@
     L.openModal(h);
   }
 
-  V._helpers = { options, sortRows, th, statChips, rarityBadge, eqRarityBadge, tierBadge, itemIcon, uniq, bindSort, refocus };
+  V._helpers = { chipGroup, bindChips, sortRows, th, statChips, rarityBadge, eqRarityBadge, tierBadge, itemIcon, uniq, bindSort, refocus };
 })();
