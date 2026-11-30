@@ -87,7 +87,13 @@ function resolve(t) {
   const mat = String(t.material ?? "").replace(/^minecraft:/i, "").toLowerCase();
   if (mat && c > 0) {
     const e = idx.vanilla[mat]?.e;
-    if (e) { let found = null; for (const [n, l] of e) if (n <= c) found = l; if (found) return found; }
+    /* banana_pack/* 係第三方 retexture pack 嘅 vanilla 造型，唔係本遊戲 item model。
+       舊 logic 直接拎「最後一個 n <= cmd」：自訂 item 嘅 cmd 好大（例如 PAPER 37112）
+       就會命中 paper>=24412 -> banana_pack/hat，令大量 P4 飾品全部變香蕉頭盔。
+       跳過呢啲 reskin stem，改揀下一個合適嘅 vanilla entry；冇就 return null，
+       等 itemIconInfo 行去 fallback / 本地圖，而唔係畫錯圖。 */
+    const ok = (l) => !String(l).startsWith("banana_pack/");
+    if (e) { let found = null; for (const [n, l] of e) if (n <= c && ok(l)) found = l; if (found) return found; }
   }
   return null;
 }
