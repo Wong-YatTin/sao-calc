@@ -1,0 +1,127 @@
+/* ============================================================
+   builds — 社群配裝頁
+   ============================================================ */
+
+/* 章節編號：全站原本寫死 / 05，配裝係第 06 章 */
+#app[data-ch="06"] .view-head::after { content: attr(data-floor-label) " 06 / 06"; }
+
+.builds-toolbar .toolbar-fields select { min-height: 32px; padding: 6px 9px; }
+.builds-toolbar .toolbar-fields .field { flex: 0 1 168px; }
+.builds-classrow {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line);
+}
+
+/* ---------- grid ---------- */
+.build-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.build-card {
+  position: relative;
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 15px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.build-card::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 3px; height: 100%;
+  background: var(--cc, var(--line-str)); opacity: .8;
+}
+.build-card:hover { border-color: var(--line-str); background: var(--panel-2, var(--panel)); }
+.build-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.build-card h3 { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.build-author { margin: 0; font-size: 11.5px; color: var(--fg-faint); }
+.build-excerpt {
+  margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--fg-dim);
+  white-space: pre-line; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* ---------- 卡片頂列 ---------- */
+.build-card-top {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-family: var(--mono, monospace); font-size: 10.5px; letter-spacing: .05em;
+}
+.build-class {
+  color: var(--cc); border: 1px solid var(--cc); padding: 1px 6px;
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.build-floor { color: var(--brass, #C9A45C); border: 1px solid var(--brass, #C9A45C); padding: 1px 5px; }
+.build-mode { color: var(--fg-dim); border: 1px solid var(--line-str); padding: 1px 5px; }
+
+/* ---------- 職業色 ---------- */
+.c-archer         { --cc: #7EE0A3; }
+.c-assassin       { --cc: #B49CFF; }
+.c-guerrier       { --cc: #F08A7A; }
+.c-mage           { --cc: #5BC8E8; }
+.c-martial_artist { --cc: #F2C14E; }
+.c-shaman         { --cc: #6FD3C0; }
+.c-none           { --cc: #8A9AAE; }
+
+/* ---------- 卡內圖示 / 標籤 ---------- */
+.build-icons { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.build-icons .item-icon { width: 30px; height: 30px; }
+.build-more { font-family: var(--mono, monospace); font-size: 10.5px; color: var(--fg-faint); padding-left: 2px; }
+.build-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.build-tag {
+  font-family: var(--mono, monospace); font-size: 10.5px; letter-spacing: .03em;
+  color: var(--fg-dim); background: var(--bg-soft);
+  border: 1px solid var(--line); padding: 1px 6px;
+}
+
+/* ---------- 詳情 ---------- */
+.build-emblem {
+  width: 56px; height: 56px; flex: none; display: grid; place-items: center;
+  background: var(--cc); color: #0B1420;
+  font-family: "Noto Serif TC", "SimSun", serif; font-size: 26px; font-weight: 700;
+}
+.build-detail h2 { margin: 0 0 6px; font-size: 21px; line-height: 1.3; overflow-wrap: anywhere; }
+.build-detail .detail-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; color: var(--fg-dim); }
+.build-desc {
+  margin: 0 0 4px; font-size: 13px; line-height: 1.6; color: var(--fg-dim);
+  white-space: pre-line; overflow-wrap: anywhere;
+  border-left: 2px solid var(--line-str); padding-left: 10px;
+}
+.build-detail h3.sec { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-faint); }
+.build-eq { border-top: 1px solid var(--line); }
+.build-eq-row {
+  display: grid; grid-template-columns: 76px 32px minmax(0, 1fr) auto;
+  gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line);
+}
+.build-slot { font-family: var(--mono, monospace); font-size: 10.5px; letter-spacing: .06em; color: var(--fg-faint); text-transform: uppercase; }
+.build-eq-name { font-size: 13px; overflow-wrap: anywhere; }
+.build-orig { display: block; font-size: 11px; color: var(--fg-faint); }
+.build-eq-badges { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
+
+.build-tree { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.build-tree:last-child { border-bottom: 0; }
+.build-tree-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.build-tree-head b { font-size: 13px; }
+.build-tree-head .muted { font-size: 11px; }
+.build-nodes { display: flex; flex-wrap: wrap; gap: 4px; }
+.build-node {
+  font-size: 11.5px; color: var(--fg-dim); background: var(--bg-soft);
+  border: 1px solid var(--line); padding: 1px 7px;
+}
+.build-src { margin: 18px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-family: var(--mono, monospace); font-size: 10.5px; color: var(--fg-faint); }
+.build-src a { color: var(--accent); }
+
+@media (max-width: 560px) {
+  .build-grid { grid-template-columns: 1fr; }
+  .builds-toolbar .toolbar-fields {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .builds-toolbar .toolbar-fields .field { flex: none; min-width: 0; }
+  .builds-toolbar .toolbar-fields .field.grow { grid-column: 1 / -1; }
+  .builds-classrow { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .builds-classrow .chips { flex-wrap: nowrap; }
+  .builds-classrow .chip { flex: none; }
+  .build-eq-row { grid-template-columns: 64px 30px minmax(0, 1fr); }
+  .build-eq-badges { grid-column: 1 / -1; justify-content: flex-start; padding-left: 2px; }
+}

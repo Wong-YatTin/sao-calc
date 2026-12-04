@@ -7,10 +7,18 @@ on:
       - data/equipment-patch-2026-11-29.json
       - data/pack-image-decisions.json
       - data/custom-items.json
+  schedule:
+    # 每 3 小時（UTC :00）檢查一次配裝 API；冇新資料時 build-builds.mjs 輸出
+    # 完全不變，diff 為空就唔會 commit，所以唔會製造無意義嘅 commit。
+    - cron: "0 */3 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: rebuild-generated
+  cancel-in-progress: false
 
 jobs:
   rebuild:
@@ -29,9 +37,12 @@ jobs:
           node build-custom-items.mjs
           node build-pack-image-force.mjs
 
+      - name: Refresh community builds snapshot
+        run: node build-builds.mjs
+
       - name: Bump cache version when generated data changed
         run: |
-          if git diff --quiet -- data/class-stats-live.json js/data-names.js js/data-equipment-patch.js js/data-custom-items.js js/data-pack-image-force.js; then
+          if git diff --quiet -- data/class-stats-live.json js/data-names.js js/data-equipment-patch.js js/data-custom-items.js js/data-pack-image-force.js js/data-builds.js; then
             echo "No generated changes"
           else
             node bump-cache-version.mjs
@@ -41,7 +52,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html data/class-stats-live.json js/data-names.js js/data-equipment-patch.js js/data-custom-items.js js/data-pack-image-force.js
+          git add index.html data/class-stats-live.json js/data-names.js js/data-equipment-patch.js js/data-custom-items.js js/data-pack-image-force.js js/data-builds.js
           if git diff --cached --quiet; then
             echo "No generated changes"
           else
