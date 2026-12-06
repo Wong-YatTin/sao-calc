@@ -53,6 +53,7 @@
           _p: L.parseLore(it.lore),
           _tp: L.parseTooltipLore(it),
         });
+        row._cs = detailStatsFromLore(row);
         EQ_ALL.push(row);
         if (!isDuplicateSlot) fingerprints.set(it.key, { fp, row });
       });
@@ -119,7 +120,7 @@
   function eqStats(x) {
     const seen = new Set();
     const out = [];
-    for (const z of [...(x._p ? x._p.stats : []), ...(x._tp ? x._tp.stats : [])]) {
+    for (const z of [...(x._p ? x._p.stats : []), ...(x._tp ? x._tp.stats : []), ...(x._cs || [])]) {
       const k = z.key + "|" + (z.setAt || "");
       if (seen.has(k)) continue;
       seen.add(k);
@@ -297,8 +298,68 @@
     return [];
   }
 
+  /* Detail-only: rebuild parsed stats in tooltip order, including set-bonus
+     continuation lines that parseLore() would otherwise classify as flavour. */
+  function detailStatsFromLore(item) {
+    const out = [];
+    const contRe = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:%)?(?:\/s)?\s+\S/;
+    let curSetAt = 0;
+    for (const line of tooltipLines(item)) {
+      const m = line.match(/^\[(\d+)\]/);
+      if (m) {
+        curSetAt = parseInt(m[1], 10);
+        const sp = L.parseLore([line]).stats[0];
+        if (sp && sp.value != null) out.push(sp);
+        continue;
+      }
+      if (curSetAt && contRe.test(line)) {
+        const sp = L.parseLore([`[${curSetAt}] ${line}`]).stats[0];
+        if (sp && sp.value != null) out.push(sp);
+        continue;
+      }
+      if (line.indexOf(":") > -1) {
+        const sp = L.parseLore([line]).stats[0];
+        if (sp && sp.value != null) out.push(sp);
+      }
+      curSetAt = 0;
+    }
+    return out;
+  }
+
+  /* Detail-only: keep only genuine flavour lines for the 背景文字 section.
+     Drop lines that the detail tables already render as attributes: bar-prefixed
+     stat lines, set-bonus continuation lines after a [n] line, and colon stats. */
+  function detailFlavorLines(item, flavor) {
+    const contRe = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:%)?(?:\/s)?\s+\S/;
+    const barRe = /^[┃│┆┇╎╏┊┋|]/;
+    const attr = new Set();
+    let curSetAt = 0;
+    for (const line of tooltipLines(item)) {
+      if (/^\[(\d+)\]/.test(line)) { curSetAt = 1; attr.add(line); continue; }
+      if (curSetAt && contRe.test(line)) { attr.add(line); continue; }
+      if (barRe.test(line)) { attr.add(line); curSetAt = 0; continue; }
+      if (line.indexOf(":") > -1 && L.parseLore([line]).stats.some((s) => s.value != null)) attr.add(line);
+      curSetAt = 0;
+    }
+    return (flavor || []).filter((x) => !attr.has(String(x || "").replace(/§./g, "").trim()));
+  }
+
   function loreLinesHtml(item) {
-    const lines = tooltipLines(item).map((x) => L.loreLineInfo(x)).filter((x) => x.raw);
+    const rawLines = tooltipLines(item);
+    const setCont = {};
+    let curSetAt = 0;
+    const contRe = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:%)?(?:\/s)?\s+\S/;
+    rawLines.forEach((line, i) => {
+      const m = line.match(/^\[(\d+)\]/);
+      if (m) { curSetAt = parseInt(m[1], 10); return; }
+      if (curSetAt && contRe.test(line)) { setCont[i] = curSetAt; return; }
+      curSetAt = 0;
+    });
+    const lines = rawLines.map((x, i) => {
+      const info = L.loreLineInfo(x);
+      if (setCont[i]) { info.kind = "setAttr"; info.setAt = setCont[i]; }
+      return info;
+    }).filter((x) => x.raw);
     if (!lines.length) return "";
     const zhMode = L.isZh();
     let h = `<h3 class="sec">${L.esc(L.t("eq.loreLines"))}</h3><table class="kv lore-lines${zhMode ? "" : " en"}"><thead><tr>
@@ -314,6 +375,21 @@
       else if (ln.kind === "class") parsed = `${L.esc(L.t("eq.reqClass"))}: ${L.esc(ln.value)}`;
       else if (ln.kind === "flag") parsed = L.esc(ln.value === "Two-Handed" ? L.t("eq.twoHand") : ln.value === "Rune Slot" ? L.t("eq.runeSlot") : ln.value);
       else if (ln.kind === "set") parsed = `<span class="badge tier">${L.esc(L.t("eq.set"))}</span> ${L.esc(L.setName(ln.value, item))}`;
+      else if (ln.kind === "setAttr") {
+        const sp = L.parseLore([`[${ln.setAt}] ${ln.raw}`]).stats[0];
+        if (sp) {
+          const cls = sp.value == null ? "" : sp.value > 0 ? "pos" : sp.value < 0 ? "neg" : "";
+          parsed = `<span class="${cls}">${L.esc(L.statName(sp))}${sp.value != null ? " " + L.fmtSigned(sp.value) + L.esc(sp.unit || "") : ""}</span>`;
+        } else parsed = L.esc(zhMode ? (ln.zh || ln.raw) : ln.raw);
+      }
+      else if (/^[┃│┆┇╎╏┊┋|]/.test(ln.raw)) {
+        const bm = ln.raw.match(/^[┃│┆┇╎╏┊┋|]\s+([+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:%)?(?:\/s)?)\s+(.+)$/);
+        const sp = bm ? L.parseLore([bm[2] + ": " + bm[1]]).stats[0] : null;
+        if (sp) {
+          const cls = sp.value == null ? "" : sp.value > 0 ? "pos" : sp.value < 0 ? "neg" : "";
+          parsed = `<span class="${cls}">${L.esc(L.statName(sp))}${sp.value != null ? " " + L.fmtSigned(sp.value) + L.esc(sp.unit || "") : ""}</span>`;
+        } else parsed = L.esc(zhMode ? (ln.zh || ln.raw) : ln.raw);
+      }
       else parsed = `<span class="muted">${L.esc(L.t("eq.flavor"))}</span>`;
       h += `<tr><td class="raw">${L.glyphHtml(ln.raw, true)}</td>${zhMode ? `<td class="zh">${ln.zh ? L.esc(ln.zh) : `<span class="muted">—</span>`}</td>` : ""}<td>${parsed}</td></tr>`;
     }
@@ -365,7 +441,12 @@
     }
     if (s.lvMin) rows = rows.filter((x) => (x._p.level ?? 0) >= Number(s.lvMin));
     if (s.attrs.size) {
-      const wanted = s.attrs;
+      /* 篩普通屬性時自動包埋對應嘅套裝來源；揀咗套裝 chip 就淨係篩套裝 */
+      const wanted = new Set();
+      for (const k of s.attrs) {
+        wanted.add(k);
+        if (!/ \(set\)$/.test(k)) wanted.add(k + " (set)");
+      }
       rows = rows.filter((x) => eqStats(x).some((z) => z.value != null && wanted.has(z.key)));
     }
 
@@ -499,7 +580,7 @@
   /* ---------- 裝備詳細 ---------- */
   function showEquipmentDetail(item, slot) {
     const p = L.parseTooltipLore(item);
-    const stats = p.stats.filter((x) => x.value != null);
+    const stats = detailStatsFromLore(item);
     const flat = p.stats.filter((x) => x.value == null);
     const inferredClass = p.reqClass ? "" : L.itemClassLabel(item, slot);
 
@@ -521,7 +602,17 @@
 
     if (stats.length) {
       h += `<h3 class="sec">${L.t("eq.parsed")}</h3><table class="kv">`;
+      let setHeadDone = false;
+      let equipHeadDone = false;
       for (const s of stats) {
+        if (!s.setAt && !equipHeadDone) {
+          h += `<tr class="set-attr-head"><td colspan="2">${L.esc(L.isZh() ? "裝備屬性" : "Equipment attributes")}</td></tr>`;
+          equipHeadDone = true;
+        }
+        if (s.setAt && !setHeadDone) {
+          h += `<tr class="set-attr-head"><td colspan="2">${L.esc(L.isZh() ? "套裝屬性" : "Set attributes")}</td></tr>`;
+          setHeadDone = true;
+        }
         const cls = s.value > 0 ? "pos" : s.value < 0 ? "neg" : "";
         h += `<tr><td>${L.esc(L.statName(s))}${s.setAt ? ` <span class="badge tier">[${s.setAt}]</span>` : ""}<span class="muted"> · ${L.esc(s.fr)}</span></td>
               <td class="${cls}">${L.fmtSigned(s.value)}${L.esc(s.unit || "")}</td></tr>`;
@@ -545,8 +636,9 @@
       h += `<h3 class="sec">${L.esc(L.t("eq.set"))}</h3><div class="statline">` +
         p.sets.map((x) => `<span>${L.esc(L.setName(x, item))}</span>`).join("") + `</div>`;
     }
-    if (p.flavor.length) {
-      h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.glyphHtml(p.flavor.join("\n"), true)}</div>`;
+    const detailFlavor = detailFlavorLines(item, p.flavor);
+    if (detailFlavor.length) {
+      h += `<h3 class="sec">${L.esc(L.t("eq.flavor"))}</h3><div class="lore">${L.glyphHtml(detailFlavor.join("\n"), true)}</div>`;
     }
     /* 完整 tooltip 逐行對照：每行原文 + 中文翻譯 + 解析結果，确保「下面有咩字，上面就有咩資訊」 */
     h += loreLinesHtml(item);

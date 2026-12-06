@@ -6,7 +6,7 @@
   const L = window.Lib;
   const V = window.Views;
   const app = document.getElementById("app");
-  const ROUTES = ["equipment", "wiki", "trees", "planner", "stats"];
+  const ROUTES = ["equipment", "wiki", "trees", "planner", "stats", "builds"];
 
   function currentRoute() {
     const h = (location.hash || "").replace(/^#\/?/, "").split("?")[0];
@@ -58,6 +58,7 @@
     else if (r === "trees") html = V.trees();
     else if (r === "planner") html = V.planner();
     else if (r === "stats") html = V.stats();
+    else if (r === "builds") html = V.builds();
 
     app.innerHTML = html;
 
@@ -66,6 +67,7 @@
     else if (r === "trees") V.bindTrees(app, render);
     else if (r === "planner") V.bindPlanner(app, render);
     else if (r === "stats") V.bindStats(app, render);
+    else if (r === "builds") V.bindBuilds(app, render);
 
     if (window.Suggest) window.Suggest.bindAll(app);
   }
@@ -89,10 +91,15 @@
   function applyTheme(next) {
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem("sao-theme", next);
+    if (window.AutoTheme) window.AutoTheme.apply();
   }
   themeBtn.addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme");
     applyTheme(cur === "dark" ? "light" : "dark");
+  });
+  const autoThemeBtn = document.getElementById("auto-theme-toggle");
+  if (autoThemeBtn) autoThemeBtn.addEventListener("click", () => {
+    if (window.AutoTheme) window.AutoTheme.toggle();
   });
 
   /* ---------- Modal ---------- */

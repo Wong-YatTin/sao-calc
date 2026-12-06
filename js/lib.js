@@ -602,7 +602,15 @@
     if (hit) return isZh() ? (hit.zh || raw) : (hit.en || raw);
     return raw;
   }
+  /* 衍生技能資料：截圖描述／卷軸／上限。全部只係參考，唔係完整遊戲數據。 */
+  function skillInfo(n) {
+    const id = typeof n === "string" ? n : (n && n.id);
+    return (window.SAO_SKILL_INFO && window.SAO_SKILL_INFO[id]) || {};
+  }
   function nodeDesc(n) {
+    /* 有截圖描述就先用；唔係就沿用天賦樹描述 */
+    const extra = skillInfo(n);
+    if (extra.desc) return extra.desc;
     const d = n.description || {};
     const arr = d.en || d[isZh() ? "zh" : "en"] || [];
     const lines = Array.isArray(arr) ? arr : String(arr).split("\n");
@@ -610,6 +618,10 @@
     /* trees.json 的 zh 描述仍是英文原文；逐行用本地對照表翻譯 */
     const dict = window.SAO_TREE_DESC_ZH || {};
     return lines.map((line) => dict[line] || line).join("\n");
+  }
+  function nodeDescSource(n) {
+    const s = skillInfo(n).source;
+    return s || (isZh() ? "天賦樹描述" : "Talent tree description");
   }
   function nodeCat(n) {
     const c = n.category || {};
@@ -766,7 +778,7 @@
     slotName, slotGroupName, className, categoryName, itemNameInfo, itemName, itemSubName,
     itemClassMatches, itemClassLabel,
     itemImage, itemIconInfo, spriteStyle, setName,
-    nodeName, nodeDesc, nodeCat, treeName,
+    nodeName, nodeDesc, nodeDescSource, skillInfo, nodeCat, treeName,
     wikiStats, treeStatMap, classStatAgg, html, toast, openModal, closeModal,
     runeSlots, runeCatalog, runeById, runeStats,
   };

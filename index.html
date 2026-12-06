@@ -6,8 +6,9 @@
 <title>SAO Minecraft 數值計算器</title>
 <meta name="description" content="Sword Art Online Minecraft 裝備、屬性與全職業天賦樹資料庫與數值試算">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
-<link rel="stylesheet" href="css/style.css?v=104">
+<link rel="stylesheet" href="css/style.css?v=106">
 <link rel="stylesheet" href="css/suggest.css?v=104">
+<link rel="stylesheet" href="css/builds.css?v=1">
 </head>
 <body>
 
@@ -27,6 +28,7 @@
       <a href="#/trees"    data-route="trees"><span data-i18n="nav.trees">天賦樹</span></a>
       <a href="#/planner"  data-route="planner"><span data-i18n="nav.planner">配裝試算</span></a>
       <a href="#/stats"    data-route="stats"><span data-i18n="nav.stats">屬性總覽</span></a>
+      <a href="#/builds"   data-route="builds"><span data-i18n="nav.builds">配裝分享</span></a>
     </nav>
 
     <div class="topbar-actions">
@@ -41,6 +43,7 @@
         <span id="lang-label">EN</span>
       </button>
       <button class="ghost-btn" id="theme-toggle" type="button" title="Theme">◐</button>
+      <button class="ghost-btn" id="auto-theme-toggle" type="button" title="自動配搭色 / Auto colour theme">✦</button>
     </div>
   </div>
 </header>
@@ -87,13 +90,16 @@
 <script src="js/data-skill-info.js?v=104"></script>
 <script src="js/data-skill-icons.js?v=104"></script>
 <script src="js/data-glyphs.js?v=104"></script>
-<script src="js/i18n.js?v=104"></script>
+<script src="js/data-builds.js?v=1"></script>
+<script src="js/i18n.js?v=105"></script>
 <script src="js/lib.js?v=104"></script>
 <script src="js/renderer.js?v=104"></script>
 <script src="js/image-zoom.js?v=104"></script>
-<script src="js/views-a.js?v=104"></script>
-<script src="js/views-b.js?v=104"></script>
+<script src="js/views-a.js?v=115"></script>
+<script src="js/views-b.js?v=105"></script>
+<script src="js/views-builds.js?v=1"></script>
 <script src="js/suggest.js?v=104"></script>
-<script src="js/core.js?v=104"></script>
+<script src="js/auto-theme.js?v=106"></script>
+<script src="js/core.js?v=107"></script>
 </body>
 </html>
