@@ -85,7 +85,7 @@
     /* 每組都是 Set：組內 OR、組間 AND */
     eq: {
       q: "", slots: new Set(), rarities: new Set(), classes: new Set(),
-      tiers: new Set(), attrs: new Set(), lvMin: "", sort: { k: "name", d: 1 },
+      tiers: new Set(), attrs: new Set(), lvMin: "", lvNone: false, sort: { k: "name", d: 1 },
     },
     wiki: {
       q: "", rarities: new Set(), cats: new Set(), hideEquip: false,
@@ -114,7 +114,11 @@
   })();
 
   /* ---------- 通用 ---------- */
+  const NONE = "__none__";
   function uniq(arr) { return [...new Set(arr)].filter((x) => x !== "" && x != null); }
+  function noneOpt(label) { return { v: NONE, l: label, muted: true }; }
+    const noneLabel = () => L.isZh() ? "???" : "(None)";
+    const noStatLabel = () => L.isZh() ? "?????" : "(No stats)";
 
   /* 裝備本體 + 完整 tip.lore 的数值属性（去重，供属性筛选使用） */
   function eqStats(x) {
@@ -417,17 +421,26 @@
       .map((x) => ({ v: x.id, l: `${mergedSlotName(x.id)} · ${L.slotGroupName(x.group)}` }));
     const rarities = uniq(all.map((x) => x.rarity)).sort((a, b) => rarityRank(a) - rarityRank(b));
     const tiers = uniq(all.map((x) => x.tier)).sort((a, b) => tierRank(a) - tierRank(b));
+    const hasNoRarity = all.some((x) => !x.rarity);
+    const hasNoTier = all.some((x) => !x.tier);
+    const hasNoRarity = all.some((x) => !x.rarity);
+    const hasNoTier = all.some((x) => !x.tier);
     const classes = Object.keys(window.I18N.CLASS);
 
     const attrMap = new Map();
+    let hasNoAttr = false;
     for (const x of all) {
+      let any = false;
       for (const z of eqStats(x)) {
-        if (z.value == null || attrMap.has(z.key)) continue;
-        attrMap.set(z.key, attrLabel(z));
+        if (z.value == null) continue;
+        any = true;
+        if (!attrMap.has(z.key)) attrMap.set(z.key, attrLabel(z));
       }
+      if (!any) hasNoAttr = true;
     }
     const attrs = [...attrMap].map(([v, l]) => ({ v, l }))
       .sort((a, b) => a.l.localeCompare(b.l, "zh-Hant"));
+    if (hasNoAttr) attrs.unshift(noneOpt(noStatLabel()));
 
     let rows = all;
     if (s.q) {
@@ -442,21 +455,27 @@
       const wanted = s.slots;
       rows = rows.filter((x) => (x._slots || [x.slot]).some((v) => wanted.has(v)));
     }
-    if (s.rarities.size) rows = rows.filter((x) => s.rarities.has(x.rarity));
-    if (s.tiers.size) rows = rows.filter((x) => s.tiers.has(String(x.tier)));
+    if (s.rarities.size) rows = rows.filter((x) => (s.rarities.has(NONE) && !x.rarity) || s.rarities.has(x.rarity));
+    if (s.tiers.size) rows = rows.filter((x) => (s.tiers.has(NONE) && !x.tier) || s.tiers.has(String(x.tier)));
     if (s.classes.size) {
       const wanted = [...s.classes];
       rows = rows.filter((x) => wanted.some((c) => L.itemClassMatches(x, c)));
     }
     if (s.lvMin) rows = rows.filter((x) => (x._p.level ?? 0) >= Number(s.lvMin));
+    if (s.lvNone) rows = rows.filter((x) => (x._p.level ?? null) == null);
+    if (s.lvNone) rows = rows.filter((x) => (x._p.level ?? null) == null);
     if (s.attrs.size) {
       /* 篩普通屬性時自動包埋對應嘅套裝來源；揀咗套裝 chip 就淨係篩套裝 */
       const wanted = new Set();
       for (const k of s.attrs) {
         wanted.add(k);
-        if (!/ \(set\)$/.test(k)) wanted.add(k + " (set)");
+        if (k !== NONE && !/ \(set\)$/.test(k)) wanted.add(k + " (set)");
       }
-      rows = rows.filter((x) => eqStats(x).some((z) => z.value != null && wanted.has(z.key)));
+      rows = rows.filter((x) => {
+        const hasAny = eqStats(x).some((z) => z.value != null);
+        if (s.attrs.has(NONE) && !hasAny) return true;
+        return eqStats(x).some((z) => z.value != null && wanted.has(z.key));
+      });
     }
 
     const getters = {
@@ -488,13 +507,19 @@
       const d = L.eqRarity(r);
       return { v: r, l: L.isZh() ? d.zh : d.en, color: d.color };
     });
+    if (hasNoRarity) eqRarityChips.push(noneOpt(noneLabel()));
+    const tierChips = tiers.map((t) => ({ v: t, l: t }));
+    if (hasNoTier) tierChips.push(noneOpt(noneLabel()));
+    if (hasNoRarity) eqRarityChips.push(noneOpt(noneLabel()));
+    const tierChips = tiers.map((t) => ({ v: t, l: t }));
+    if (hasNoTier) tierChips.push(noneOpt(noneLabel()));
     const filterPanel = `
       <div class="filter-panel">
         ${chipGroup("slots", L.t("slot"), slots, s.slots)}
         ${chipGroup("rarities", L.t("rarity"), eqRarityChips, s.rarities)}
-        ${chipGroup("tiers", L.t("tier"), tiers.map((t) => ({ v: t, l: t })), s.tiers)}
+        ${chipGroup("tiers", L.t("tier"), tierChips, s.tiers)}
         ${chipGroup("classes", L.t("class"), classes.map((c) => ({ v: c, l: L.className(c) })), s.classes)}
-        ${chipGroup("attrs", L.t("eq.attr"), attrs, s.attrs)}
+        ${chipGroup("attrs", L.t("eq.attr"), attrs, s.attrs, true)}
       </div>`;
 
     return `
@@ -508,6 +533,8 @@
           <div class="field grow"><label>${L.t("search")}</label>
             <input type="search" id="eq-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
           <div class="field"><label>${L.t("levelMin")}</label><input type="number" id="eq-lv" min="0" max="200" value="${L.esc(s.lvMin)}" style="width:110px"></div>
+          <label class="chip${s.lvNone ? " on" : ""}" id="eq-lv-none" style="align-self:flex-end"><input type="checkbox" ${s.lvNone ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.esc(L.isZh() ? "無等級" : "No level")}</label>
+          <label class="chip${s.lvNone ? " on" : ""}" id="eq-lv-none" style="align-self:flex-end"><input type="checkbox" ${s.lvNone ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.esc(L.isZh() ? "無等級" : "No level")}</label>
           <div class="field"><label>&nbsp;</label><button class="btn sub" id="eq-reset" type="button">${L.t("reset")}</button></div>
         </div>
         ${filterPanel}
@@ -552,9 +579,13 @@
     bindChips(root, s, rerender);
     const lv = root.querySelector("#eq-lv");
     if (lv) lv.addEventListener("change", () => { s.lvMin = lv.value; rerender(); });
+    const lvn = root.querySelector("#eq-lv-none");
+    if (lvn) lvn.addEventListener("click", (e) => { e.preventDefault(); s.lvNone = !s.lvNone; rerender(); });
+    const lvn = root.querySelector("#eq-lv-none");
+    if (lvn) lvn.addEventListener("click", (e) => { e.preventDefault(); s.lvNone = !s.lvNone; rerender(); });
     const rs = root.querySelector("#eq-reset");
     if (rs) rs.addEventListener("click", () => {
-      s.q = ""; s.lvMin = "";
+      s.q = ""; s.lvMin = ""; s.lvNone = false;
       for (const k of ["slots", "rarities", "classes", "tiers", "attrs"]) s[k].clear();
       rerender();
     });
