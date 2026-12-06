@@ -1,0 +1,117 @@
+name: Deploy v1 + v2
+
+on:
+  push:
+    branches: [main, reskin]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-sao-calc
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 8f67d577982ab317e796204ca30a1480
+    steps:
+      - name: Checkout v1 (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: src-main
+          fetch-depth: 1
+
+      - name: Checkout v2 (reskin)
+        uses: actions/checkout@v4
+        with:
+          ref: reskin
+          path: src-reskin
+          fetch-depth: 1
+
+      - name: Assemble static site
+        run: |
+          set -euo pipefail
+          rm -rf out
+          mkdir -p out/site
+          cp -a src-main out/site/v1
+          cp -a src-reskin out/site/v2
+          for d in v1 v2; do
+            rm -rf "out/site/$d/.git" "out/site/$d/.github" "out/site/$d/ref" "out/site/$d/reports"
+            find "out/site/$d" -type f \( -name '*.mjs' -o -name '*.md' \) -delete
+          done
+          cat > out/site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="zh-Hant">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>SAO Calc — 選擇版本</title>
+          <style>
+            :root{--bg:#0b0e14;--panel:#141926;--panel2:#1b2233;--line:#2a3348;--fg:#e6ebf5;--muted:#8b97ad;--c1:#5b9dff;--c2:#ffb454}
+            *{box-sizing:border-box}
+            body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 700px at 50% -10%,#16203a 0%,var(--bg) 60%);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft JhengHei",sans-serif;padding:32px 16px}
+            .wrap{width:100%;max-width:760px}
+            h1{font-size:26px;margin:0 0 4px;letter-spacing:.5px}
+            .sub{color:var(--muted);margin:0 0 28px;font-size:14px}
+            .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+            a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px;transition:.15s transform,.15s border-color,.15s background}
+            a.card:hover{transform:translateY(-3px);background:var(--panel2)}
+            a.card.v1:hover{border-color:var(--c1)}
+            a.card.v2:hover{border-color:var(--c2)}
+            .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1.5px;padding:3px 9px;border-radius:999px;margin-bottom:12px}
+            .v1 .tag{background:rgba(91,157,255,.15);color:var(--c1);border:1px solid rgba(91,157,255,.4)}
+            .v2 .tag{background:rgba(255,180,84,.15);color:var(--c2);border:1px solid rgba(255,180,84,.4)}
+            .name{font-size:19px;font-weight:650;margin-bottom:6px}
+            .desc{color:var(--muted);font-size:14px}
+            .go{margin-top:14px;font-size:13px;font-weight:600}
+            .v1 .go{color:var(--c1)} .v2 .go{color:var(--c2)}
+            .foot{margin-top:24px;color:var(--muted);font-size:12.5px;text-align:center}
+            code{background:#0008;padding:1px 6px;border-radius:5px;font-size:12px}
+          </style>
+          </head>
+          <body>
+            <div class="wrap">
+              <h1>SAO Calc</h1>
+              <p class="sub">兩個版本，同一套資料 — 揀一個入口</p>
+              <div class="cards">
+                <a class="card v1" href="v1/#/wiki">
+                  <span class="tag">VERSION 1</span>
+                  <div class="name">經典版</div>
+                  <div class="desc">原本介面：頂欄導覽、物品圖鑑 <code>#/wiki</code>、配裝試算、天賦樹。</div>
+                  <div class="go">進入 v1 →</div>
+                </a>
+                <a class="card v2" href="v2/#/equipment">
+                  <span class="tag">VERSION 2</span>
+                  <div class="name">Aincrad 皮膚版</div>
+                  <div class="desc">Aincrad 外殼：側欄 rail + tray、裝備資料庫 <code>#/equipment</code>。</div>
+                  <div class="go">進入 v2 →</div>
+                </a>
+              </div>
+              <p class="foot">直接網址：<code>/v1/#/wiki</code> · <code>/v2/#/equipment</code></p>
+            </div>
+          </body>
+          </html>
+          HTML
+          cat > out/wrangler.jsonc <<'JSON'
+          {
+            "$schema": "node_modules/wrangler/config-schema.json",
+            "name": "sao-calc",
+            "account_id": "8f67d577982ab317e796204ca30a1480",
+            "compatibility_date": "2025-01-01",
+            "assets": { "directory": "./site" }
+          }
+          JSON
+
+      - name: Check Cloudflare token
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::error::缺少 CLOUDFLARE_API_TOKEN。請到 GitHub repo → Settings → Secrets and variables → Actions 新增這個 secret。"
+            exit 1
+          fi
+
+      - name: Deploy to Cloudflare Workers
+        run: npx --yes wrangler@4 deploy --config out/wrangler.jsonc
