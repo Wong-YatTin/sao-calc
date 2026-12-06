@@ -34,20 +34,71 @@
   /* 等級與點數：每 1 級 1 點，天賦樹與配裝共用 */
   const pst = { cls: "archer", level: 1, slots: {}, runes: {}, q: "" };
 
-  /* 技能點另計：先做 0/1 開關，每學一個技能用 1 點 */
-  const skillAlloc = new Set();
-  window.SkillAllocation = skillAlloc;
+  /* 技能等級：非卷軸技能預設已有 Lv1；卷軸技能要「用卷軸」先攞到 Lv1。
+   * 資料只係截圖參考，唔知邊啲可升級，所以一律容許 1–18（有 max 就跟 max）。 */
+  const skillLevels = Object.create(null);
+  window.SkillAllocation = skillLevels;
   const ALL_SKILL_IDS = new Set();
+  const TREE_BY_ID_SKILL = Object.create(null);
   for (const t of window.SAO_TREES) {
-    for (const n of t.nodes) if (n.type === "SKILL_UNLOCK") ALL_SKILL_IDS.add(n.id);
+    for (const n of t.nodes) if (n.type === "SKILL_UNLOCK") {
+      ALL_SKILL_IDS.add(n.id);
+      TREE_BY_ID_SKILL[n.id] = n;
+    }
   }
-  function skillPointsLeft() { return Math.max(0, pst.level - skillAlloc.size); }
-  function toggleSkill(id) {
-    if (!ALL_SKILL_IDS.has(id)) return false;
-    if (skillAlloc.has(id)) { skillAlloc.delete(id); return true; }
-    if (skillAlloc.size >= pst.level) { L.toast(L.t("skills.noSkillPoints")); return false; }
-    skillAlloc.add(id);
+  function skillInfo(id) { return L.skillInfo(id) || {}; }
+  function isScrollSkill(id) {
+    const info = skillInfo(id);
+    if (info.scroll != null) return !!info.scroll;
+    const n = TREE_BY_ID_SKILL[id];
+    if (!n) return false;
+    return /scroll|parchemin|pergamino|捲軸|卷軸/i.test(JSON.stringify(n.description || ""));
+  }
+  function skillMax(id) {
+    const m = Number(skillInfo(id).max);
+    return Number.isFinite(m) && m >= 1 ? Math.min(18, Math.floor(m)) : 18;
+  }
+  function skillLevel(id) {
+    if (!ALL_SKILL_IDS.has(id)) return 0;
+    if (isScrollSkill(id)) return skillLevels[id] || 0;
+    return skillLevels[id] || 1;
+  }
+  function useScrollSkill(id) {
+    if (!ALL_SKILL_IDS.has(id) || !isScrollSkill(id)) return false;
+    skillLevels[id] = Math.min(1, skillMax(id));
     return true;
+  }
+  function setSkillLevel(id, v) {
+    if (!ALL_SKILL_IDS.has(id) || skillLevel(id) < 1) return false;
+    const max = skillMax(id);
+    skillLevels[id] = Math.max(1, Math.min(max, Math.floor(Number(v) || 1)));
+    return true;
+  }
+  function resetSkill(id) {
+    if (isScrollSkill(id)) delete skillLevels[id];
+    else skillLevels[id] = 1;
+  }
+
+  /* 技能狀態按職業分開統計：卷軸技能未用卷軸就唔計「已有」 */
+  function skillStats() {
+    const byClass = Object.create(null);
+    let owned = 0;
+    let total = 0;
+    for (const c of Object.keys(window.I18N.CLASS)) {
+      const ids = new Set();
+      for (const kind of ["main", "evo"]) {
+        const treeId = CLASS_TREES[c] && CLASS_TREES[c][kind];
+        const tree = treeId && TREE_BY_ID[treeId];
+        if (!tree) continue;
+        for (const n of tree.nodes) if (n.type === "SKILL_UNLOCK") ids.add(n.id);
+      }
+      let classOwned = 0;
+      for (const id of ids) if (skillLevel(id) >= 1) classOwned++;
+      byClass[c] = { total: ids.size, owned: classOwned };
+      owned += classOwned;
+      total += ids.size;
+    }
+    return { byClass, owned, total };
   }
 
   const geomCache = Object.create(null);
@@ -131,11 +182,6 @@
         break;
       }
     }
-    /* 技能點同天賦點分開，但共用角色等級作上限 */
-    while (skillAlloc.size > pst.level) {
-      const ids = [...skillAlloc];
-      skillAlloc.delete(ids[ids.length - 1]);
-    }
   }
 
   /* ============================================================
@@ -191,6 +237,7 @@
       const t = TREE_BY_ID[id];
       return n + (t ? t.nodes.filter((x) => x.type === "SKILL_UNLOCK").length : 0);
     }, 0);
+    const classSkillStats = skillStats().byClass[tst.cls] || { owned: 0, total: 0 };
 
     /* --- SVG --- */
     const links = tree.links.map((l) => {
@@ -207,11 +254,10 @@
       const cls = ["tnode", on ? "on" : "", n.type === "UNLOCK" ? "root" : "", n.type === "SKILL_UNLOCK" ? "skill" : "", avail ? "" : "dim"].join(" ");
       const R = n.type === "UNLOCK" ? 24 : n.type === "SKILL_UNLOCK" ? 18 : 13;
       const showLabel = n.type === "SKILL_UNLOCK" || n.type === "UNLOCK" || on;
-      const pts = (n.requiredSkillPoints || 0) > 0 ? `<text class="pts" y="4" text-anchor="middle">${n.requiredSkillPoints}</text>` : "";
       const label = showLabel
         ? `<text y="${R + 15}" text-anchor="middle" font-size="13">${L.esc(L.nodeName(n))}</text>` : "";
       return `<g class="${cls}" data-node="${L.esc(n.id)}" data-x="${n.x}" data-y="${-n.y}" data-r="${R}">
-        <circle class="ring" r="${R}"></circle>${pts}${label}</g>`;
+        <circle class="ring" r="${R}"></circle>${label}</g>`;
     }).join("");
 
     const spent = pointsOf(tree, set);
@@ -242,12 +288,11 @@
     });
     const listHtml = listNodes.map((n) => {
       const on = set.has(n.id);
-      const cost = n.requiredSkillPoints || 0;
       const stat = (n.stats || []).map((s) => `${L.statName(L.treeStatInfo(s.stat))} ${L.fmtSigned(s.value)}`).join(", ");
       return `<button class="node-item${on ? " on" : ""}" data-jump="${L.esc(n.id)}" type="button">
         <span class="dot"></span>
         <span class="nm">${L.esc(L.nodeName(n))}</span>
-        <span class="ct">${stat ? L.esc(stat) : cost ? cost + "p" : ""}</span></button>`;
+        <span class="ct">${stat ? L.esc(stat) : ""}</span></button>`;
     }).join("");
 
     return `
@@ -307,7 +352,7 @@
           <div class="panel">
             <h4>${L.esc(L.t("tree.skillPanel"))}</h4>
             <div class="pts-line"><span>${L.esc(L.t("tree.skillsCount"))}</span><b>${skillCount}</b></div>
-            <div class="pts-line"><span>${L.esc(L.t("skills.spent"))}</span><b>${skillAlloc.size}/${pst.level}</b></div>
+            <div class="pts-line"><span>${L.esc(L.t("skills.owned"))}</span><b>${classSkillStats.owned} / ${classSkillStats.total}</b></div>
             <p class="hint" style="margin:4px 0 10px">${L.esc(L.t("tree.skillPanelHint"))}</p>
             <button class="btn sub" data-mode="skills" type="button">${L.esc(L.t("tree.openSkills"))}</button>
           </div>
@@ -468,7 +513,7 @@
     const desc = L.nodeDesc(node);
     tip.innerHTML =
       `<div style="font-weight:700;margin-bottom:2px">${L.esc(L.nodeName(node))}</div>` +
-      `<div class="hint" style="margin-bottom:6px">${L.esc(L.nodeCat(node))}${node.requiredSkillPoints ? " · " + node.requiredSkillPoints + "p" : ""}</div>` +
+      `<div class="hint" style="margin-bottom:6px">${L.esc(L.nodeCat(node))}</div>` +
       (stats ? `<div style="color:var(--good);margin-bottom:6px">${stats}</div>` : "") +
       (desc ? `<div class="hint" style="white-space:pre-line">${L.esc(desc)}</div>` : "");
     tip.hidden = false;
@@ -504,6 +549,7 @@
 
   function renderSkillsTab() {
     const groups = skillGroups();
+    const classSkillStats = skillStats().byClass[tst.cls] || { owned: 0, total: 0 };
     const q = L.norm(skst.q);
     const match = (n) => !q
       || L.norm(L.nodeName(n)).includes(q)
@@ -516,9 +562,6 @@
       <button class="chip${tst.mode === "tree" ? " on" : ""}" data-mode="tree" type="button">${L.esc(L.t("tree.subTree"))}</button>
       <button class="chip${tst.mode === "skills" ? " on" : ""}" data-mode="skills" type="button">${L.esc(L.t("tree.subSkills"))}</button>`;
 
-    const left = skillPointsLeft();
-    const pct = pst.level ? Math.min(100, (skillAlloc.size / pst.level) * 100) : 0;
-
     const sections = groups.map((g) => {
       const list = g.nodes.filter(match);
       if (!list.length) return "";
@@ -527,20 +570,31 @@
         const name = L.nodeName(n);
         const sub = L.isZh() && nm.en && L.norm(nm.en) !== L.norm(name)
           ? `<div class="muted">${L.esc(nm.en)}</div>` : "";
-        const learned = skillAlloc.has(n.id);
-        const btn = `<button class="btn ${learned ? "danger" : "sub"}" data-skill="${L.esc(n.id)}" type="button">${L.esc(L.t(learned ? "skills.unlearn" : "skills.learn"))}</button>`;
+        const scroll = isScrollSkill(n.id);
+        const lvNow = skillLevel(n.id);
+        const max = skillMax(n.id);
+        let state;
+        if (!lvNow) {
+          state = `<button class="btn sub" data-scroll="${L.esc(n.id)}" type="button">${L.esc(L.t("skills.useScroll"))}</button>`;
+        } else {
+          const slider = max > 1
+            ? `<input type="number" class="skill-lv" data-skill-lv="${L.esc(n.id)}" min="1" max="${max}" value="${lvNow}" style="width:70px" title="${L.esc(L.t("skills.levelNote"))}">`
+            : `<span class="gstat">Lv1</span>`;
+          state = `<span class="muted">${L.esc(L.t("skills.owned"))}</span> ${slider}<button class="btn sub" data-skill-reset="${L.esc(n.id)}" type="button">${L.esc(L.t("skills.reset"))}</button>`;
+        }
         const icon = skillIcon(n);
         const iconCell = icon
           ? `<img class="skill-icon" src="${L.esc(icon)}" alt="${L.esc(name)}" loading="lazy">`
           : `<span class="skill-icon skill-icon-blank" aria-hidden="true"></span>`;
         const desc = L.nodeDesc(n);
+        const src = L.nodeDescSource(n);
         return `<tr>
           <td>${iconCell}</td>
           <td><b>${L.esc(name)}</b>${sub}</td>
           <td>${L.esc(L.treeName(g.tree))}</td>
           <td class="muted" style="font-family:var(--mono)">${L.esc(n.id)}</td>
-          <td class="skill-desc">${desc ? L.esc(desc) : "—"}</td>
-          <td>${btn}</td>
+          <td class="skill-desc" style="white-space:pre-line">${desc ? L.esc(desc) : "—"}${desc ? `<div class="muted" style="white-space:normal">${L.esc(src)}</div>` : ""}</td>
+          <td>${state}</td>
         </tr>`;
       }).join("");
       return `<div class="panel" style="margin-bottom:12px">
@@ -570,13 +624,12 @@
       </div>
 
       <div class="panel stat-summary" style="margin-bottom:12px">
-        <h4>${L.esc(L.t("skills.points"))}</h4>
-        <div class="pts-line"><span>${L.esc(L.t("tree.level"))}</span><b>${pst.level}</b></div>
-        <div class="pts-line"><span>${L.esc(L.t("skills.budget"))}</span><b>${pst.level}</b></div>
-        <div class="pts-line"><span>${L.esc(L.t("skills.spent"))}</span><b>${skillAlloc.size}</b></div>
-        <div class="pts-line"><span>${L.esc(L.t("skills.available"))}</span><b class="${left ? "pos" : ""}">${left}</b></div>
-        <div class="bar"><i style="width:${pct}%"></i></div>
-        <p class="hint" style="margin:8px 0 0">${L.esc(L.t("skills.onePointNote"))}</p>
+        <h4>${L.esc(L.t("skills.points"))} · ${L.esc(L.className(tst.cls))}</h4>
+        <div class="pts-line"><span>${L.esc(L.t("skills.owned"))}</span><b>${classSkillStats.owned} / ${classSkillStats.total}</b></div>
+        <div class="pts-line"><span>${L.esc(L.t("skills.levelRange"))}</span><b>1–18</b></div>
+        <p class="hint" style="margin:8px 0 0">${L.esc(L.t("skills.scrollHint"))}</p>
+        <p class="hint" style="margin:6px 0 0">${L.esc(L.t("skills.levelNote"))}</p>
+        <p class="hint" style="margin:6px 0 0">${L.esc(L.t("skills.sourceNote"))}</p>
       </div>
 
       <p class="count-line">${L.esc(L.t("showing"))} <b>${total}</b> ${L.esc(L.t("entries"))}</p>
@@ -591,8 +644,12 @@
     root.querySelectorAll("[data-skcls]").forEach((b) =>
       b.addEventListener("click", () => { tst.cls = b.dataset.skcls; rerender(); }));
 
-    root.querySelectorAll("[data-skill]").forEach((b) =>
-      b.addEventListener("click", () => { if (toggleSkill(b.dataset.skill)) rerender(); }));
+    root.querySelectorAll("[data-scroll]").forEach((b) =>
+      b.addEventListener("click", () => { if (useScrollSkill(b.dataset.scroll)) rerender(); }));
+    root.querySelectorAll("[data-skill-reset]").forEach((b) =>
+      b.addEventListener("click", () => { resetSkill(b.dataset.skillReset); rerender(); }));
+    root.querySelectorAll("input[data-skill-lv]").forEach((el) =>
+      el.addEventListener("change", () => { setSkillLevel(el.dataset.skillLv, el.value); rerender(); }));
 
     const lv = root.querySelector("#tree-level");
     if (lv) lv.addEventListener("change", () => { setLevel(lv.value); rerender(); });
@@ -657,6 +714,44 @@
     }
   }
 
+  /* Planner-only: parseLore() recognises only "[n]" set lines, so extra bonuses
+     on indented continuation lines are lost. Rebuild them here without touching
+     the shared parser. */
+  function plannerLoreLines(item) {
+    let lines = [];
+    if (item && item.tip && Array.isArray(item.tip.lore)) lines = item.tip.lore;
+    else if (item && Array.isArray(item.lore)) lines = item.lore;
+    else if (item && typeof item.lore === "string") lines = item.lore.split("\n");
+    return lines.map((x) => String(x || "").replace(/§./g, "").trim()).filter(Boolean);
+  }
+
+  function plannerSetContinuations(item) {
+    const out = [];
+    const contRe = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:%)?(?:\/s)?\s+\S/;
+    let curSetAt = 0;
+    for (const line of plannerLoreLines(item)) {
+      const m = line.match(/^\[(\d+)\]/);
+      if (m) { curSetAt = parseInt(m[1], 10); continue; }
+      if (curSetAt && contRe.test(line)) {
+        const sp = L.parseLore([`[${curSetAt}] ${line}`]).stats[0];
+        if (sp && sp.value != null) out.push(sp);
+        continue;
+      }
+      curSetAt = 0;
+    }
+    return out;
+  }
+
+  function plannerBonusFromStat(s) {
+    const meta = (window.I18N.STAT_FR || {})[s.fr] || (window.I18N.STAT_EN || {})[s.en] || {};
+    return {
+      setAt: s.setAt,
+      key: s.key.replace(/ \(set\)$/, ""),
+      en: s.en, zh: s.zh, fr: s.fr,
+      raw: s.raw, value: s.value, unit: s.unit || meta.unit || "",
+    };
+  }
+
   function equippedItems() {
     const idx = eqIndex();
     const out = [];
@@ -664,7 +759,7 @@
       const i = pst.slots[s.id];
       if (i == null) continue;
       const it = idx[s.id][i];
-      if (it) out.push({ slot: s.id, item: it, p: L.parseTooltipLore(it) });
+      if (it) out.push({ slot: s.id, item: it, p: L.parseTooltipLore(it), setStats: plannerSetContinuations(it) });
     }
     return out;
   }
@@ -679,7 +774,7 @@
       let g = map.get(k);
       if (!g) { g = { name: si.name, count: 0, bonuses: new Map() }; map.set(k, g); }
       g.count++;
-      for (const b of si.bonuses) {
+      for (const b of si.bonuses.concat(e.setStats.map(plannerBonusFromStat))) {
         const sig = `${b.setAt}|${b.key}|${b.raw}`;
         if (!g.bonuses.has(sig)) g.bonuses.set(sig, b);
       }
@@ -1092,12 +1187,23 @@
   function statIndex() {
     if (STAT_INDEX) return STAT_INDEX;
     const map = new Map();
+    /* 同一屬性喺三個來源有唔同 key（例如 Attack Speed / ATTACK_SPEED / Attack Speed (set)），
+     * 用顯示名做正規化 key，先至可以將佢哋放埋同一張卡。 */
     const add = (key, info, value, src) => {
-      let e = map.get(key);
-      if (!e) { e = { info, srcs: new Set(), count: 0, min: Infinity, max: -Infinity }; map.set(key, e); }
-      e.srcs.add(src); e.count++;
+      const canon = L.norm(info.zh || info.en || key);
+      let e = map.get(canon);
+      if (!e) {
+        e = { info, aliases: new Set(), bySrc: {}, count: 0, min: Infinity, max: -Infinity };
+        map.set(canon, e);
+      }
+      if (!e.info.zh && info.zh) e.info = info;
+      if (info.en) e.aliases.add(info.en);
+      let g = e.bySrc[src];
+      if (!g) { g = { count: 0, min: Infinity, max: -Infinity }; e.bySrc[src] = g; }
+      e.count++; g.count++;
       if (typeof value === "number" && !Number.isNaN(value)) {
         e.min = Math.min(e.min, value); e.max = Math.max(e.max, value);
+        g.min = Math.min(g.min, value); g.max = Math.max(g.max, value);
       }
     };
 
@@ -1105,6 +1211,7 @@
       for (const it of arr) {
         const p = L.parseTooltipLore(it);
         for (const s of p.stats) if (s.value != null) add(s.key, { en: s.en, zh: s.zh }, s.value, "eq");
+        for (const s of plannerSetContinuations(it)) if (s.value != null) add(s.key, { en: s.en, zh: s.zh }, s.value, "eq");
       }
     }
     for (const it of window.SAO_ITEMS) {
@@ -1132,16 +1239,20 @@
 
     const SRC = { eq: L.t("stats.src.eq"), wiki: L.t("stats.src.wiki"), tree: L.t("stats.src.tree") };
     const cards = entries.map(([k, e]) => {
-      const range = e.min === Infinity ? "—" : `${L.fmt(e.min)} ~ ${L.fmt(e.max)}`;
-      const srcs = [...e.srcs].map((s) => `<div class="meta-line">${L.esc(SRC[s] || s)}</div>`).join("");
+      const groups = ["eq", "wiki", "tree"].filter((s) => e.bySrc[s]).map((s) => {
+        const g = e.bySrc[s];
+        const range = g.min === Infinity ? "—" : `${L.fmt(g.min)} ~ ${L.fmt(g.max)}`;
+        return `<section class="grp">
+          <h5>${L.esc(SRC[s] || s)}</h5>
+          <div class="line"><span>${L.esc(L.t("stats.count"))}</span><b>${g.count}</b></div>
+          <div class="line"><span>${L.esc(L.t("stats.range"))}</span><b class="range">${range}</b></div>
+        </section>`;
+      }).join("");
+      const aliases = [...e.aliases].filter((n) => L.norm(n) !== L.norm(e.info.en)).join(" · ");
       return `<div class="panel stat-card">
         <h4>${L.esc(L.statName(e.info))}</h4>
-        <div class="zh">${L.esc(L.isZh() ? e.info.en : e.info.zh)}</div>
-        <div class="meta">
-          ${srcs}
-          <div class="meta-line">${L.esc(L.t("stats.count"))} ${e.count}</div>
-          <div class="meta-line">${L.esc(L.t("stats.range"))}: <span class="range">${range}</span></div>
-        </div>
+        <div class="zh" title="${L.esc(aliases)}">${L.esc(L.isZh() ? e.info.en : e.info.zh)}</div>
+        ${groups}
       </div>`;
     }).join("");
 

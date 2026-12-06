@@ -177,12 +177,13 @@ input[type="search"]::placeholder { color: var(--fg-faint); }
 .filter-group[open] .filter-caret { transform: rotate(180deg); }
 .filter-menu {
   position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0;
-  max-height: 300px; overflow-y: auto; padding: 8px;
-  background: var(--panel); border: 1px solid var(--line-str); border-radius: 10px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+  min-width: 190px; max-width: 260px;
+  max-height: 220px; overflow-y: auto; padding: 7px;
+  background: var(--panel); border: 1px solid var(--line-str); border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .35);
 }
 .filter-menu .chips { margin-top: 6px; }
-.filter-menu .chip { font-size: 12px; padding: 4px 9px; }
+.filter-menu .chip { font-size: 12px; padding: 3px 8px; }
 .filter-menu .chip input { width: auto; min-height: 0; margin: 0; accent-color: var(--accent); }
 /* 裝備頁：搜尋框同下拉選單按視覺比例微調 */
 .filter-toolbar:not(.wiki-toolbar) .toolbar-fields .grow { flex: 1 1 300px; min-width: 180px; max-width: 420px; }
@@ -380,6 +381,9 @@ table.lore-lines td.zh { color: var(--fg); }
 table.lore-lines td:last-child { font-family: inherit; font-size: 12.5px; font-weight: 400; }
 table.lore-lines.en th:first-child { width: 50%; }
 table.lore-lines.en th:last-child { width: 50%; }
+table.kv tr.set-attr-head td, table.lore-lines tr.set-attr-head td { padding: 8px 8px 4px; font-size: 11px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--brass); border-bottom: 1px solid var(--line);
+  text-align: left; width: auto; font-family: var(--mono); }
 
 .lore { white-space: pre-wrap; font-size: 13.5px; color: var(--fg-dim); background: var(--bg-soft);
   border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
@@ -405,9 +409,9 @@ table.lore-lines.en th:last-child { width: 50%; }
 .tlink.on { stroke: var(--accent); stroke-width: 4; }
 
 .tnode { cursor: pointer; }
-.tnode circle.ring { fill: var(--bg-soft); stroke: var(--line-str); stroke-width: 2.5; }
+.tnode circle.ring { fill: var(--bg-soft); stroke: var(--fg-dim); stroke-width: 2.5; }
 .tnode:hover circle.ring { stroke: var(--fg); }
-.tnode.on circle.ring { fill: var(--accent); stroke: var(--accent); }
+.tnode.on circle.ring { fill: var(--accent); stroke: var(--fg-dim); stroke-width: 3; }
 .tnode.on text.pts { fill: var(--accent-ink); }
 .tnode.root circle.ring { fill: var(--violet); stroke: var(--tree-root-stroke); }
 .tnode.skill circle.ring { stroke-dasharray: 5 3; }
@@ -421,6 +425,9 @@ table.lore-lines.en th:last-child { width: 50%; }
 .stat-summary h4, .panel h4 { margin: 0 0 8px; font-size: 13px; }
 .pts-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; color: var(--fg-dim); }
 .pts-line b { color: var(--fg); font-variant-numeric: tabular-nums; }
+/* 天賦樹側欄嘅數字卡：同 .stat-summary 一樣要有內距，唔好貼住框線 */
+.tree-side > .panel:has(.pts-line) { padding: 12px 14px; }
+.tree-side > .panel:has(.pts-line) > .btn.sub { width: 100%; margin-top: 2px; }
 .bar { height: 7px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--violet), var(--accent)); }
 
@@ -518,10 +525,13 @@ table.tot td.v.neg { color: var(--bad); }
 .stat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
 .stat-card { padding: 12px 14px; }
 .stat-card h4 { margin: 0 0 3px; font-size: 14px; }
-.stat-card .meta { font-size: 11.5px; color: var(--fg-faint); margin-bottom: 8px; }
-.stat-card .meta .meta-line { display: block; line-height: 1.45; }
-.stat-card .meta .range { font-family: var(--mono); color: var(--fg-dim); }
-.stat-card .zh { color: var(--fg-faint); font-size: 12.5px; }
+.stat-card .zh { color: var(--fg-faint); font-size: 12.5px; margin-bottom: 8px; }
+.stat-card .grp { border-top: 1px solid var(--line); padding: 8px 0 2px; }
+.stat-card .grp h5 { margin: 0 0 5px; font-size: 11.5px; color: var(--fg-dim); font-weight: 600; }
+.stat-card .line { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 12px; }
+.stat-card .line span { color: var(--fg-faint); }
+.stat-card .line b { font-family: var(--mono); font-weight: 500; color: var(--fg-dim); }
+.stat-card .line b.range { color: var(--fg); }
 
 /* ---------------- footer ---------------- */
 .foot { border-top: 1px solid var(--line); background: var(--bg-soft); }
@@ -578,6 +588,8 @@ table.tot td.v.neg { color: var(--bad); }
   .brand-text strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-text small { display: none; }
   .topbar-actions { margin-left: auto; gap: 6px; }
+  .equip-version span { display: none; }
+  .equip-version select { max-width: 104px; height: 34px; font-size: 11px; }
   .ghost-btn { min-width: 40px; height: 38px; padding: 0 10px; }
 
   /* 底部固定導覽列：5 個分頁平均分配，touch target 最少 48px */
@@ -621,15 +633,25 @@ table.tot td.v.neg { color: var(--bad); }
   .chip { padding: 6px 10px; font-size: 12px; }
 
   .table-wrap {
-    max-height: calc(100vh - 230px);
-    max-height: calc(100dvh - 230px);
+    max-height: calc(100vh - 200px);
+    max-height: calc(100dvh - 200px);
+    min-height: 320px;
     -webkit-overflow-scrolling: touch;
   }
   table.grid { font-size: 12.5px; min-width: 640px; }
   thead th { padding: 8px 9px; font-size: 10.5px; }
   td { padding: 7px 9px; }
-  td.name { min-width: 150px; }
+  td.name { min-width: 0; }
   td.icon-cell { width: 36px; }
+  /* 裝備表窄螢幕只留圖片、名稱、主要屬性，唔好逼人左右碌 */
+  .eq-table th:nth-child(3), .eq-table td:nth-child(3),
+  .eq-table th:nth-child(4), .eq-table td:nth-child(4),
+  .eq-table th:nth-child(5), .eq-table td:nth-child(5),
+  .eq-table th:nth-child(6), .eq-table td:nth-child(6) { display: none; }
+  table.grid.eq-table { table-layout: fixed; min-width: 0; }
+  .eq-table td.name { min-width: 0; overflow-wrap: anywhere; }
+  .eq-table td.name .sub { overflow-wrap: anywhere; }
+  .eq-table .statline { font-size: 11px; }
   .item-icon.small { width: 28px; height: 28px; }
   .skill-desc { max-width: none; }
   .statline { font-size: 11.5px; }
@@ -660,6 +682,8 @@ table.tot td.v.neg { color: var(--bad); }
   .zoom-sprite { width: 200px; height: 200px; }
 
   .tree-layout { gap: 10px; }
+  .tree-side > .panel:has(.pts-line) { padding: 12px; }
+  .tree-side > .panel:has(.pts-line) > .btn.sub { min-height: 42px; }
   .tree-canvas {
     height: 58vh;
     height: 58dvh;
@@ -679,9 +703,19 @@ table.tot td.v.neg { color: var(--bad); }
 
   .foot-inner { padding: 16px 12px calc(88px + env(safe-area-inset-bottom, 0px)); }
   .toast { left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+
+  /* 對比托盤要企喺底部導覽列上面，唔好被佢遮住 */
+  .aincrad-tray {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    z-index: 95;
+  }
+  body.has-cmp-tray .aincrad-shell,
+  body.has-cmp-tray main { padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+  .aincrad-compare-panel { margin-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
 
 @media (max-width: 420px) {
+  .equip-version { display: none; }
   .brand-text strong { font-size: 13px; }
   .tabs a { font-size: 10px; padding: 4px 1px; }
   .view-head h1 { font-size: 19px; }

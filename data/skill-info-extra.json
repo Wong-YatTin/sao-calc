@@ -1,0 +1,12 @@
+{
+  "note": "Manual additions from user-provided screenshots. Descriptions here are screenshot references, not complete/authoritative game data. Key = SKILL_UNLOCK node id.",
+  "entries": {
+    "mage_khan_mage_meteor_r": {
+      "name": "隕石",
+      "desc": "召喚隕石砸向法師前方，濺起漫天岩漿。\n這項技能無法靠升級習得，只要閱讀這張卷軸，便能永久學會。",
+      "source": "用戶提供的遊戲截圖（卷軸:隕石）",
+      "scroll": true,
+      "max": 1
+    }
+  }
+}
