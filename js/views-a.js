@@ -423,8 +423,6 @@
     const tiers = uniq(all.map((x) => x.tier)).sort((a, b) => tierRank(a) - tierRank(b));
     const hasNoRarity = all.some((x) => !x.rarity);
     const hasNoTier = all.some((x) => !x.tier);
-    const hasNoRarity = all.some((x) => !x.rarity);
-    const hasNoTier = all.some((x) => !x.tier);
     const classes = Object.keys(window.I18N.CLASS);
 
     const attrMap = new Map();
@@ -510,9 +508,6 @@
     if (hasNoRarity) eqRarityChips.push(noneOpt(noneLabel()));
     const tierChips = tiers.map((t) => ({ v: t, l: t }));
     if (hasNoTier) tierChips.push(noneOpt(noneLabel()));
-    if (hasNoRarity) eqRarityChips.push(noneOpt(noneLabel()));
-    const tierChips = tiers.map((t) => ({ v: t, l: t }));
-    if (hasNoTier) tierChips.push(noneOpt(noneLabel()));
     const filterPanel = `
       <div class="filter-panel">
         ${chipGroup("slots", L.t("slot"), slots, s.slots)}
@@ -579,8 +574,6 @@
     bindChips(root, s, rerender);
     const lv = root.querySelector("#eq-lv");
     if (lv) lv.addEventListener("change", () => { s.lvMin = lv.value; rerender(); });
-    const lvn = root.querySelector("#eq-lv-none");
-    if (lvn) lvn.addEventListener("click", (e) => { e.preventDefault(); s.lvNone = !s.lvNone; rerender(); });
     const lvn = root.querySelector("#eq-lv-none");
     if (lvn) lvn.addEventListener("click", (e) => { e.preventDefault(); s.lvNone = !s.lvNone; rerender(); });
     const rs = root.querySelector("#eq-reset");
