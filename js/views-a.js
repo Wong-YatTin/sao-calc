@@ -483,7 +483,7 @@
       <div class="filter-panel">
         ${chipGroup("slots", L.t("slot"), slots, s.slots)}
         ${chipGroup("rarities", L.t("rarity"), eqRarityChips, s.rarities)}
-        ${chipGroup("tiers", L.t("tier"), tiers, s.tiers)}
+        ${chipGroup("tiers", L.t("tier"), tiers.map((t) => ({ v: t, l: t })), s.tiers)}
         ${chipGroup("classes", L.t("class"), classes.map((c) => ({ v: c, l: L.className(c) })), s.classes)}
         ${chipGroup("attrs", L.t("eq.attr"), attrs, s.attrs)}
       </div>`;
