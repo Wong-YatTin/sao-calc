@@ -271,10 +271,14 @@
     const rar = item && item.rarity ? L.eqRarity(item.rarity) : null;
     const rc = rar ? rar.color : "var(--line-str)";
     const tip = [plain].concat(loreLines(item)).join("\n");
+    const tg = V._helpers && V._helpers.tierBadge ? V._helpers.tierBadge(item && item.tier) : `<span class="muted">—</span>`;
+    const rg = V._helpers && V._helpers.eqRarityBadge ? V._helpers.eqRarityBadge(item && item.rarity) : `<span class="muted">—</span>`;
     return `<div class="bd-slot" style="--rc:${L.esc(rc)}" title="${L.esc(tip)}">
       <span class="bd-frame">${iconHtml(item, false)}</span>
       <span class="bd-item-name">${L.esc(plain)}</span>
       <span class="bd-slot-name">${L.esc(L.slotName(slot.id))}</span>
+      <span class="bd-tier">${tg}</span>
+      <span class="bd-rarity">${rg}</span>
     </div>`;
   }
 

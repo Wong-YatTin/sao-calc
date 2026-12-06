@@ -95,6 +95,13 @@
   gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line);
 }
 .build-slot { font-family: var(--mono, monospace); font-size: 10.5px; letter-spacing: .06em; color: var(--fg-faint); text-transform: uppercase; }
+.bd-slot { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 6px 0; }
+.bd-frame { flex: none; width: 30px; height: 30px; }
+.bd-item-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.bd-slot-name { flex: none; color: var(--fg-faint); font-size: 10px; }
+.bd-tier, .bd-rarity { flex: none; font-size: 9.5px; font-weight: 600; padding: 1px 6px; border-radius: 3px; border: 1px solid; line-height: 1; }
+.bd-tier { color: #25014b; background: var(--bg-soft); border-color: var(--line-str); }
+.bd-rarity { color: #1a0b2e; border-color: var(--rc, var(--line-str)); }
 .build-eq-name { font-size: 13px; overflow-wrap: anywhere; }
 .build-orig { display: block; font-size: 11px; color: var(--fg-faint); }
 .build-eq-badges { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
