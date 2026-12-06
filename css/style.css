@@ -164,6 +164,8 @@ input[type="search"]::placeholder { color: var(--fg-faint); }
 }
 .filter-group { min-width: 0; position: relative; }
 .filter-group.wide { grid-column: 1 / -1; }
+.filter-group.wide .filter-menu { max-height: min(46vh, 420px); }
+.filter-group.wide .chips { gap: 6px 8px; }
 .filter-summary {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   list-style: none; cursor: pointer; user-select: none;
