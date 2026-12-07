@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配裝試算 · 卡片版示範</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { background: var(--bg); color: var(--fg); }
+  .dm-wrap { max-width: 1180px; margin: 0 auto; padding: 26px clamp(14px, 3vw, 34px) 80px; }
+  .dm-head h1 { margin: 0 0 6px; font-size: clamp(20px, 2.4vw, 28px); }
+  .dm-head p { margin: 0; color: var(--fg-dim); font-size: 14px; line-height: 1.6; max-width: 70ch; }
+  .dm-note { margin-top: 8px; font-size: 12.5px; color: var(--fg-dim); }
+  .dm-note b { color: var(--fg); font-weight: 600; }
+  .dm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 14px; }
+  .dm-seg { display: inline-flex; border: 1px solid var(--line-str); border-radius: 999px; overflow: hidden; }
+  .dm-seg button {
+    border: 0; background: transparent; color: var(--fg-dim); cursor: pointer;
+    font: inherit; font-size: 13px; padding: 7px 16px;
+  }
+  .dm-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink, #1a0b2e); font-weight: 600; }
+  .dm-btn {
+    border: 1px solid var(--line-str); background: transparent; color: var(--fg);
+    border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .dm-btn:hover { border-color: var(--accent); }
+  .dm-tools select { min-height: 34px; }
+  .dm-panel { padding: 0; overflow: hidden; }
+
+  /* ---------- 卡片版 ---------- */
+  .dm-group { border-bottom: 1px solid var(--line); }
+  .dm-group:last-child { border-bottom: 0; }
+  .dm-group-head {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 11px 14px 9px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--fg-dim); background: var(--bg-soft);
+  }
+  .dm-group-head b { color: var(--fg); font-size: 12.5px; letter-spacing: .06em; }
+  .dm-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
+    gap: 10px; padding: 12px 14px 14px;
+  }
+  .dm-card {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px;
+    text-align: center; padding: 10px 10px 9px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+    transition: border-color .12s, transform .12s;
+  }
+  .dm-card:hover { border-color: var(--line-str); transform: translateY(-1px); }
+  .dm-card.empty { border-style: dashed; background: transparent; }
+  .dm-slot {
+    align-self: flex-start; font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--fg-dim); line-height: 1;
+  }
+  .dm-icon {
+    width: 64px; height: 64px; flex: none; display: grid; place-items: center;
+    border-radius: 12px; overflow: hidden;
+    background: var(--bg-soft);
+    border: 2px solid var(--rc, var(--line-str));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--rc, transparent) 25%, transparent);
+  }
+  .dm-icon img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+  .dm-icon .dm-sprite { width: 64px; height: 64px; display: block; image-rendering: pixelated; }
+  .dm-icon [data-render-stem] { width: 56px; height: 56px; display: block; }
+  .dm-empty-ic { color: var(--fg-faint, var(--fg-dim)); font-size: 22px; line-height: 1; }
+  .dm-name {
+    font-size: 12.5px; font-weight: 600; line-height: 1.3; min-height: 2.6em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .dm-meta { font-size: 10.5px; color: var(--fg-dim); margin-top: -4px; }
+  .dm-chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+  .dm-chip {
+    font-size: 10px; line-height: 1.35; padding: 1px 6px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--fg-dim); white-space: nowrap;
+  }
+  .dm-chip b { color: var(--fg); font-weight: 600; }
+  .dm-chip.set { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
+  .dm-card select {
+    width: 100%; margin-top: auto; min-height: 30px; font-size: 12px;
+    padding: 4px 6px; border-radius: 7px;
+  }
+  .dm-card select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ---------- 現有列表版（原樣照搬 planner 樣式） ---------- */
+  .dm-rowgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; padding: 12px; }
+  @media (max-width: 640px) { .dm-rowgrid { grid-template-columns: 1fr; } }
+  .dm-loading { padding: 40px 16px; text-align: center; color: var(--fg-dim); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="dm-wrap">
+  <header class="dm-head">
+    <h1>配裝試算 · 裝備欄位卡片版</h1>
+    <p>同一份真實資料的兩種排法，可以直接切換比較。卡片版把「圖示、稀有度顏色、裝備名、屬性」放在同一張卡上，下拉選單仍在卡底，操作方式和現在一樣。</p>
+    <div class="dm-note">示範重點：<b>只改左邊裝備欄位</b>；右邊屬性合計表維持表格，因為需要逐欄對齊比較。</div>
+  </header>
+
+  <div class="dm-tools">
+    <div class="dm-seg" role="group" aria-label="排版">
+      <button type="button" id="dm-tab-card" aria-pressed="true">卡片版</button>
+      <button type="button" id="dm-tab-row" aria-pressed="false">現有列表版</button>
+    </div>
+    <label class="dm-build-label">示範配裝：
+      <select id="dm-build"></select>
+    </label>
+    <button type="button" class="dm-btn" id="dm-theme">切換主題</button>
+    <button type="button" class="dm-btn" id="dm-reset">還原此配裝</button>
+  </div>
+
+  <section class="panel dm-panel">
+    <div id="dm-view"><div class="dm-loading">載入裝備資料…</div></div>
+  </section>
+</div>
+
+<script src="js/data-meta.js"></script>
+<script src="js/data-equipment.js"></script>
+<script src="js/data-equipment-patch.js"></script>
+<script src="js/equip-version.js"></script>
+<script src="js/data-items.js"></script>
+<script src="js/data-names.js"></script>
+<script src="js/data-exiled-eq.js"></script>
+<script src="js/data-eq-wiki.js"></script>
+<script src="js/data-eq-icon-skip.js"></script>
+<script src="js/data-lore-zh.js"></script>
+<script src="js/data-model-map.js"></script>
+<script src="js/data-render-assets.js"></script>
+<script src="js/data-render-pack-extra.js"></script>
+<script src="js/data-pack-image-force.js"></script>
+<script src="js/data-image-status.js"></script>
+<script src="js/data-bad-images.js"></script>
+<script src="js/data-glyphs.js"></script>
+<script src="js/data-builds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/lib.js"></script>
+<script src="js/renderer.js"></script>
+<script>
+(function () {
+  "use strict";
+  const L = window.Lib;
+  const META = (window.SAO_META && window.SAO_META.slots) || [];
+  const EQ = window.SAO_EQUIPMENT || {};
+  const BUILDS = (window.SAO_BUILDS && window.SAO_BUILDS.items) || [];
+  const GROUPS = [
+    { id: "armor", label: "防具" },
+    { id: "weapons", label: "武器" },
+    { id: "accessories", label: "飾品" },
+    { id: "artifacts", label: "神器" },
+  ];
+
+  const byKey = new Map();
+  for (const arr of Object.values(EQ)) for (const it of arr) if (it && it.key && !byKey.has(it.key)) byKey.set(it.key, it);
+
+  const state = { build: null, mode: "card", slots: {} };
+  const view = document.getElementById("dm-view");
+
+  function nameOf(it) {
+    if (!it) return "";
+    const info = L.itemNameInfo("eq", it);
+    return L.glyphText(info.zh || info.en || it.name || it.key);
+  }
+  function rarityOf(it) {
+    const r = it && it.rarity ? L.eqRarity(it.rarity) : null;
+    return r ? { label: r.zh || r.en || it.rarity, color: r.color || "var(--line-str)" } : { label: "", color: "var(--line-str)" };
+  }
+  function statsOf(it) {
+    if (!it) return [];
+    try {
+      return L.parseTooltipLore(it).stats.filter((x) => x.value != null && !x.setAt);
+    } catch (e) { return []; }
+  }
+  function iconHtml(it) {
+    if (!it) return '<span class="dm-empty-ic">＋</span>';
+    let info = { type: "none" };
+    try { info = L.itemIconInfo("eq", it); } catch (e) { /* ignore */ }
+    if (info.type === "image") return `<img src="${L.esc(info.url)}" alt="">`;
+    if (info.type === "sprite") return `<span class="dm-sprite" style="${L.spriteStyle(info, 64)}"></span>`;
+    if (info.type === "render") return `<span data-render-stem="${L.esc(info.stem)}" data-render-size="56"></span>`;
+    return '<span class="dm-empty-ic">?</span>';
+  }
+  function chip(x) {
+    return `<span class="dm-chip">${L.esc(L.statName(x))} <b>${L.esc(L.fmtSigned(x.value))}${L.esc(x.unit || "")}</b></span>`;
+  }
+  function setChip(it) {
+    try {
+      const si = L.itemSetInfo(it);
+      if (!si || !si.name) return "";
+      return `<span class="dm-chip set">${L.esc(L.glyphText(L.setName(si.name, it)))}</span>`;
+    } catch (e) { return ""; }
+  }
+
+  function optionsFor(slot, cur) {
+    const list = EQ[slot.id] || [];
+    const cls = state.build && state.build.classId;
+    const curKey = cur && cur.key;
+    const opts = ['<option value="">— 未裝備 —</option>'];
+    let hasCur = false;
+    list.forEach((it) => {
+      let ok = true;
+      try { ok = !cls || L.itemClassMatches(it, cls, slot.id); } catch (e) { ok = true; }
+      if (!ok && it.key !== curKey) return;
+      if (it.key === curKey) hasCur = true;
+      const r = rarityOf(it);
+      const label = `${nameOf(it)} · ${it.tier || "-"}/${r.label || "-"}`;
+      opts.push(`<option value="${L.esc(it.key)}"${it.key === curKey ? " selected" : ""}>${L.esc(label)}</option>`);
+    });
+    if (cur && !hasCur) {
+      const r = rarityOf(cur);
+      opts.push(`<option value="${L.esc(cur.key)}" selected>${L.esc(nameOf(cur))} · ${L.esc(cur.tier || "-")}/${L.esc(r.label || "-")}</option>`);
+    }
+    return opts.join("");
+  }
+
+  function renderCardView() {
+    const used = META.filter((s) => state.slots[s.id]).length;
+    let html = "";
+    for (const g of GROUPS) {
+      const slots = META.filter((s) => s.group === g.id);
+      if (!slots.length) continue;
+      const filled = slots.filter((s) => state.slots[s.id]).length;
+      html += `<div class="dm-group"><div class="dm-group-head"><b>${g.label}</b><span>${filled}/${slots.length} 已裝備</span></div><div class="dm-grid">`;
+      for (const s of slots) {
+        const it = state.slots[s.id];
+        const r = rarityOf(it);
+        const st = statsOf(it);
+        const chips = st.map(chip).join("") + (it ? setChip(it) : "");
+        html += `<div class="dm-card${it ? "" : " empty"}"${it ? ` style="--rc:${L.esc(r.color)}"` : ""}>
+          <span class="dm-slot">${L.esc(L.slotName(s.id))}</span>
+          <span class="dm-icon">${iconHtml(it)}</span>
+          <span class="dm-name">${it ? L.esc(nameOf(it)) : "未裝備"}</span>
+          ${it ? `<span class="dm-meta">${L.esc(it.tier || "-")} · ${L.esc(r.label || "-")}</span>` : ""}
+          <span class="dm-chips">${chips}</span>
+          <select data-slot="${s.id}" aria-label="${L.esc(L.slotName(s.id))}">${optionsFor(s, it)}</select>
+        </div>`;
+      }
+      html += `</div></div>`;
+    }
+    html += `<div class="dm-loading" style="border-top:1px solid var(--line)">已裝備 ${used} / ${META.length} 格・選單可直接換裝備，卡片會即時更新</div>`;
+    view.innerHTML = html;
+  }
+
+  function renderRowView() {
+    let html = `<div class="dm-rowgrid">`;
+    for (const s of META) {
+      const it = state.slots[s.id];
+      const st = statsOf(it);
+      const r = rarityOf(it);
+      html += `<div class="slot-row${it ? " filled" : ""}">
+        <span>${L.esc(L.slotName(s.id))}</span>
+        <span class="slot-thumb">${iconHtml(it)}</span>
+        <select data-slot="${s.id}" aria-label="${L.esc(L.slotName(s.id))}">${optionsFor(s, it)}</select>
+        ${st.length ? `<div class="gear-stats">${st.map((x) => `<span class="gstat">${L.esc(L.statName(x))} ${L.esc(L.fmtSigned(x.value))}${L.esc(x.unit || "")}</span>`).join("")}</div>` : ""}
+        ${it ? `<span class="muted" style="font-size:11px">${L.esc(it.tier || "-")} · ${L.esc(r.label || "-")}</span>` : ""}
+      </div>`;
+    }
+    html += `</div>`;
+    view.innerHTML = html;
+  }
+
+  function render() {
+    if (!state.build) return;
+    if (state.mode === "card") renderCardView(); else renderRowView();
+    document.getElementById("dm-tab-card").setAttribute("aria-pressed", String(state.mode === "card"));
+    document.getElementById("dm-tab-row").setAttribute("aria-pressed", String(state.mode === "row"));
+  }
+
+  function loadBuild(id) {
+    const b = BUILDS.find((x) => String(x.id) === String(id)) || BUILDS[0];
+    state.build = b;
+    state.slots = {};
+    for (const s of META) {
+      const key = b.equipment && b.equipment[s.id];
+      state.slots[s.id] = key ? (byKey.get(key) || null) : null;
+    }
+    render();
+  }
+
+  /* 選單 */
+  const sel = document.getElementById("dm-build");
+  sel.innerHTML = BUILDS.map((b) => `<option value="${L.esc(String(b.id))}">#${L.esc(String(b.id))} ${L.esc(b.title || "")}</option>`).join("");
+  sel.value = String((BUILDS.find((b) => String(b.id) === "34") || BUILDS[0]).id);
+
+  document.getElementById("dm-tab-card").addEventListener("click", () => { state.mode = "card"; render(); });
+  document.getElementById("dm-tab-row").addEventListener("click", () => { state.mode = "row"; render(); });
+  document.getElementById("dm-reset").addEventListener("click", () => loadBuild(state.build.id));
+  sel.addEventListener("change", () => loadBuild(sel.value));
+
+  document.getElementById("dm-theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("sao-theme", next); } catch (e) { /* file:// */ }
+  });
+  try {
+    const saved = localStorage.getItem("sao-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) { /* file:// */ }
+
+  view.addEventListener("change", (ev) => {
+    const s = ev.target.closest("select[data-slot]");
+    if (!s) return;
+    const slot = s.dataset.slot;
+    state.slots[slot] = s.value ? (byKey.get(s.value) || null) : null;
+    render();
+  });
+
+  loadBuild(sel.value);
+})();
+</script>
+</body>
+</html>

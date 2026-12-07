@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T03:53:39+08:00",
+  "title": "Design System: SAO Minecraft 數值計算器 — Aincrad Console",
+  "extensions": {
+    "colorMeta": {
+      "aincrad-night": {
+        "role": "neutral",
+        "displayName": "Aincrad Night",
+        "canonical": "#0B1420",
+        "tonalRamp": [
+          "oklch(15% 0.006 256)",
+          "oklch(25% 0.012 256)",
+          "oklch(35% 0.019 256)",
+          "oklch(45% 0.025 256)",
+          "oklch(58% 0.028 256)",
+          "oklch(70% 0.023 256)",
+          "oklch(82% 0.015 256)",
+          "oklch(94% 0.006 256)"
+        ]
+      },
+      "upper-deck": {
+        "role": "neutral",
+        "displayName": "Upper Deck",
+        "canonical": "#101C2B",
+        "tonalRamp": [
+          "oklch(15% 0.008 255)",
+          "oklch(25% 0.014 255)",
+          "oklch(35% 0.023 255)",
+          "oklch(45% 0.030 255)",
+          "oklch(58% 0.034 255)",
+          "oklch(70% 0.028 255)",
+          "oklch(82% 0.018 255)",
+          "oklch(94% 0.008 255)"
+        ]
+      },
+      "iron-panel": {
+        "role": "surface",
+        "displayName": "Iron Panel",
+        "canonical": "#152333",
+        "tonalRamp": [
+          "oklch(15% 0.008 253)",
+          "oklch(25% 0.015 253)",
+          "oklch(35% 0.025 253)",
+          "oklch(45% 0.032 253)",
+          "oklch(58% 0.036 253)",
+          "oklch(70% 0.030 253)",
+          "oklch(82% 0.019 253)",
+          "oklch(94% 0.008 253)"
+        ]
+      },
+      "steel-panel": {
+        "role": "surface",
+        "displayName": "Steel Panel",
+        "canonical": "#1B2B3B",
+        "tonalRamp": [
+          "oklch(15% 0.008 249)",
+          "oklch(25% 0.015 249)",
+          "oklch(35% 0.025 249)",
+          "oklch(45% 0.032 249)",
+          "oklch(58% 0.037 249)",
+          "oklch(70% 0.030 249)",
+          "oklch(82% 0.019 249)",
+          "oklch(94% 0.008 249)"
+        ]
+      },
+      "index-white": {
+        "role": "neutral",
+        "displayName": "Index White",
+        "canonical": "#E8F1F7",
+        "tonalRamp": [
+          "oklch(15% 0.003 237)",
+          "oklch(25% 0.005 237)",
+          "oklch(35% 0.009 237)",
+          "oklch(45% 0.011 237)",
+          "oklch(58% 0.013 237)",
+          "oklch(70% 0.010 237)",
+          "oklch(82% 0.007 237)",
+          "oklch(94% 0.003 237)"
+        ]
+      },
+      "muted-steel": {
+        "role": "neutral",
+        "displayName": "Muted Steel",
+        "canonical": "#9BB0C0",
+        "tonalRamp": [
+          "oklch(15% 0.007 241)",
+          "oklch(25% 0.014 241)",
+          "oklch(35% 0.022 241)",
+          "oklch(45% 0.029 241)",
+          "oklch(58% 0.033 241)",
+          "oklch(70% 0.027 241)",
+          "oklch(82% 0.017 241)",
+          "oklch(94% 0.007 241)"
+        ]
+      },
+      "faint-steel": {
+        "role": "neutral",
+        "displayName": "Faint Steel",
+        "canonical": "#718A9C",
+        "tonalRamp": [
+          "oklch(15% 0.009 240)",
+          "oklch(25% 0.017 240)",
+          "oklch(35% 0.027 240)",
+          "oklch(45% 0.035 240)",
+          "oklch(58% 0.040 240)",
+          "oklch(70% 0.032 240)",
+          "oklch(82% 0.021 240)",
+          "oklch(94% 0.009 240)"
+        ]
+      },
+      "system-cyan": {
+        "role": "primary",
+        "displayName": "System Cyan",
+        "canonical": "#5BC8E8",
+        "tonalRamp": [
+          "oklch(15% 0.024 220)",
+          "oklch(25% 0.046 220)",
+          "oklch(35% 0.074 220)",
+          "oklch(45% 0.096 220)",
+          "oklch(58% 0.109 220)",
+          "oklch(70% 0.089 220)",
+          "oklch(82% 0.057 220)",
+          "oklch(94% 0.024 220)"
+        ]
+      },
+      "system-ink": {
+        "role": "primary",
+        "displayName": "System Ink",
+        "canonical": "#08131B",
+        "tonalRamp": [
+          "oklch(15% 0.005 241)",
+          "oklch(25% 0.010 241)",
+          "oklch(35% 0.016 241)",
+          "oklch(45% 0.020 241)",
+          "oklch(58% 0.023 241)",
+          "oklch(70% 0.019 241)",
+          "oklch(82% 0.012 241)",
+          "oklch(94% 0.005 241)"
+        ]
+      },
+      "hilt-brass": {
+        "role": "primary",
+        "displayName": "Hilt Brass",
+        "canonical": "#C9A45C",
+        "tonalRamp": [
+          "oklch(15% 0.022 83)",
+          "oklch(25% 0.042 83)",
+          "oklch(35% 0.068 83)",
+          "oklch(45% 0.089 83)",
+          "oklch(58% 0.101 83)",
+          "oklch(70% 0.083 83)",
+          "oklch(82% 0.052 83)",
+          "oklch(94% 0.022 83)"
+        ]
+      },
+      "aurora-violet": {
+        "role": "secondary",
+        "displayName": "Aurora Violet",
+        "canonical": "#B9A6E8",
+        "tonalRamp": [
+          "oklch(15% 0.021 297)",
+          "oklch(25% 0.040 297)",
+          "oklch(35% 0.065 297)",
+          "oklch(45% 0.084 297)",
+          "oklch(58% 0.095 297)",
+          "oklch(70% 0.078 297)",
+          "oklch(82% 0.049 297)",
+          "oklch(94% 0.021 297)"
+        ]
+      },
+      "signal-green": {
+        "role": "status",
+        "displayName": "Signal Green",
+        "canonical": "#7EE0A3",
+        "tonalRamp": [
+          "oklch(15% 0.028 155)",
+          "oklch(25% 0.054 155)",
+          "oklch(35% 0.087 155)",
+          "oklch(45% 0.112 155)",
+          "oklch(58% 0.127 155)",
+          "oklch(70% 0.104 155)",
+          "oklch(82% 0.066 155)",
+          "oklch(94% 0.028 155)"
+        ]
+      },
+      "signal-red": {
+        "role": "status",
+        "displayName": "Signal Red",
+        "canonical": "#D9544D",
+        "tonalRamp": [
+          "oklch(15% 0.035 26)",
+          "oklch(25% 0.067 26)",
+          "oklch(35% 0.109 26)",
+          "oklch(45% 0.141 26)",
+          "oklch(58% 0.160 26)",
+          "oklch(70% 0.131 26)",
+          "oklch(82% 0.083 26)",
+          "oklch(94% 0.035 26)"
+        ]
+      },
+      "signal-amber": {
+        "role": "status",
+        "displayName": "Signal Amber",
+        "canonical": "#D8A657",
+        "tonalRamp": [
+          "oklch(15% 0.025 77)",
+          "oklch(25% 0.048 77)",
+          "oklch(35% 0.077 77)",
+          "oklch(45% 0.100 77)",
+          "oklch(58% 0.113 77)",
+          "oklch(70% 0.093 77)",
+          "oklch(82% 0.059 77)",
+          "oklch(94% 0.025 77)"
+        ]
+      },
+      "dawn-ground": {
+        "role": "neutral",
+        "displayName": "Dawn Ground",
+        "canonical": "#EDF2F5",
+        "tonalRamp": [
+          "oklch(15% 0.001 234)",
+          "oklch(25% 0.003 234)",
+          "oklch(35% 0.005 234)",
+          "oklch(45% 0.006 234)",
+          "oklch(58% 0.007 234)",
+          "oklch(70% 0.005 234)",
+          "oklch(82% 0.003 234)",
+          "oklch(94% 0.001 234)"
+        ]
+      },
+      "dawn-panel": {
+        "role": "surface",
+        "displayName": "Dawn Panel",
+        "canonical": "#F5F8FA",
+        "tonalRamp": [
+          "oklch(15% 0.001 236)",
+          "oklch(25% 0.002 236)",
+          "oklch(35% 0.003 236)",
+          "oklch(45% 0.004 236)",
+          "oklch(58% 0.004 236)",
+          "oklch(70% 0.003 236)",
+          "oklch(82% 0.002 236)",
+          "oklch(94% 0.001 236)"
+        ]
+      },
+      "dawn-ink": {
+        "role": "neutral",
+        "displayName": "Dawn Ink",
+        "canonical": "#122231",
+        "tonalRamp": [
+          "oklch(15% 0.008 248)",
+          "oklch(25% 0.015 248)",
+          "oklch(35% 0.025 248)",
+          "oklch(45% 0.032 248)",
+          "oklch(58% 0.036 248)",
+          "oklch(70% 0.030 248)",
+          "oklch(82% 0.019 248)",
+          "oklch(94% 0.008 248)"
+        ]
+      },
+      "dawn-cyan": {
+        "role": "primary",
+        "displayName": "Dawn Cyan",
+        "canonical": "#0E7490",
+        "tonalRamp": [
+          "oklch(15% 0.021 223)",
+          "oklch(25% 0.039 223)",
+          "oklch(35% 0.064 223)",
+          "oklch(45% 0.082 223)",
+          "oklch(58% 0.094 223)",
+          "oklch(70% 0.077 223)",
+          "oklch(82% 0.049 223)",
+          "oklch(94% 0.021 223)"
+        ]
+      },
+      "dawn-brass": {
+        "role": "primary",
+        "displayName": "Dawn Brass",
+        "canonical": "#8A6A2F",
+        "tonalRamp": [
+          "oklch(15% 0.019 80)",
+          "oklch(25% 0.036 80)",
+          "oklch(35% 0.059 80)",
+          "oklch(45% 0.076 80)",
+          "oklch(58% 0.087 80)",
+          "oklch(70% 0.071 80)",
+          "oklch(82% 0.045 80)",
+          "oklch(94% 0.019 80)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Chapter Serif",
+        "purpose": "Only chapter headings and the comparison matrix title."
+      },
+      "body": {
+        "displayName": "JhengHei UI",
+        "purpose": "Dense bilingual interface copy and labels."
+      },
+      "label": {
+        "displayName": "Consolas Readout",
+        "purpose": "Tabular numbers, table headers, rings, tray labels and close buttons."
+      },
+      "tab": {
+        "displayName": "Chapter Tab",
+        "purpose": "Numbered navigation chapters."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flat",
+        "value": "none",
+        "purpose": "All surfaces stay flat; depth comes from hairlines, outline-offset, tonal layers and overlay opacity."
+      }
+    ],
+    "motion": [
+      {
+        "name": "tab-state",
+        "value": "0.16s",
+        "purpose": "Chapter tab color and border changes."
+      },
+      {
+        "name": "caret",
+        "value": "0.15s",
+        "purpose": "Filter summary caret rotation."
+      },
+      {
+        "name": "reduced",
+        "value": "0s",
+        "purpose": "prefers-reduced-motion disables animation, transition and smooth scroll."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "console-collapse",
+        "value": "900px",
+        "purpose": "Left rail becomes a horizontal row, ring shrinks to 54px and tray narrows."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Square utility control for language and theme toggles.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">EN</button>",
+      "css": ".ds-btn-ghost { min-width: 38px; height: 34px; padding: 0 11px; border: 1px solid var(--line-str, rgba(232,241,247,.22)); background: var(--panel, #152333); color: var(--fg-dim, #9BB0C0); font: 13px 'Microsoft JhengHei', sans-serif; font-weight: 600; border-radius: 0; cursor: pointer; } .ds-btn-ghost:hover { color: var(--fg, #E8F1F7); border-color: var(--brass, #C9A45C); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--accent, #5BC8E8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Square filter token; active state is the rare system light.",
+      "html": "<button class=\"ds-chip\" type=\"button\" aria-pressed=\"true\">Helmet</button>",
+      "css": ".ds-chip { padding: 5px 11px; border: 1px solid var(--line-str, rgba(232,241,247,.22)); background: transparent; color: var(--fg-dim, #9BB0C0); font: 12px 'Microsoft JhengHei', sans-serif; border-radius: 0; cursor: pointer; } .ds-chip[aria-pressed=\"true\"] { background: var(--accent, #5BC8E8); color: var(--accent-ink, #08131B); border-color: var(--accent, #5BC8E8); } .ds-chip:focus-visible { outline: 2px solid var(--accent, #5BC8E8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chapter Tab",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Numbered chapter navigation with brass index and cyan active rule.",
+      "html": "<nav><a class=\"ds-tab ds-tab-on\" href=\"#/equipment\"><span class=\"ds-tab-num\">01</span> 裝備資料庫</a></nav>",
+      "css": ".ds-tab { display: inline-block; padding: 9px 11px; border-radius: 0; color: var(--fg-dim, #9BB0C0); font: 13px 'Microsoft JhengHei', sans-serif; text-decoration: none; } .ds-tab-num { margin-right: 7px; color: var(--brass, #C9A45C); font: 10px Consolas, ui-monospace, monospace; letter-spacing: .08em; } .ds-tab-on { color: var(--accent, #5BC8E8); border-bottom: 2px solid var(--accent, #5BC8E8); } .ds-tab:focus-visible { outline: 2px solid var(--accent, #5BC8E8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Slot Button",
+      "kind": "custom",
+      "refersTo": "slot-button",
+      "description": "Left-rail equipment slot filter; selected slots read as brass indexes.",
+      "html": "<button class=\"ds-slot ds-slot-on\" type=\"button\" aria-pressed=\"true\">Helmet</button>",
+      "css": ".ds-slot { display: block; width: 100%; margin: 0 0 5px; padding: 6px 4px; border: 1px solid var(--line-str, rgba(232,241,247,.22)); background: transparent; color: var(--fg-dim, #9BB0C0); font: 11px 'Microsoft JhengHei', sans-serif; text-align: center; border-radius: 0; cursor: pointer; } .ds-slot:hover, .ds-slot-on { border-color: var(--brass, #C9A45C); color: var(--brass, #C9A45C); } .ds-slot-on { background: var(--bg-soft, #101C2B); } .ds-slot:focus-visible { outline: 2px solid var(--accent, #5BC8E8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Floor Ring",
+      "kind": "custom",
+      "refersTo": "slot-button",
+      "description": "The only circle in the system: a concentric floor readout.",
+      "html": "<div class=\"ds-ring\"><div><b>01</b><small>100F</small></div></div>",
+      "css": ".ds-ring { width: 72px; height: 72px; display: grid; place-items: center; align-content: center; border: 1px solid var(--brass, #C9A45C); border-radius: 50%; box-shadow: inset 0 0 0 6px var(--bg, #0B1420), inset 0 0 0 7px var(--line-str, rgba(232,241,247,.22)), inset 0 0 0 14px var(--bg, #0B1420), inset 0 0 0 15px var(--brass, #C9A45C); text-align: center; } .ds-ring b { color: var(--brass, #C9A45C); font: 18px Consolas, ui-monospace, monospace; line-height: 1; } .ds-ring small { color: var(--fg-faint, #718A9C); font: 9px Consolas, ui-monospace, monospace; letter-spacing: .1em; }"
+    },
+    {
+      "name": "Instrument Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Square panel or stat card with two diagonal brass corner brackets.",
+      "html": "<section class=\"ds-panel\"><h3>EQUIPMENT INDEX</h3><p>1732 records</p></section>",
+      "css": ".ds-panel { position: relative; padding: 12px; background: var(--panel, #152333); color: var(--fg, #E8F1F7); border: 1px solid var(--line-str, rgba(232,241,247,.22)); border-radius: 0; box-shadow: none; } .ds-panel::before, .ds-panel::after { content: ''; position: absolute; width: 8px; height: 8px; pointer-events: none; border: 0 solid var(--brass, #C9A45C); } .ds-panel::before { top: -1px; left: -1px; border-top-width: 1px; border-left-width: 1px; } .ds-panel::after { bottom: -1px; right: -1px; border-bottom-width: 1px; border-right-width: 1px; } .ds-panel h3 { margin: 0; font: 10px Consolas, ui-monospace, monospace; letter-spacing: .1em; color: var(--brass, #C9A45C); }"
+    },
+    {
+      "name": "Compare Tray",
+      "kind": "custom",
+      "refersTo": "compare-tray",
+      "description": "Fixed bottom tray that holds selected rows before opening the matrix.",
+      "html": "<div class=\"ds-tray\"><span class=\"ds-tray-label\">COMPARE</span><button class=\"ds-tray-item\" type=\"button\">Iron Axe</button><button class=\"ds-tray-go\" type=\"button\">Open matrix (1)</button></div>",
+      "css": ".ds-tray { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: min(1560px, calc(100% - 40px)); padding: 8px 12px; background: var(--panel, #152333); border: 1px solid var(--line-str, rgba(232,241,247,.22)); border-bottom: 0; border-radius: 0; } .ds-tray-label { color: var(--brass, #C9A45C); font: 10px Consolas, ui-monospace, monospace; letter-spacing: .12em; } .ds-tray-item, .ds-tray-go { padding: 5px 8px; border: 1px solid var(--line-str, rgba(232,241,247,.22)); background: transparent; color: var(--fg-dim, #9BB0C0); font: 11px 'Microsoft JhengHei', sans-serif; cursor: pointer; } .ds-tray-go { border-color: var(--brass, #C9A45C); color: var(--brass, #C9A45C); } .ds-tray-item:focus-visible, .ds-tray-go:focus-visible { outline: 2px solid var(--accent, #5BC8E8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Detail Drawer",
+      "kind": "custom",
+      "refersTo": "detail-drawer",
+      "description": "Right-side dossier panel that replaces the centered detail modal. Equipment and wiki rows both open it by click, Enter or Space, keeping the table visible on the left; content reuses the original detail HTML without changing data.",
+      "html": "<aside class=\"ds-drawer\" role=\"dialog\" aria-modal=\"true\"><button class=\"ds-drawer-close\" type=\"button\">Close</button><h2>Item detail</h2></aside>",
+      "css": ".ds-drawer { position: fixed; top: 0; right: 0; width: min(560px, 100%); height: 100%; overflow: auto; padding: 24px; background: var(--panel, #152333); border-left: 1px solid var(--line-str, rgba(232,241,247,.22)); color: var(--fg, #E8F1F7); box-shadow: none; } .ds-drawer h2 { margin: 0 0 16px; font: 600 22px 'Noto Serif TC', SimSun, serif; } .ds-drawer-close { display: block; margin: 0 0 18px auto; padding: 4px 10px; border: 1px solid var(--line-str, rgba(232,241,247,.22)); background: transparent; color: var(--fg-dim, #9BB0C0); font: 10px Consolas, ui-monospace, monospace; letter-spacing: .1em; cursor: pointer; } .ds-drawer-close:hover { border-color: var(--brass, #C9A45C); color: var(--brass, #C9A45C); } .ds-drawer-close:focus-visible { outline: 2px solid var(--accent, #5BC8E8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Glyph Marks",
+      "kind": "custom",
+      "refersTo": "button-ghost",
+      "description": "Original glyph marks: ⚔ for the brand and ◐ for the theme toggle; favicon keeps the ⚔️ emoji data URI. No inline SVG.",
+      "html": "<span class=\"brand-mark\">⚔</span><button class=\"ghost-btn\" id=\"theme-toggle\" type=\"button\" title=\"Theme\">◐</button>",
+      "css": ".brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--brass, #C9A45C); border-radius: 0; background: transparent; color: var(--brass, #C9A45C); font-size: 19px; } #theme-toggle { min-width: 38px; height: 34px; border-radius: 0; background: var(--panel, #152333); border: 1px solid var(--line, rgba(232,241,247,.14)); color: var(--fg-dim, #9BB0C0); font-size: 13px; }"
+    },
+    {
+      "name": "Field Input",
+      "kind": "custom",
+      "refersTo": "text",
+      "description": "Search, text, number, select and textarea fields are square with a hairline border; focus turns the border and a 2px offset outline system cyan, never a glow. Every single-line control (inputs, select, .btn, .ghost-btn, .filter-summary and the wiki toolbar's direct-child #wk-hide-equip chip) shares a 34px height and 13px font so toolbars, topbar controls and field rows align; multiline textarea keeps its natural height. The hide-equip chip sits directly in .toolbar-fields with no empty spacer label. Below 900px generic inputs, selects and summaries grow to 42px / 16px for touch; the wiki toolbar chip and buttons stay 34px so that row remains aligned.",
+      "html": "<input type=\"number\" min=\"1\" max=\"200\" value=\"1\" style=\"width:110px\"><input type=\"search\" placeholder=\"Search\"><select><option>Value</option></select><textarea rows=\"2\"></textarea>",
+      "css": "input[type=\"search\"], input[type=\"text\"], input[type=\"number\"], select, textarea { border-radius: 0 !important; box-shadow: none !important; } input:focus, select:focus, textarea:focus, .equip-version select:focus { border-color: var(--accent, #5BC8E8); outline: 2px solid var(--accent, #5BC8E8); outline-offset: 2px; } input[type=\"search\"], input[type=\"text\"], input[type=\"number\"], select, .btn, .ghost-btn, .filter-summary, .wiki-toolbar .toolbar-fields > #wk-hide-equip { height: 34px; min-height: 34px; padding-top: 0; padding-bottom: 0; font-size: 13px; } .filter-toolbar .filter-summary, .filter-toolbar input[type=\"search\"] { height: 34px; min-height: 34px; padding-top: 0; padding-bottom: 0; font-size: 13px; } .filter-toolbar .filter-summary { align-items: center; } .filter-toolbar:not(.wiki-toolbar) input[type=\"search\"], .wiki-toolbar input[type=\"search\"] { padding-top: 0; padding-bottom: 0; } @media (max-width: 900px) { input[type=\"search\"], input[type=\"text\"], input[type=\"number\"], select, .filter-summary { height: 42px; min-height: 42px; font-size: 16px; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Aincrad 分層索引",
+    "overview": "呢個系統將五個資料頁當成 Aincrad 嘅五層索引：近黑藍地面、鋼鐵面板同黃銅物料構成一份可信任嘅任務終端，而唔係消費性電競 dashboard。頁面具備高資訊密度，但所有元素都被直線、幼線同直角馴服；唯一圓形係左側樓層環，用嚟做層級讀數，唔做裝飾光暈。數字被當成讀數處理，Consolas tabular figures 同黃銅欄題令玩家可以快速定位數值。\n\n系統光只喺 active、focus 同 selected 出現；其餘時間由黃銅做結構標記：角標、章節編號、階級盒同 ring。五個 view 共用 topbar 已有嘅 numbered tabs 做章節定位；每個 view-head 右側有對應讀數，唔另加標題 kicker 或第二條索引線。詳情唔再喺畫面中央彈出，而係由右側拉出，似終端機旁邊打開嘅案卷；對比托盤固定喺底部，將揀咗嘅列變成一份可開啟嘅矩陣。托盤出現時 shell 預留 72px 底部空間，icon 欄預留 24px 畀 + 按鈕，避免遮住圖片。Bilingual 同深淺主題係內容與操作嘅既有事實，唔係視覺表演。\n\nLight theme 唔係 invert：佢係 Alicization 白鋼破曉，加深系統色做 teal、保留同一種黃銅物料、將幼線加深，並為 icon 加托底去維持可讀性。",
+    "keyCharacteristics": [
+      "直角、幼線、無投影；深度靠 border、outline-offset 同遮罩分層",
+      "一個樓層環，不加第二個光環",
+      "topbar 嘅 numbered tabs 貫通所有 view，active 層用系統光，唔另加第二條索引線",
+      "黃銅管結構，系統光管狀態",
+      "密集但節奏穩定嘅表格讀數",
+      "右側詳情 drawer、底部對比托盤、可開啟對比矩陣"
+    ],
+    "rules": [
+      {
+        "name": "The System-Light Rule",
+        "body": "系統光只允許喺 active、selected、focus 出現；靜止畫面唔好靠佢做氣氛。",
+        "section": "colors"
+      },
+      {
+        "name": "The Brass Is Structure Rule",
+        "body": "黃銅用嚟標示結構同層級，唔好當成大面積 background。",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading Rule",
+        "body": "數字一律用 Consolas / tabular figures；serif 唔好攞嚟寫數值。",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Instrument Rule",
+        "body": "表面默認平坦；只有 overlay、drawer 同 modal 先可以有背景遮罩，唔好加投影。",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Ring Rule",
+        "body": "頁面只允許一個同心樓層環；第二個 ring 或光暈會破壞索引感。",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** 保留一個樓層環同埋佢嘅 `100F` / `100 層` 讀數。",
+      "**Do** 用 topbar 已有嘅 numbered tabs 做五頁導覽，並同 view-head 右側讀數同步。",
+      "**Do** 用 Consolas tabular figures 顯示所有數值、階級同讀數。",
+      "**Do** 用 brass 標結構、cyan 標狀態，兩者唔互換。",
+      "**Do** 喺 900px 以下將 rail 收成橫向列，並保留右側 drawer。"
+    ],
+    "donts": [
+      "**Don't** 加第二個 ring、glow 或任何外發光效果。",
+      "**Don't** 用投影、8px 以上 radius 或玻璃模糊去製造層次。",
+      "**Don't** 用系統光做大面積 background 或章節裝飾。",
+      "**Don't** 加 chapter kicker、ARGO kicker 或第二條索引線去干擾 topbar tabs；層級資訊放喺 numbered tabs 同標題右側讀數。"
+    ]
+  }
+}
