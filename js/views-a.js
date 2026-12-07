@@ -117,8 +117,8 @@
   const NONE = "__none__";
   function uniq(arr) { return [...new Set(arr)].filter((x) => x !== "" && x != null); }
   function noneOpt(label) { return { v: NONE, l: label, muted: true }; }
-    const noneLabel = () => L.isZh() ? "???" : "(None)";
-    const noStatLabel = () => L.isZh() ? "?????" : "(No stats)";
+    const noneLabel = () => L.isZh() ? "（無）" : "(None)";
+    const noStatLabel = () => L.isZh() ? "（無屬性）" : "(No stats)";
 
   /* 裝備本體 + 完整 tip.lore 的数值属性（去重，供属性筛选使用） */
   function eqStats(x) {
@@ -514,7 +514,7 @@
         ${chipGroup("rarities", L.t("rarity"), eqRarityChips, s.rarities)}
         ${chipGroup("tiers", L.t("tier"), tierChips, s.tiers)}
         ${chipGroup("classes", L.t("class"), classes.map((c) => ({ v: c, l: L.className(c) })), s.classes)}
-        ${chipGroup("attrs", L.t("eq.attr"), attrs, s.attrs, true)}
+        ${chipGroup("attrs", L.t("eq.attr"), attrs, s.attrs)}
       </div>`;
 
     return `
@@ -528,7 +528,6 @@
           <div class="field grow"><label>${L.t("search")}</label>
             <input type="search" id="eq-q" value="${L.esc(s.q)}" placeholder="${L.esc(L.t("search"))}"></div>
           <div class="field"><label>${L.t("levelMin")}</label><input type="number" id="eq-lv" min="0" max="200" value="${L.esc(s.lvMin)}" style="width:110px"></div>
-          <label class="chip${s.lvNone ? " on" : ""}" id="eq-lv-none" style="align-self:flex-end"><input type="checkbox" ${s.lvNone ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.esc(L.isZh() ? "無等級" : "No level")}</label>
           <label class="chip${s.lvNone ? " on" : ""}" id="eq-lv-none" style="align-self:flex-end"><input type="checkbox" ${s.lvNone ? "checked" : ""} style="width:auto;min-height:0;margin:0"> ${L.esc(L.isZh() ? "無等級" : "No level")}</label>
           <div class="field"><label>&nbsp;</label><button class="btn sub" id="eq-reset" type="button">${L.t("reset")}</button></div>
         </div>

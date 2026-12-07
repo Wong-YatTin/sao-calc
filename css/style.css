@@ -164,8 +164,6 @@ input[type="search"]::placeholder { color: var(--fg-faint); }
 }
 .filter-group { min-width: 0; position: relative; }
 .filter-group.wide { grid-column: 1 / -1; }
-.filter-group.wide .filter-menu { max-height: min(46vh, 420px); }
-.filter-group.wide .chips { gap: 6px 8px; }
 .filter-summary {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   list-style: none; cursor: pointer; user-select: none;
@@ -179,7 +177,7 @@ input[type="search"]::placeholder { color: var(--fg-faint); }
 .filter-group[open] .filter-caret { transform: rotate(180deg); }
 .filter-menu {
   position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0;
-  min-width: 190px; max-width: 260px;
+  min-width: 0; max-width: 100%;
   max-height: 220px; overflow-y: auto; padding: 7px;
   background: var(--panel); border: 1px solid var(--line-str); border-radius: 8px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, .35);

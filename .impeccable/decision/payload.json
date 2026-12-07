@@ -1,0 +1,124 @@
+{
+  "title": "Choose the visual world for the SAO calculator",
+  "question": "重建要揀邊個視覺世界？所有卡都保留資料、功能同雙語；只係外觀同資訊節奏唔同。",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Argo 攻略本",
+      "kicker": "THE ROLL",
+      "lineage": "Argo Strategy Guide / 攻略本",
+      "thesis": "將 1732 件裝備當成一本隨身攻略本嘅索引頁，數據似印刷表格多過儀表板。",
+      "palette": ["#E7DFC6", "#16232B", "#B23A2E", "#4A5C66"],
+      "materials": ["newsprint", "letterpress", "stitched signature"],
+      "viewport": "頂欄同五個章節頁籤之下，係一排幼框 filter 同一張密而可排序嘅裝備表；朱紅來源印同頁碼標記資料出處。",
+      "risk": "紙感做太多會變成 cosplay；表格必須比紙張本身更乾淨。",
+      "raised": [
+        { "from": "challenger-dark-console", "raise": "重設同匯入按鈕被孤立摆放，同其他操作保持明顯距離。" },
+        { "from": "challenger-centre-rail", "raise": "filter chip 用幼 detent 表示狀態：靜止幼線、按下實心、禁用刪除線。" },
+        { "from": "challenger-split-flap", "raise": "更新只改動行內狀態，不重繪整個表。" }
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Aincrad 分層索引",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Aincrad 100-floor directory / 動畫 system menu",
+      "thesis": "將五個 view 當成城堡嘅五層索引，階級同稀有度用系統燈號標記。",
+      "palette": ["#0B1420", "#152333", "#C9A45C", "#5BC8E8"],
+      "materials": ["brass plaque", "blue-white system light", "hairline rule"],
+      "viewport": "深藍底、黃銅章節編號、右側同心樓層環；表格用冷白系統光標示選中行。",
+      "risk": "最熟悉、最多 run 會揀嘅方向；正確但唔夠出人意表。",
+      "html": ".impeccable/mocks/decision/pick.html"
+    },
+    {
+      "id": "challenger-doujin",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-doujin-event-catalog",
+      "label": "會場目錄網格",
+      "verdict": "competitive",
+      "lineage": "同人展會場目錄 / 攤位編號",
+      "thesis": "每件裝備似一個攤位：有編號、有細圖、有被圈起嘅心水。",
+      "palette": ["#D8D2C2", "#111111", "#C0392B"],
+      "materials": ["newsprint", "biro circle", "table code"],
+      "case": "觀眾辨識度高（1732 件物品如 800 個攤位），產品清晰度亦高；但世界嘅格線領袖 too strong，收返做標準表格後只淨下圈選規則。",
+      "risk": "若將目錄版型直接當 UI，會變ega煽情嘅海岸卡，唔係工具。",
+      "html": ".impeccable/mocks/decision/doujin.html"
+    },
+    {
+      "id": "challenger-dark-console",
+      "kind": "challenger",
+      "catalogId": "digital-design-canon-dark-first-developer-console",
+      "label": "石墨控制台",
+      "verdict": "declined",
+      "lineage": "developer console",
+      "palette": ["#15181B", "#E6E9EB", "#7EE0A3"],
+      "materials": ["graphite", "hairline seam"],
+      "case": "觀眾辨識度低：玩家唔係桌面工程師，產品清晰度亦輸俾影印攻略本。",
+      "kept": "破壞性操作要同其他控制保持明顯距離。"
+    },
+    {
+      "id": "challenger-timetable",
+      "kind": "challenger",
+      "catalogId": "rw-timetable-slide-rack",
+      "label": "口袋時間表",
+      "verdict": "declined",
+      "lineage": "1971 pocket timetable",
+      "palette": ["#F2D97B", "#26313A", "#B23A2E", "#2E6B4F"],
+      "materials": ["tinted acetate", "goldenrod stock"],
+      "case": "旅行時間表唔係 SAO 玩家的文化 home，階級色亦會同稀有度色打架。",
+      "kept": "同一字級、靠字重同規則分層嘅紀律。"
+    },
+    {
+      "id": "challenger-reference",
+      "kind": "challenger",
+      "catalogId": "rw-centre-rail-reference-setting",
+      "label": "中央欄參照頁",
+      "verdict": "declined",
+      "lineage": "wide-margin reference edition",
+      "palette": ["#1A1A1A", "#B23A2E", "#EDE4D0"],
+      "materials": ["iron-black ink", "unbleached bone"],
+      "case": "書本世界同攻略本太近，但窄雙欄加上 annotation margin 唔適合 1732 行表格。",
+      "kept": "一像素 hairline detent 做狀態。"
+    },
+    {
+      "id": "challenger-cassette",
+      "kind": "challenger",
+      "catalogId": "vernacular-ephemera-cassette-j-card",
+      "label": "卡帶 J-card",
+      "verdict": "declined",
+      "lineage": "hand-lettered cassette inlay",
+      "palette": ["#F7F5EE", "#1F3A93", "#C0392B"],
+      "materials": ["ballpoint", "inlay stock"],
+      "case": "側 A / 側 B 嘅隱喻同裝備分類無對應，玩家辨識度低。",
+      "kept": "右對齊 tabular figures。"
+    },
+    {
+      "id": "challenger-split-flap",
+      "kind": "challenger",
+      "catalogId": "signals-instruments-split-flap-concourse",
+      "label": "分割翻頁牌",
+      "verdict": "declined",
+      "lineage": "rail concourse split-flap board",
+      "palette": ["#111111", "#F5F5F5", "#E8A33D"],
+      "materials": ["matte flap", "brushed steel"],
+      "case": "車站 Роспись唔係玩家世界；逐字翻頁會同無 flash 要求衝突。",
+      "kept": "行內狀態變化唔破壞網格。"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code" },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "What this category ships, executed impeccably.",
+    "palette": ["#FFFFFF", "#111827", "#2563EB"],
+    "materials": ["clean grid", "standard web controls"],
+    "viewport": "白底、頂欄、頁籤、工具列、可排序表格同右側詳情。",
+    "risk": "Indistinguishable from the competition by design.",
+    "html": ".impeccable/mocks/decision/canon.html"
+  }
+}
