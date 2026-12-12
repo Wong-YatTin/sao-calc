@@ -482,7 +482,7 @@
       const sub = [L.itemSubName("eq", x), x.type, x.mmo_key].filter(Boolean).join(" · ");
       return `<tr data-eq="${x.slot}#${x._idx}">
         <td class="icon-cell">${itemIcon(x, "eq", x.name, true)}</td>
-        <td class="name">${L.glyphHtml(L.itemName("eq", x))}<span class="sub">${L.esc(sub)}</span></td>
+        <td class="name">${L.glyphHtml(L.itemName("eq", x))}${L.verifyBadge(x)}<span class="sub">${L.esc(sub)}</span></td>
         <td>${L.esc(mergedSlotName(x.slot))}</td>
         <td>${tierBadge(x.tier)}</td>
         <td>${eqRarityBadge(x.rarity)}</td>
@@ -511,6 +511,7 @@
       <div class="view-head">
         <h1>${L.t("eq.title")}</h1>
         <p>${L.t("eq.desc")}</p>
+        ${L.verifyLegend(all)}
       </div>
 
       <div class="panel toolbar filter-toolbar">
@@ -612,7 +613,7 @@
         <div>
           <h2>${L.glyphHtml(L.itemName("eq", item))}${L.itemSubName("eq", item) ? `<small>${L.esc(L.itemSubName("eq", item))}</small>` : ""}</h2>
           <div class="detail-meta">
-            ${tierBadge(item.tier)} ${eqRarityBadge(item.rarity)}
+            ${tierBadge(item.tier)} ${eqRarityBadge(item.rarity)} ${L.verifyBadge(item)}
             <span>${L.esc(mergedSlotName(slot))}</span>
             <span>·</span>
             <span>${L.esc(L.t("levelMin"))}: ${p.level == null ? "—" : p.level}</span>
@@ -664,6 +665,19 @@
     }
     /* 完整 tooltip 逐行對照：每行原文 + 中文翻譯 + 解析結果，确保「下面有咩字，上面就有咩資訊」 */
     h += loreLinesHtml(item);
+    /* 資料來源：呢件裝嘅數值係邊度嚟、幾時嘅資料 */
+    const v = L.verifyInfo(item);
+    if (v) {
+      const api = window.SAO_VERIFY || {};
+      const link = v.s === "api" && item && (api.items || {})[item.key]
+        ? ` <a class="src-link" href="https://api.saominecraft.com/api/items/${(api.items[item.key] || {}).id}" target="_blank" rel="noopener">API #${(api.items[item.key] || {}).id}</a>`
+        : "";
+      h += `<h3 class="sec">${L.esc(L.t("eq.source"))}</h3>
+        <div class="srcbox ${L.esc(v.tone)}">
+          <div class="src-head">${L.esc(v.label)}${v.date ? `<span class="vb-date">${L.esc(v.date)}</span>` : ""}${link}</div>
+          <p class="src-note">${L.esc(v.title)}</p>
+        </div>`;
+    }
     if (item.mmo_key || item.key) {
       h += `<h3 class="sec">ID</h3><div class="raw-list">${L.esc(item.key || item.mmo_key)}${item.mmo_cmd ? " · cmd " + item.mmo_cmd : ""}${item.material ? " · " + L.esc(item.material) : ""}</div>`;
     }

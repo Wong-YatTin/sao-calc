@@ -541,6 +541,99 @@
     return { type: "none" };
   }
 
+  /* ---------- 資料來源標記 ----------
+     每件裝備嘅數值只有兩種可能出處，UI 必須講清楚，唔可以扮全部一樣可信：
+       api     官方 API（data/items.json）有對應記錄，但係 2026-06-03 嘅快照
+       tooltip 只得站內 lore 原文（多數法文），無任何官方記錄可核對
+     另有 patch：官方 patch note 有覆蓋（現時 2026-12-12；p=1，唔影響 s）
+     注意：唔可以叫佢「遊戲 tooltip」—— 我哋只知係站內收錄嘅 lore 文字，
+     冇辦法證明同遊戲現時顯示一致。
+     回傳 { s, tone, label, date, title }；tone 用 ok / info / raw。 */
+  function verifyInfo(item) {
+    if (!item) return null;
+    const V = window.SAO_VERIFY || {};
+    const rec = (V.items || {})[item.key];
+    if (!rec) return { s: "unknown", tone: "muted", label: "?", date: "", title: "" };
+
+    const zh = isZh();
+    const apiDate = (V.api && V.api.date) || "";
+    const patchDate = (V.patch && V.patch.date) || "";
+    const s = rec.s || "tooltip";
+    const hasPatch = !!rec.p;
+
+    if (s === "api") {
+      const itemDate = rec.d || apiDate;
+      const bits = [zh
+        ? `官方 API #${rec.id}（${itemDate} 更新）`
+        : `Official API #${rec.id} (updated ${itemDate})`];
+      if (rec.m === "loose") {
+        bits.push(zh ? "API 名稱同遊戲寫法有少少差異（例如 en／de）" : "API name differs slightly (e.g. en vs de)");
+      }
+      if (rec.lv != null) {
+        bits.push(zh
+          ? `API 記錄需求等級 ${rec.lv}，同站內 lore 原文唔一致`
+          : `API record says level ${rec.lv}, which differs from the site lore text`);
+      }
+      if (hasPatch && patchDate) {
+        bits.push(zh ? `另有 ${patchDate} patch note 覆蓋數值` : `Also changed by the ${patchDate} patch note`);
+      }
+      if (zh) bits.push(`API 只到 ${apiDate}，之後嘅平衡改動唔會反映`);
+      else bits.push(`The API stops at ${apiDate}; later balance changes are not included`);
+      return {
+        s, tone: "ok", date: itemDate,
+        label: hasPatch ? "API + patch" : "API",
+        title: bits.join(zh ? "；" : "; "),
+      };
+    }
+
+    /* lore 原文（唔係「遊戲 tooltip」） */
+    const bits = [zh
+      ? "只有站內 lore 原文，API 冇對應記錄，數值未經核對"
+      : "Site lore text only; no matching API record; values unverified"];
+    if (hasPatch && patchDate) {
+      bits.push(zh ? `已按 ${patchDate} patch note 更新` : `Updated from the ${patchDate} patch note`);
+    }
+    return {
+      s: "tooltip", tone: hasPatch ? "info" : "raw", date: hasPatch ? patchDate : "",
+      label: hasPatch ? "Patch" : (zh ? "原文" : "Lore"),
+      title: bits.join(zh ? "；" : "; "),
+    };
+  }
+
+  /** 來源徽章 HTML（列表同詳情共用） */
+  function verifyBadge(item) {
+    const v = verifyInfo(item);
+    if (!v || v.s === "unknown") return "";
+    const date = v.date ? `<span class="vb-date">${esc(v.date.slice(5))}</span>` : "";
+    return `<span class="vbadge ${v.tone}" title="${esc(v.title)}">${esc(v.label)}${date}</span>`;
+  }
+
+  /** 來源圖例（裝備頁頂部）：每種來源嘅件數同百分比，俾人一眼知成個資料庫幾成可信 */
+  function verifyLegend(list) {
+    const counts = { api: 0, tooltip: 0 };
+    let n = 0;
+    for (const x of list || []) {
+      const v = verifyInfo(x);
+      if (!v || v.s === "unknown") continue;
+      n++;
+      if (counts[v.s] != null) counts[v.s]++;
+    }
+    if (!n) return "";
+    const zh = isZh();
+    const pct = (c) => Math.round((c / n) * 100) + "%";
+    const rows = [
+      ["ok", zh ? "API 官方記錄" : "API record", counts.api,
+        zh ? "官方 API 有對應記錄（2026-06-03 快照），數值可以對照"
+          : "Matched in the official API (snapshot 2026-06-03); values can be cross-checked"],
+      ["raw", zh ? "只有原文" : "Lore only", counts.tooltip,
+        zh ? "API 冇對應記錄，數值只有站內 lore 原文可查，未經核對"
+          : "No API record; values come from the site lore text only and are unverified"],
+    ];
+    return `<div class="vlegend-row">${rows.map(([tone, label, c, title]) =>
+      `<span class="vlegend ${tone}" title="${esc(title)}"><span class="vdot"></span>${esc(label)}<b>${c}</b><i>${pct(c)}</i></span>`
+    ).join("")}</div>`;
+  }
+
   /** 把 sprite 資料轉成 CSS，size 應為 16 的倍數以保持像素銳利 */
   function spriteStyle(info, size) {
     const cols = info.cols || 16;
@@ -777,7 +870,7 @@
     parseValue, parseLore, parseTooltipLore, loreLineInfo, itemSetInfo, wikiRarity, rarityName, eqRarity,
     slotName, slotGroupName, className, categoryName, itemNameInfo, itemName, itemSubName,
     itemClassMatches, itemClassLabel,
-    itemImage, itemIconInfo, spriteStyle, setName,
+    itemImage, itemIconInfo, verifyInfo, verifyBadge, verifyLegend, spriteStyle, setName,
     nodeName, nodeDesc, nodeDescSource, skillInfo, nodeCat, treeName,
     wikiStats, treeStatMap, classStatAgg, html, toast, openModal, closeModal,
     runeSlots, runeCatalog, runeById, runeStats,

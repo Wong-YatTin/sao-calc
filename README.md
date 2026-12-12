@@ -87,6 +87,8 @@ js/data-tree-desc-zh.js 天賦／技能描述中文對照（506 行，本地翻�
 check-tree-desc-zh.mjs 天賦／技能描述譯文完整性核對腳本
 build-image-status.mjs 官方圖片 404／材質貼圖路徑檢查與產生腳本（HEAD ＋ PNG header）
 js/data-image-status.js 官方 API 失效與非單一圖示路徑清單（執行期只讀，不發 network request）
+build-verify.mjs      產生 js/data-verify.js：逐件標示資料來源（官方 API 2026-06-03 快照／只有站內 lore 原文）同官方 patch note 覆蓋（現時 2026-12-12）
+js/data-verify.js     生成檔，裝備列表同詳情嘅「資料來源」徽章用（唔好手改）
 ```
 
 ## 已知資料特性
