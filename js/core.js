@@ -21,13 +21,15 @@
     if (langBtn) langBtn.textContent = L.isZh() ? "EN" : "中";
     const verSel = document.getElementById("equip-version");
     if (verSel) {
-      const v = window.SAO_EQUIPMENT_VERSION === "original" ? "original" : "patched";
+      const v = window.SAO_EQUIPMENT_VERSION || "patched";
       verSel.value = v;
-      verSel.classList.toggle("patched", v === "patched");
+      verSel.classList.toggle("patched", v !== "original");
       verSel.title = L.t("version.title");
       const optP = document.getElementById("equip-version-patched");
+      const optV = document.getElementById("equip-version-prev");
       const optO = document.getElementById("equip-version-original");
       if (optP) optP.textContent = L.t("version.patched");
+      if (optV) optV.textContent = L.t("version.prev");
       if (optO) optO.textContent = L.t("version.original");
     }
     const stamp = document.getElementById("data-stamp");
