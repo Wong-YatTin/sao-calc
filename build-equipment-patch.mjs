@@ -142,6 +142,23 @@ const baseLore = new Map();
 const baseTip = new Map();
 const lastPatch = new Map();
 const added = [];
+const stages = [];
+
+/* 每個 patch 套用後，同原始資料比較，得出「截至呢個版本為止」嘅 overlay。
+   前端用佢做多個版本選項（原始 / 29-11 / 12-12）。 */
+function diffOverlay() {
+  const ov = Object.create(null);
+  for (const [key, newLore] of baseLore) {
+    const item = itemsByKey.get(key);
+    const oldLore = item.lore || [];
+    const oldTipLore = (item.tip && item.tip.lore) || [];
+    const newTipLore = baseTip.get(key) || oldTipLore;
+    if (JSON.stringify(oldLore) !== JSON.stringify(newLore) || JSON.stringify(oldTipLore) !== JSON.stringify(newTipLore)) {
+      ov[key] = { lore: newLore, tipLore: newTipLore, d: lastPatch.get(key) || "" };
+    }
+  }
+  return ov;
+}
 
 for (const patch of PATCHES) {
   for (const row of patch.rows || []) {
@@ -168,21 +185,19 @@ for (const patch of PATCHES) {
       lastPatch.set(key, (patch.meta || {}).date || "");
     }
   }
+  const pm = patch.meta || {};
+  stages.push({
+    date: pm.date || "",
+    label: pm.label || "",
+    source: pm.source || "",
+    note: pm.note || "",
+    overlay: diffOverlay(),
+  });
 }
 
-const overlay = Object.create(null);
-const touched = new Set();
-
-for (const [key, newLore] of baseLore) {
-  const item = itemsByKey.get(key);
-  const oldLore = item.lore || [];
-  const oldTipLore = (item.tip && item.tip.lore) || [];
-  const newTipLore = baseTip.get(key) || oldTipLore;
-  if (JSON.stringify(oldLore) !== JSON.stringify(newLore) || JSON.stringify(oldTipLore) !== JSON.stringify(newTipLore)) {
-    overlay[key] = { lore: newLore, tipLore: newTipLore, d: lastPatch.get(key) || "" };
-    touched.add(key);
-  }
-}
+const latestStage = stages[stages.length - 1] || { overlay: Object.create(null) };
+const overlay = latestStage.overlay;
+const touched = new Set(Object.keys(overlay));
 
 const latest = PATCHES[PATCHES.length - 1] || { meta: {}, rows: [] };
 const meta = Object.assign({}, latest.meta, {
@@ -191,6 +206,8 @@ const meta = Object.assign({}, latest.meta, {
 
 const out = `/* 自動產生，請勿直接編輯；重新產生： node build-equipment-patch.mjs */
 window.SAO_EQUIPMENT_PATCH_META = ${JSON.stringify(meta, null, 2)};
+/* 逐個版本嘅累積 overlay：原始 → 第一版 → 第二版… */
+window.SAO_EQUIPMENT_PATCH_STAGES = ${JSON.stringify(stages, null, 2)};
 window.SAO_EQUIPMENT_PATCH = ${JSON.stringify(overlay, null, 2)};
 `;
 writeFileSync("js/data-equipment-patch.js", out, "utf8");
@@ -200,6 +217,7 @@ console.log(
       rows: PATCHES.reduce((n, p) => n + (p.rows || []).length, 0),
       keysInPlan: new Set(PATCHES.flatMap((p) => (p.rows || []).flatMap((r) => r.keys || []))).size,
       overlayKeys: touched.size,
+      stages: stages.map((s) => `${s.date}:${Object.keys(s.overlay).length}`),
       addedLines: added.length,
       templateStats: loreTemplates.size,
       tipTemplateStats: tipTemplates.size,
