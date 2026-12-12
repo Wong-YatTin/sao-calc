@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "date": "2026-12-12",
+    "label": "12/12/2026",
+    "source": "https://saominecraft.com/tw/news/l-evenement-de-noel-est-arrive-sur-l-aincrad#ar-s2",
+    "note": "平衡調整（12 月 4 日以來）。新聞只列改動行，其餘行沿用原始 data/equipment.json；原始數值與新聞「舊值」完全吻合，所以每行都設 reset：true，唔累積 2026-11-29 overlay。"
+  },
+  "rows": [
+    {
+      "tier": 3, "category": "Catalyseurs", "name": "Catalyseur des Bois Ancien", "reset": true,
+      "keys": ["CATALYST_MAGE_GRIMOIRE_P3:MAGE_CATALYSEUR_BOIS_ANCIEN_P3"],
+      "changes": [
+        { "stat": "Vitesse de Déplacement", "old": "nouveau", "new": "+0.015" }
+      ]
+    },
+    {
+      "tier": 3, "category": "Gants", "name": "Gants Féroce", "reset": true,
+      "keys": ["ACCESSOIRES_GANTS_P3:GANTS_LOUP_1_P3"],
+      "changes": [
+        { "stat": "Dégâts d’attaque", "old": "+10", "new": "5" },
+        { "stat": "Vitesse d’attaque", "old": "0.2/s", "new": "0.1/s" }
+      ]
+    },
+    {
+      "tier": 3, "category": "Artefacts", "name": "Bottes Noires", "reset": true,
+      "keys": ["ACCESSOIRES_ARTEFACTS_P3:BOTTES_NOIRES_P3"],
+      "changes": [
+        { "stat": "Réduction de Dégâts", "old": "-25%", "new": "-10%" },
+        { "stat": "Dégâts Magiques", "old": "+4.5%", "new": "+10%" }
+      ]
+    },
+    {
+      "tier": 3, "category": "Artefacts", "name": "Orbe Goblinne", "reset": true,
+      "keys": ["ACCESSOIRES_ARTEFACTS_P3:ORBE_GOBLINNE_P3"],
+      "changes": [
+        { "stat": "Mana Max", "old": "-10", "new": "+5" },
+        { "stat": "Dégâts Magiques", "old": "+4%", "new": "+10%" }
+      ]
+    },
+    {
+      "tier": 3, "category": "Anneaux", "name": "Anneau Draconique Corrompu", "reset": true,
+      "keys": ["ACCESSOIRES_ANNEAUX_P3:ANNEAU_DRAGONCORRUPTION_P3"],
+      "changes": [
+        { "stat": "Chance Critique", "old": "+10%", "new": "+7.5%" },
+        { "stat": "Chance Critique de Compétence", "old": "nouveau", "new": "+3%" },
+        { "stat": "Dégâts Magiques", "old": "nouveau", "new": "+10%" }
+      ]
+    },
+    {
+      "tier": 3, "category": "Amulettes", "name": "Amulette Goblinne", "reset": true,
+      "keys": ["ACCESSOIRES_AMULETTES_P3:AMULETTE_GOBLINNE_P3"],
+      "changes": [
+        { "stat": "Dégâts d’attaque", "old": "+8", "new": "5" },
+        { "stat": "Dégâts Magiques", "old": "+3%", "new": "+8%" }
+      ]
+    },
+    {
+      "tier": 3, "category": "Artefacts", "name": "Couteau en Dent de Loup", "reset": true,
+      "keys": ["ACCESSOIRES_ARTEFACTS_P3:COUTEAU_LOUP_1_P3"],
+      "changes": [
+        { "stat": "Dégâts d’attaque", "old": "+10", "new": "5" },
+        { "stat": "Vitesse d’attaque", "old": "0.2/s", "new": "0.1/s" }
+      ]
+    },
+    {
+      "tier": 3, "category": "Artefacts", "name": "Crâne de Loup", "reset": true,
+      "keys": ["ACCESSOIRES_ARTEFACTS_P3:CRANE_LOUP_1_P3"],
+      "changes": [
+        { "stat": "Vitesse d’attaque", "old": "0.2/s", "new": "0.1/s" }
+      ]
+    },
+    {
+      "tier": 3, "category": "Gants", "name": "Gants Goblin", "reset": true,
+      "keys": ["ACCESSOIRES_GANTS_P3:GANTS_GOBLIN_P3"],
+      "changes": [
+        { "stat": "Dégâts Magiques", "old": "+4%", "new": "+7%" }
+      ]
+    },
+    {
+      "tier": 3, "category": "Anneaux", "name": "Bague Goblinne", "reset": true,
+      "keys": ["ACCESSOIRES_ANNEAUX_P3:BAGUE_GOBLINNE_P3"],
+      "changes": [
+        { "stat": "Dégâts Magiques", "old": "+6%", "new": "+8%" },
+        { "stat": "Chance Critique de Compétence", "old": "+4%", "new": "+5%" }
+      ]
+    }
+  ]
+}

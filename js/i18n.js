@@ -11,7 +11,7 @@
     "zh-Hant": {
       "brand": "SAO 數值計算器",
       "version.label": "資料版本",
-      "version.patched": "改後版本 29/11/2026",
+      "version.patched": "改後版本 12/12/2026",
       "version.original": "原始版本",
       "version.title": "裝備數據版本（改後版本為預設）",
       "nav.equipment": "裝備資料庫",
@@ -74,6 +74,7 @@
       "eq.icon": "圖示",
       "eq.attr": "篩選屬性",
       "eq.anyAttr": "全部屬性",
+      "eq.source": "資料來源",
 
       "wiki.title": "物品圖鑑",
       "wiki.desc": "Wiki 全部 1,382 項物品，包含材料、消耗品與裝備。damage / health / defense 為物品主屬性，identifications 為附加屬性。",
@@ -205,7 +206,7 @@
     en: {
       "brand": "SAO Stat Calculator",
       "version.label": "Data version",
-      "version.patched": "Patched 29/11/2026",
+      "version.patched": "Patched 12/12/2026",
       "version.original": "Original version",
       "version.title": "Equipment data version (patched by default)",
       "nav.equipment": "Equipment",
@@ -268,6 +269,7 @@
       "eq.icon": "Icon",
       "eq.attr": "Filter by stat",
       "eq.anyAttr": "All stats",
+      "eq.source": "Data source",
 
       "wiki.title": "Item Wiki",
       "wiki.desc": "All 1,382 wiki items — materials, consumables and gear. damage / health / defense are the primary stats, identifications are the bonus attributes.",
